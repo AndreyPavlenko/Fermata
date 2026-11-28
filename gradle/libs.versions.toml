@@ -72,6 +72,9 @@ bouncycastle = "1.86"
 # VLC
 libvlc = "3.7.6"
 
+# Torrent engine (Stremio add-on)
+libtorrent4j = "2.1.0-35"
+
 # Desugar
 desugarJdkLibs = "2.1.5"
 
@@ -148,6 +151,12 @@ bouncycastlePkix                  = { group = "org.bouncycastle",               
 
 # VLC
 libvlc                            = { group = "org.videolan.android",               name = "libvlc-all",                    version.ref = "libvlc" }
+
+# Torrent engine (Stremio add-on)
+libtorrent4j                      = { group = "org.libtorrent4j",                   name = "libtorrent4j",                  version.ref = "libtorrent4j" }
+libtorrent4jArm64                 = { group = "org.libtorrent4j",                   name = "libtorrent4j-android-arm64",    version.ref = "libtorrent4j" }
+libtorrent4jArm                   = { group = "org.libtorrent4j",                   name = "libtorrent4j-android-arm",      version.ref = "libtorrent4j" }
+libtorrent4jX64                   = { group = "org.libtorrent4j",                   name = "libtorrent4j-android-x86_64",   version.ref = "libtorrent4j" }
 
 # Desugar
 desugarJdkLibs                    = { group = "com.android.tools",                  name = "desugar_jdk_libs",              version.ref = "desugarJdkLibs" }

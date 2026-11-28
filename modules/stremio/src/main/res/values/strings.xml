@@ -1,0 +1,20 @@
+<resources>
+    <string name="stremio_search">Search</string>
+    <string name="stremio_sign_in">Sign in to Stremio</string>
+    <string name="stremio_sign_in_key">Sign in with auth key</string>
+    <string name="stremio_sign_out">Sign out</string>
+    <string name="stremio_sync">Sync add-ons</string>
+    <string name="stremio_add_addon">Add add-on by URL</string>
+    <string name="stremio_email">Email</string>
+    <string name="stremio_password">Password</string>
+    <string name="stremio_auth_key">Auth key</string>
+    <string name="stremio_addon_url">Add-on manifest URL</string>
+    <string name="stremio_more">More…</string>
+    <string name="stremio_not_signed_in">Not signed in</string>
+    <string name="stremio_addons_count">%d add-ons</string>
+    <string name="stremio_signed_in">Signed in. %d add-ons synced.</string>
+    <string name="stremio_search_results">Search: %s</string>
+    <string name="stremio_season">Season %d</string>
+    <string name="stremio_specials">Specials</string>
+    <string name="stremio_err">Stremio: %s</string>
+</resources>
