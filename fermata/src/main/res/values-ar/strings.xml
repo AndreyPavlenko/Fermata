@@ -41,7 +41,7 @@
     <string name="engine_prefs">مشغل الوسائط</string>
 
     <string name="theme">لون التطبيق</string>
-    <string name="theme_sub">لون واجهة التطبيق</string>
+    <string name="theme_sub">السمة الحالية: %1$s</string>
     <string name="theme_light">نهاري</string>
     <string name="theme_dark">ليلي</string>
     <string name="theme_system">نظام</string>
@@ -51,7 +51,7 @@
     <string name="theme_classic">كلاسيكي</string>
 
     <string name="nav_bar_pos">موضع شريط التنقل</string>
-    <string name="nav_bar_pos_sub">عرض ايقونات التنقل على الجهة:</string>
+    <string name="nav_bar_pos_sub">الموضع الحالي: %1$s</string>
     <string name="nav_bar_pos_bottom">أسفل</string>
     <string name="nav_bar_pos_left">يسار</string>
     <string name="nav_bar_pos_right">يمين</string>
@@ -102,7 +102,7 @@
 
     <string name="time">وقت</string>
     <string name="time_unit">قيمة الوقت</string>
-    <string name="time_unit_sub">القيمة الحالية</string>
+    <string name="time_unit_sub">القيمة الحالية: %1$s</string>
     <string name="time_unit_second">ثانية</string>
     <string name="time_unit_minute">دقيقة</string>
     <string name="time_unit_percent">نسبه مئويه</string>
@@ -117,8 +117,8 @@
     <string name="enable_vlcplayer">تمكين برنامج VLC</string>
     <string name="preferred_audio_engine">محرك الصوت المفضل</string>
     <string name="preferred_video_engine">محرك الفيديو المفضل</string>
-    <string name="engine_installed">تم تثبيت محرك الوسائط</string>
-    <string name="engine_uninstalled">تم إلغاء تثبيت محرك الوسائط</string>
+    <string name="engine_installed">تم تثبيت محرك الوسائط: %1$s</string>
+    <string name="engine_uninstalled">تم إلغاء تثبيت محرك الوسائط: %1$s</string>
 
     <string name="preferred_media_scanner">اختيار الوسائط المفضل</string>
     <string name="preferred_media_scanner_default">الإفتراضي</string>
@@ -259,7 +259,7 @@
     <string name="bookmark_name">اسم المفضلة</string>
     <string name="bookmark_time">الوقت</string>
 
-    <string name="folder_subtitle">مجلد الترجمة</string>
+    <string name="folder_subtitle">الملفات: %1$d. المجلدات: %2$d.</string>
     <string name="browsable_subtitle">المسارات: %1$d.</string>
     <string name="add_folder">إضافة مجلد</string>
     <string name="remove_folder">إزالة مجلد</string>
@@ -274,7 +274,7 @@
     <string name="delete_confirm">هل تريد حذف %1$s؟</string>
     <string name="delete_file_title">حذف الملف</string>
     <string name="delete_file_question">تأكيد الحذف؟</string>
-    <string name="delete_file_failed">فشل الحذف</string>
+    <string name="delete_file_failed">تعذّر حذف الملف %1$s</string>
     <string name="loading">تحميل…</string>
     <string name="press_back_again">انقر مرة أخرى للخروج</string>
     <string name="please_restart_app">يرجى إغلاق البرنامج وإعادة تشغيلة</string>
@@ -345,15 +345,15 @@
     <string name="other">أخرى</string>
     <string name="check_updates">البحث عن تحديث عند بدء التطبيق</string>
     <string name="update">تحديث</string>
-    <string name="update_question">يوجد تحديث للتطبيق. هل تريد التحديث الآن؟</string>
+    <string name="update_question">يتوفر الإصدار %1$s. هل تريد تحديث التطبيق؟</string>
     <string name="export_prefs">إستخراج تفضيلات الإعدادات إلى ملف</string>
     <string name="export_prefs_sub">إستخراج تفضيلات الإعدادات والمجلدات وقوائم التشغيل إلى ملف</string>
-    <string name="export_prefs_ok">تم إستخراج تفضيلات الإعدادات إلى ملف</string>
-    <string name="export_prefs_failed">لقد فشل إستخراج تفضيلات الإعدادات إلى ملف</string>
+    <string name="export_prefs_ok">حُفظت الإعدادات في الملف %1$s.</string>
+    <string name="export_prefs_failed">تعذّر تصدير الإعدادات: %1$s</string>
     <string name="import_prefs">استيراد تفضيلات الإعدادات</string>
     <string name="import_prefs_sub">استيراد تفضيلات الإعدادات من ملف خارجي</string>
     <string name="import_prefs_ok">تم استيراد التفضيلات بنجاح</string>
-    <string name="import_prefs_failed">فشلت عملية الاستيراد</string>
+    <string name="import_prefs_failed">تعذّر استيراد الإعدادات: %1$s</string>
     <string name="prefs_not_found">لم يتم العثور</string>
     <string name="open_log">Open log file</string>
     <string name="unlock_phone_and_grant">يرجى فتح قفل الهاتف ومنح الأذونات</string>
