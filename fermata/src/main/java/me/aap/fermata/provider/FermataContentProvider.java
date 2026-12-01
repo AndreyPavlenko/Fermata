@@ -77,6 +77,8 @@ public class FermataContentProvider extends ContentProvider {
 	}
 
 	private static UriInfo sharedInfo(Uri uri) {
+		if (!uri.isHierarchical() || !SCHEME_CONTENT.equals(uri.getScheme()) ||
+				!BuildConfig.APPLICATION_ID.equals(uri.getAuthority())) return null;
 		String sig = uri.getQueryParameter("sig");
 		if (sig == null) return null;
 		String target = uri.buildUpon().clearQuery().fragment(null).build().toString();
