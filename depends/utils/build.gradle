@@ -84,6 +84,7 @@ dependencies {
     }
 
     testImplementation libs.junit5Api
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
     testImplementation libs.junit5Engine
     testImplementation libs.junit5Params
     androidTestImplementation libs.androidxTestJunit
