@@ -376,4 +376,15 @@
     <string name="err_failed_install_module">فشل التثبيت: %1$s</string>
     <string name="err_failed_to_download">فشل التحميل %1$s</string>
     <string name="err_no_audio_record_perm">لم يتم منح أذونات الموسيقى والصوتيات</string>
+    <string name="nothing_to_resume">لا يوجد ما يمكن استئنافه</string>
+    <string name="resume_previous_app">استئناف تطبيق الوسائط السابق</string>
+    <string name="resume_previous_app_sub">عند طلب التشغيل دون محتوى يُستأنف، مثلاً عند تشغيل Android Auto، استأنف التطبيق الذي كان يعمل قبل Fermata. يتطلب الوصول إلى الإشعارات.</string>
+    <string name="resume_previous_app_on_leave">استئناف التطبيق السابق عند مغادرة Fermata في السيارة</string>
+    <string name="resume_previous_app_on_leave_sub">عند إغلاق شاشة السيارة دون محتوى للتشغيل، استأنف التطبيق السابق إذا كان متوقفًا مؤقتًا. يتطلب تفعيل الخيار أعلاه.</string>
+    <string name="notification_access">الوصول إلى الإشعارات</string>
+    <string name="notification_access_sub">يتيح التحكم في جلسات الوسائط الأخرى. فعّل المفتاح الرئيسي فقط واترك أنواع الإشعارات كلها معطّلة. لا يقرأ Fermata الإشعارات. إذا تعذّر تفعيل المفتاح، اسمح بالإعدادات المحظورة من معلومات التطبيق (⋮) أو استخدم ADB.</string>
+    <string name="restart">إعادة التشغيل</string>
+    <string name="action_prev_folder">تشغيل المجلد السابق</string>
+    <string name="action_next_folder">تشغيل المجلد التالي</string>
+    <string name="err_failed_start_service">تعذّر بدء الخدمة: %s</string>
 </resources>

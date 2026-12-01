@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vcmd_action_find">ស្វែងរក</string>
+    <string name="vcmd_action_open">បើក</string>
+    <string name="vcmd_action_pause">ផ្អាក</string>
+    <string name="vcmd_action_stop">ឈប់</string>
+    <string name="vcmd_action_play">ចាក់|ចាប់ផ្ដើម</string>
+    <string name="vcmd_action_play_favorites">ចាក់ ចំណូលចិត្ត</string>
+    <string name="vcmd_action_sub_on">បង្ហាញចំណងជើងរង</string>
+    <string name="vcmd_action_sub_off">លាក់ចំណងជើងរង</string>
+    <string name="vcmd_action_sub_change">ប្ដូរចំណងជើងរង</string>
+    <string name="vcmd_action_audio_change">ប្ដូរសំឡេង</string>
+    <string name="vcmd_location_folders">ថត</string>
+    <string name="vcmd_location_favorites">ចំណូលចិត្ត</string>
+    <string name="vcmd_location_playlists">បញ្ជីចាក់</string>
+    <string name="vcmd_location_tv">ទូរទស្សន៍</string>
+    <string name="vcmd_location_youtube">យូធូប|youtube</string>
+    <string name="vcmd_location_browser">កម្មវិធីរុករក</string>
+    <string name="vcmd_time_unit_second">វិនាទី</string>
+    <string name="vcmd_time_unit_minute">នាទី</string>
+    <string name="vcmd_time_unit_hour">ម៉ោង</string>
+    <string name="vcmd_nums">សូន្យ មួយ ពីរ បី បួន ប្រាំ ប្រាំមួយ ប្រាំពីរ ប្រាំបី ប្រាំបួន</string>
+    <string name="vcmd_cur_track">បទបច្ចុប្បន្ន</string>
+    <string name="vcmd_ff">រំកិលទៅមុខ (?&lt;N&gt;\\d+|[\\p{L}\\p{M}]+) *(?&lt;U&gt;វិនាទី|នាទី|ម៉ោង)</string>
+    <string name="vcmd_rw">រំកិលថយក្រោយ (?&lt;N&gt;\\d+|[\\p{L}\\p{M}]+) *(?&lt;U&gt;វិនាទី|នាទី|ម៉ោង)</string>
+    <string name="vcmd_find_play_open">(?:(?&lt;A&gt;ស្វែងរក|បើក|ចាក់|ចាប់ផ្ដើម) +)?(?:ក្នុង +)?(?:(?&lt;L&gt;ថត|ចំណូលចិត្ត|បញ្ជីចាក់|ទូរទស្សន៍|យូធូប|youtube|កម្មវិធីរុករក) +)?(?&lt;Q&gt;.+)</string>
+    <string name="vcmd_chat">(?:ជជែក|chat)(?: ?gpt)? *(?&lt;Q&gt;.*)</string>
+</resources>
