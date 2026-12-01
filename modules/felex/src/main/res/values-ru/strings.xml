@@ -35,4 +35,5 @@
     <string name="import_dict_exist">Добавить слова в существующий словарь %1$s?</string>
     <string name="err_invalid_dict_hdr">Невалидный заголовок словаря: %1$s?</string>
     <string name="err_invalid_name">Невалидное имя: %1$s\?</string>
+    <string name="stt_service">Служба распознавания речи</string>
 </resources>

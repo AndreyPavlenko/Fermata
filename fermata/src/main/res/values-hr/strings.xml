@@ -379,4 +379,15 @@
     <string name="err_failed_install_module">Nije uspjelo instaliranje modula: %1$s</string>
     <string name="err_failed_to_download">Nije uspjelo preuzimanje %1$s</string>
     <string name="err_no_audio_record_perm">Dozvola za snimanje zvuka nije odobrena</string>
+    <string name="nothing_to_resume">Nema sadržaja za nastavak</string>
+    <string name="resume_previous_app">Nastavi prethodnu medijsku aplikaciju</string>
+    <string name="resume_previous_app_sub">Kad se zatraži reprodukcija bez sadržaja za nastavak, primjerice iz sustava Android Auto, nastavi aplikaciju korištenu prije Fermate. Potreban je pristup obavijestima.</string>
+    <string name="resume_previous_app_on_leave">Nastavi prethodnu aplikaciju pri izlasku iz Fermate u automobilu</string>
+    <string name="resume_previous_app_on_leave_sub">Pri zatvaranju zaslona u automobilu bez preostalog sadržaja nastavi prethodnu aplikaciju ako je pauzirana. Potrebna je gornja opcija.</string>
+    <string name="notification_access">Pristup obavijestima</string>
+    <string name="notification_access_sub">Omogućuje upravljanje drugim medijskim sesijama. Uključite samo glavni prekidač i ostavite sve vrste obavijesti isključenima. Fermata ne čita obavijesti. Ako je prekidač nedostupan, dopustite ograničene postavke u informacijama o aplikaciji (⋮) ili upotrijebite ADB.</string>
+    <string name="restart">Ponovno pokreni</string>
+    <string name="action_prev_folder">Reproduciraj prethodnu mapu</string>
+    <string name="action_next_folder">Reproduciraj sljedeću mapu</string>
+    <string name="err_failed_start_service">Nije moguće pokrenuti uslugu: %s</string>
 </resources>

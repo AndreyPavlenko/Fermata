@@ -388,4 +388,12 @@
     <string name="err_failed_to_download">Échec du téléchargement de %1$s</string>
     <string name="err_no_audio_record_perm">Autorisation d\'enregistrement audio non accordée</string>
     <string name="err_failed_start_service"><![CDATA[Échec du démarrage du service : %s]]></string>
+    <string name="nothing_to_resume">Rien à reprendre</string>
+    <string name="resume_previous_app">Reprendre l’application multimédia précédente</string>
+    <string name="resume_previous_app_sub">Si une lecture est demandée sans contenu à reprendre, par exemple au démarrage d’Android Auto, reprendre l’application utilisée avant Fermata. Nécessite l’accès aux notifications.</string>
+    <string name="resume_previous_app_on_leave">Passer le relais en quittant Fermata en voiture</string>
+    <string name="resume_previous_app_on_leave_sub">En quittant l’écran voiture sans contenu à lire, reprendre l’application précédente si elle est en pause. Activer d’abord le relais ci-dessus.</string>
+    <string name="notification_access">Accès aux notifications</string>
+    <string name="notification_access_sub">Autorise le contrôle des autres sessions multimédias. Activez uniquement le commutateur principal et laissez les types de notification désactivés. Fermata ne lit aucune notification. Si le commutateur est grisé, autorisez les paramètres restreints dans les infos de l’application (⋮) ou utilisez ADB.</string>
+    <string name="restart">Redémarrer</string>
 </resources>

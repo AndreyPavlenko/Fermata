@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vcmd_action_find">потърси</string>
+    <string name="vcmd_action_open">отвори</string>
+    <string name="vcmd_action_pause">пауза</string>
+    <string name="vcmd_action_stop">спри</string>
+    <string name="vcmd_action_play">пусни|стартирай</string>
+    <string name="vcmd_action_play_favorites">пусни любимите</string>
+    <string name="vcmd_action_sub_on">покажи субтитрите</string>
+    <string name="vcmd_action_sub_off">скрий субтитрите</string>
+    <string name="vcmd_action_sub_change">смени субтитрите</string>
+    <string name="vcmd_action_audio_change">смени аудиопистата</string>
+    <string name="vcmd_location_folders">папки</string>
+    <string name="vcmd_location_favorites">любими</string>
+    <string name="vcmd_location_playlists">плейлисти</string>
+    <string name="vcmd_location_tv">телевизия</string>
+    <string name="vcmd_location_youtube">ютюб|youtube</string>
+    <string name="vcmd_location_browser">браузър</string>
+    <string name="vcmd_time_unit_second">секунд[аи]</string>
+    <string name="vcmd_time_unit_minute">минут[аи]</string>
+    <string name="vcmd_time_unit_hour">час(?:а|ове)?</string>
+    <string name="vcmd_nums">нула едно две три четири пет шест седем осем девет</string>
+    <string name="vcmd_cur_track">(?:покажи )?текущата песен</string>
+    <string name="vcmd_ff">превърти напред (?&lt;N&gt;\\d+|[\\p{L}\\p{M}]+) *(?&lt;U&gt;секунд[аи]|минут[аи]|час(?:а|ове)?)</string>
+    <string name="vcmd_rw">превърти назад (?&lt;N&gt;\\d+|[\\p{L}\\p{M}]+) *(?&lt;U&gt;секунд[аи]|минут[аи]|час(?:а|ове)?)</string>
+    <string name="vcmd_find_play_open">(?:(?&lt;A&gt;потърси|отвори|пусни|стартирай) +)?(?:в +)?(?:(?&lt;L&gt;папки|любими|плейлисти|телевизия|ютюб|youtube|браузър) +)?(?&lt;Q&gt;.+)</string>
+    <string name="vcmd_chat">(?:чат|chat)(?: ?gpt)? *(?&lt;Q&gt;.*)</string>
+</resources>

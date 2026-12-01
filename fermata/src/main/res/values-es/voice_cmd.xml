@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vcmd_action_find">busca</string>
+    <string name="vcmd_action_open">abre</string>
+    <string name="vcmd_action_pause">pausa</string>
+    <string name="vcmd_action_stop">detén</string>
+    <string name="vcmd_action_play">reproduce|inicia</string>
+    <string name="vcmd_action_play_favorites">reproduce favoritos</string>
+    <string name="vcmd_action_sub_on">activa los subtítulos</string>
+    <string name="vcmd_action_sub_off">desactiva los subtítulos</string>
+    <string name="vcmd_action_sub_change">cambia los subtítulos</string>
+    <string name="vcmd_action_audio_change">cambia la pista de audio</string>
+    <string name="vcmd_location_folders">carpetas?</string>
+    <string name="vcmd_location_favorites">favoritos?</string>
+    <string name="vcmd_location_playlists">listas? de reproducción</string>
+    <string name="vcmd_location_tv">televisión</string>
+    <string name="vcmd_location_youtube">youtube</string>
+    <string name="vcmd_location_browser">navegador</string>
+    <string name="vcmd_time_unit_second">segundos?</string>
+    <string name="vcmd_time_unit_minute">minutos?</string>
+    <string name="vcmd_time_unit_hour">horas?</string>
+    <string name="vcmd_nums">cero uno dos tres cuatro cinco seis siete ocho nueve</string>
+    <string name="vcmd_cur_track">(?:muestra la )?pista actual</string>
+    <string name="vcmd_ff">adelanta (?&lt;N&gt;\\d+|[\\p{L}\\p{M}]+) *(?&lt;U&gt;segundos?|minutos?|horas?)</string>
+    <string name="vcmd_rw">retrocede (?&lt;N&gt;\\d+|[\\p{L}\\p{M}]+) *(?&lt;U&gt;segundos?|minutos?|horas?)</string>
+    <string name="vcmd_find_play_open">(?:(?&lt;A&gt;busca|abre|reproduce|inicia) +)?(?:en +)?(?:(?&lt;L&gt;carpetas?|favoritos?|listas? de reproducción|televisión|youtube|navegador) +)?(?&lt;Q&gt;.+)</string>
+    <string name="vcmd_chat">(?:chat)(?: ?gpt)? *(?&lt;Q&gt;.*)</string>
+</resources>

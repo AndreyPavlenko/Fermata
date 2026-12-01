@@ -388,4 +388,12 @@
     <string name="err_failed_to_download">Download fehlgeschlagen %1$s</string>
     <string name="err_no_audio_record_perm">Eine Genehmigung für Audioaufnahmen wurde nicht erteilt.</string>
     <string name="err_failed_start_service">Dienst konnte nicht gestartet werden: %s</string>
+    <string name="nothing_to_resume">Nichts zum Fortsetzen</string>
+    <string name="resume_previous_app">Vorherige Medien-App fortsetzen</string>
+    <string name="resume_previous_app_sub">Fordert etwa Android Auto die Wiedergabe an und hat Fermata keinen offenen Titel, wird die zuvor verwendete Medien-App gestartet. Erfordert Benachrichtigungszugriff.</string>
+    <string name="resume_previous_app_on_leave">Beim Verlassen von Fermata im Auto übergeben</string>
+    <string name="resume_previous_app_on_leave_sub">Beim Schließen der Autoansicht ohne offenen Titel die vorherige App fortsetzen, sofern sie pausiert. Erfordert die Übergabe oben.</string>
+    <string name="notification_access">Benachrichtigungszugriff</string>
+    <string name="notification_access_sub">Erlaubt die Steuerung anderer Mediensitzungen. Nur den Hauptschalter aktivieren. Fermata liest keine Benachrichtigungen. Alle Benachrichtigungstypen ausgeschaltet lassen. Ist der Hauptschalter gesperrt, eingeschränkte Einstellungen in der App-Info (⋮) erlauben oder ADB verwenden.</string>
+    <string name="restart">Neu starten</string>
 </resources>

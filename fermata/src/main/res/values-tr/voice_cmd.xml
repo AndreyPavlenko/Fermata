@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vcmd_action_find">ara</string>
+    <string name="vcmd_action_open">aç</string>
+    <string name="vcmd_action_pause">duraklat</string>
+    <string name="vcmd_action_stop">durdur</string>
+    <string name="vcmd_action_play">oynat|başlat</string>
+    <string name="vcmd_action_play_favorites">oynat favorileri</string>
+    <string name="vcmd_action_sub_on">altyazıları aç</string>
+    <string name="vcmd_action_sub_off">altyazıları kapat</string>
+    <string name="vcmd_action_sub_change">altyazıyı değiştir</string>
+    <string name="vcmd_action_audio_change">ses parçasını değiştir</string>
+    <string name="vcmd_location_folders">klasörler</string>
+    <string name="vcmd_location_favorites">favoriler</string>
+    <string name="vcmd_location_playlists">çalma listeleri</string>
+    <string name="vcmd_location_tv">televizyon</string>
+    <string name="vcmd_location_youtube">youtube</string>
+    <string name="vcmd_location_browser">tarayıcı</string>
+    <string name="vcmd_time_unit_second">saniye</string>
+    <string name="vcmd_time_unit_minute">dakika</string>
+    <string name="vcmd_time_unit_hour">saat</string>
+    <string name="vcmd_nums">sıfır bir iki üç dört beş altı yedi sekiz dokuz</string>
+    <string name="vcmd_cur_track">(?:geçerli|şu anki) parça</string>
+    <string name="vcmd_ff">ileri sar (?&lt;N&gt;\\d+|[\\p{L}\\p{M}]+) *(?&lt;U&gt;saniye|dakika|saat)</string>
+    <string name="vcmd_rw">geri sar (?&lt;N&gt;\\d+|[\\p{L}\\p{M}]+) *(?&lt;U&gt;saniye|dakika|saat)</string>
+    <string name="vcmd_find_play_open">(?:(?&lt;A&gt;ara|aç|oynat|başlat) +)?(?:(?&lt;L&gt;klasörler|favoriler|çalma listeleri|televizyon|youtube|tarayıcı) +)?(?&lt;Q&gt;.+)</string>
+    <string name="vcmd_chat">(?:sohbet|chat)(?: ?gpt)? *(?&lt;Q&gt;.*)</string>
+</resources>

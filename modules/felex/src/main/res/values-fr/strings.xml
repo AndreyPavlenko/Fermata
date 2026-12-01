@@ -35,4 +35,5 @@
     <string name="import_dict_exist">Ajouter des mots au dictionnaire existant %1$s ?</string>
     <string name="err_invalid_dict_hdr">En-tête de dictionnaire invalide : %1$s ?</string>
     <string name="err_invalid_name"><![CDATA[Nom invalide : %1$s \?]]></string>
+    <string name="stt_service">Service de reconnaissance vocale</string>
 </resources>
