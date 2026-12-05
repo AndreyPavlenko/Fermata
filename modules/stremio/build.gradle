@@ -1,0 +1,30 @@
+android {
+    namespace = "me.aap.fermata.addon.stremio"
+    defaultConfig {
+        versionCode 1
+        versionName "1.0"
+    }
+}
+
+ext {
+    addons = [
+            [
+                    name : 'stremio',
+                    icon : 'stremio',
+                    class: 'me.aap.fermata.addon.stremio.StremioAddon',
+                    order: 2
+            ]
+    ]
+}
+
+dependencies {
+    implementation project(':utils')
+    implementation project(':fermata')
+    implementation libs.androidxMedia
+    implementation libs.androidxAppcompat
+    implementation libs.androidMaterial
+    implementation libs.libtorrent4j
+    implementation libs.libtorrent4jArm64
+    implementation libs.libtorrent4jArm
+    implementation libs.libtorrent4jX64
+}
