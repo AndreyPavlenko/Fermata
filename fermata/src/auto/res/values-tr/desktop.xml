@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_start_shizuku">Telefonda Shizuku’yu başlatıp Fermata Desktop’ı yeniden açın.</string>
+    <string name="desktop_permission">Telefonda Shizuku üzerinden Fermata’ya izin verip Fermata Desktop’ı yeniden açın.</string>
+    <string name="desktop_failed">Masaüstü araç ekranında açılamadı.</string>
+    <string name="xposed_unconfirmed">Android Auto, Fermata Xposed modülünü henüz doğrulamadı. Kenar çubuğu denetimi, köşeli pencereler ve yarı saydam düğme arka planları desteklenen bir sürümde etkin modül gerektirir. Oynatıcı bağımsız çalışır.</string>
+</resources>

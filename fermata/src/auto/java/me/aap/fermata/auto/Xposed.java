@@ -64,6 +64,14 @@ public class Xposed implements IXposedHookLoadPackage {
 		var pkgName = lpparam.packageName;
 		log("[Fermata] Hooking into package " + pkgName);
 
+		if (AA_PKG.equals(pkgName)) {
+			try {
+				RailHook.install();
+			} catch (RuntimeException | LinkageError err) {
+				log(err);
+			}
+		}
+
 		if (AA_PKG.equals(pkgName) || APPLICATION_ID.equals(pkgName)) {
 			if (VERSION.SDK_INT >= VERSION_CODES.R) {
 				findAndHookMethod(InstallSourceInfo.class, "getInitiatingPackageName",

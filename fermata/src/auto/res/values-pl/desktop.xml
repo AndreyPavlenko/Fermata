@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_start_shizuku">Uruchom Shizuku na telefonie i ponownie otwórz Fermata Desktop.</string>
+    <string name="desktop_permission">Zezwól aplikacji Fermata na dostęp w Shizuku na telefonie i ponownie otwórz Fermata Desktop.</string>
+    <string name="desktop_failed">Nie można otworzyć pulpitu na ekranie samochodu.</string>
+    <string name="xposed_unconfirmed">Android Auto nie potwierdził działania modułu Xposed Fermaty. Sterowanie paskiem bocznym, proste narożniki i półprzezroczyste tła przycisków wymagają aktywnego modułu w obsługiwanej wersji. Odtwarzacz działa niezależnie.</string>
+</resources>

@@ -1,0 +1,23 @@
+// Independent of the player version. Increment when publishing a profile update.
+android {
+    namespace 'me.aap.fermata.layoutprofiles'
+    defaultConfig {
+        applicationId project.getProperties().getOrDefault('APP_ID', 'me.aap.fermata') +
+                '.auto' + project.getProperties().getOrDefault('APP_ID_SFX', '') + '.layoutprofiles'
+        versionCode file('version.txt').text.trim().toInteger()
+        versionName file('version.txt').text.trim()
+    }
+    buildFeatures { buildConfig = false }
+    enableKotlin = false
+    signingConfigs {
+        release {
+            storeFile rootProject.file(gradle.ext.localProps['storeFile'])
+            storePassword gradle.ext.localProps['storePassword']
+            keyAlias gradle.ext.localProps['keyAlias']
+            keyPassword gradle.ext.localProps['keyPassword']
+        }
+    }
+    buildTypes {
+        release { signingConfig = signingConfigs.release }
+    }
+}

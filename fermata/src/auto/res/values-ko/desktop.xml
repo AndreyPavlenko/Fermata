@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_start_shizuku">휴대전화에서 Shizuku를 시작한 다음 Fermata Desktop을 다시 여세요.</string>
+    <string name="desktop_permission">휴대전화의 Shizuku에서 Fermata를 허용한 다음 Fermata Desktop을 다시 여세요.</string>
+    <string name="desktop_failed">차량 화면에서 데스크톱을 열 수 없습니다.</string>
+    <string name="xposed_unconfirmed">Android Auto에서 Fermata Xposed 모듈이 확인되지 않았습니다. 사이드바 제어, 직각 모서리, 반투명 버튼 배경은 지원되는 Android Auto 버전에서 모듈을 활성화해야 사용할 수 있습니다. 플레이어는 독립적으로 작동합니다.</string>
+</resources>

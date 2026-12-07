@@ -276,10 +276,8 @@ public class NavBarMediator extends PrefNavBarMediator
 			return true;
 		} else if (itemId == R.id.nav_exit) {
 			MainActivityDelegate a = MainActivityDelegate.get(item.getContext());
-			a.finish();
-			if (a.isCarActivityNotMirror()) {
-				a.getHandler().postDelayed(() -> System.exit(0), 500);
-			}
+			if (a.isCarActivityNotMirror()) a.restart();
+			else a.finish();
 			return true;
 		}
 		MainActivityDelegate a;

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_start_shizuku">Inicia Shizuku en el teléfono y vuelve a abrir Fermata Desktop.</string>
+    <string name="desktop_permission">Autoriza Fermata en Shizuku en el teléfono y vuelve a abrir Fermata Desktop.</string>
+    <string name="desktop_failed">No se pudo abrir el escritorio en la pantalla del coche.</string>
+    <string name="xposed_unconfirmed">Android Auto aún no ha confirmado el módulo Xposed de Fermata. La barra lateral, las esquinas rectas y los fondos translúcidos de los botones requieren el módulo activo en una versión compatible. El reproductor funciona por separado.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_start_shizuku">បើក Shizuku លើទូរសព្ទ រួចបើក Fermata Desktop ម្តងទៀត។</string>
+    <string name="desktop_permission">អនុញ្ញាតឱ្យ Fermata ប្រើ Shizuku លើទូរសព្ទ រួចបើក Fermata Desktop ម្តងទៀត។</string>
+    <string name="desktop_failed">មិនអាចបើកផ្ទៃតុលើអេក្រង់រថយន្តបានទេ។</string>
+    <string name="xposed_unconfirmed">Android Auto មិនទាន់បានបញ្ជាក់ថាម៉ូឌុល Xposed របស់ Fermata ដំណើរការទេ។ ការបញ្ជារបារចំហៀង ជ្រុងកែង និងផ្ទៃខាងក្រោយប៊ូតុងថ្លាត្រូវការម៉ូឌុលសកម្មលើកំណែដែលគាំទ្រ។ កម្មវិធីចាក់ដំណើរការដោយឯករាជ្យ។</string>
+</resources>
