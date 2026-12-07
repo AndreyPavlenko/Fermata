@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fullscreen_display_error">No se pudo abrir la aplicación en la pantalla del coche.</string>
+</resources>

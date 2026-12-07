@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_start_shizuku">Запустите Shizuku на телефоне и снова откройте Fermata Desktop.</string>
+    <string name="desktop_permission">Предоставьте Fermata доступ в Shizuku на телефоне и снова откройте Fermata Desktop.</string>
+    <string name="desktop_failed">Не удалось открыть рабочий стол на экране автомобиля.</string>
+    <string name="xposed_unconfirmed">Android Auto пока не подтвердил работу модуля Xposed для Fermata. Управление боковой панелью, прямые углы и полупрозрачный фон кнопок требуют активного модуля в поддерживаемой версии Android Auto. Плеер работает независимо.</string>
+</resources>

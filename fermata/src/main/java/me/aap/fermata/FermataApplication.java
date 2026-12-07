@@ -44,6 +44,7 @@ public class FermataApplication extends NetSplitCompatApp {
 	@Override
 	public void onCreate() {
 		super.onCreate();
+		if (BuildConfig.AUTO) MirrorBrightness.restore(this);
 		vfsManager = new FermataVfsManager();
 		bitmapCache = new BitmapCache();
 	}

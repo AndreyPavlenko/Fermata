@@ -240,7 +240,7 @@ public class MainActivityDelegate extends ActivityDelegate
 		FermataServiceUiBinder b = getMediaServiceBinder();
 		Context ctx = a.getContext();
 		b.getMediaSessionCallback().getSession().setSessionActivity(
-				PendingIntent.getActivity(ctx, 0, new Intent(ctx, a.getClass()), FLAG_IMMUTABLE));
+				PendingIntent.getActivity(ctx, 0, new Intent(ctx, a instanceof Activity ? a.getClass() : MainActivity.class), FLAG_IMMUTABLE));
 		b.getMediaSessionCallback().addAssistant(this, isCarActivityNotMirror() ? 0 : 1);
 		if (b.getCurrentItem() == null) b.getMediaSessionCallback().onPrepare();
 		init();
@@ -378,6 +378,11 @@ public class MainActivityDelegate extends ActivityDelegate
 			outState.putInt("navId", getActiveNavItemId());
 			outState.putInt("fragmentId", getActiveFragmentId());
 		}
+	}
+
+	public void restart() {
+		finish();
+		getHandler().postDelayed(() -> System.exit(0), 500);
 	}
 
 	public void recreate() {
@@ -1056,8 +1061,9 @@ public class MainActivityDelegate extends ActivityDelegate
 			if (toolBar != null) toolBar.setSize(getPrefs().getToolBarSizePref(this));
 		} else if (MainActivityPrefs.hasFullscreenPref(this, prefs)) {
 			setSystemUiVisibility();
-		} else if (prefs.contains(CHANGE_BRIGHTNESS)) {
-			if (getPrefs().getChangeBrightnessPref()) {
+		} else if (prefs.contains(CHANGE_BRIGHTNESS) || prefs.contains(MainActivityPrefs.MIRROR_DIM_DISPLAY)) {
+			if ((prefs.contains(CHANGE_BRIGHTNESS) && getPrefs().getChangeBrightnessPref()) ||
+					(prefs.contains(MainActivityPrefs.MIRROR_DIM_DISPLAY) && getPrefs().getBooleanPref(MainActivityPrefs.MIRROR_DIM_DISPLAY))) {
 				if (!Settings.System.canWrite(getContext())) {
 					Intent i = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
 					i.setData(Uri.parse("package:" + getContext().getPackageName()));

@@ -19,7 +19,7 @@ Supported features:
 * Configure audio effects for individual tracks and folders
 * Configure playback speed for individual tracks and folders
 * Customizable titles and subtitles
-* Support for Android Auto
+* Android Auto playback, fullscreen, mirroring and a Shizuku desktop. [Display modes and optional modules](docs/android-auto-layout.md)
 * Support for Android TV
 * Show favorites and playlists on Android TV home screen
 * Pluggable media engines: MediaPlayer, ExoPlayer and VLC

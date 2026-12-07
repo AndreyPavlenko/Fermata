@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_start_shizuku">スマートフォンで Shizuku を起動し、Fermata Desktop を開き直してください。</string>
+    <string name="desktop_permission">スマートフォンの Shizuku で Fermata を許可し、Fermata Desktop を開き直してください。</string>
+    <string name="desktop_failed">車載画面にデスクトップを表示できませんでした。</string>
+    <string name="xposed_unconfirmed">Android Auto で Fermata の Xposed モジュールを確認できていません。サイドバーの操作、角の丸みの解除、ボタン背景の半透明化には、対応版の Android Auto でモジュールを有効にする必要があります。プレーヤーは単独で動作します。</string>
+</resources>

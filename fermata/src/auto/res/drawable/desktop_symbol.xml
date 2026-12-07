@@ -1,0 +1,11 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/desktop_monitor" />
+    <item>
+        <inset
+            android:drawable="@drawable/mirror_l"
+            android:insetLeft="24%"
+            android:insetTop="16%"
+            android:insetRight="24%"
+            android:insetBottom="32%" />
+    </item>
+</layer-list>
