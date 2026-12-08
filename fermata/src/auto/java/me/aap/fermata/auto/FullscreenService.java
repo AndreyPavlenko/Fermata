@@ -63,6 +63,7 @@ public class FullscreenService extends CarAppService {
 		private final Runnable endScroll = () -> endGesture(MotionEvent.ACTION_UP);
 		private VirtualDisplay display;
 		private Surface surface;
+		private int width, height, dpi;
 		private FullscreenUi ui;
 		private boolean error;
 		private float centerX, centerY, x, y;
@@ -81,24 +82,34 @@ public class FullscreenService extends CarAppService {
 			Surface next = container.getSurface();
 			if (next == null) return;
 			int width = container.getWidth(), height = container.getHeight(), dpi = container.getDpi();
+			if (width <= 0 || height <= 0 || dpi <= 0 || !next.isValid()) {
+				if (next != surface) next.release();
+				return;
+			}
+			if (surface != null && surface != next) surface.release();
+			surface = next;
+			this.width = width;
+			this.height = height;
+			this.dpi = dpi;
+			attachSurface();
+		}
+
+		private void attachSurface() {
 			try {
-				if (width <= 0 || height <= 0 || dpi <= 0 || !next.isValid()) return;
 				boolean recovering = error;
 				error = false;
 				if (display == null) {
 					var ctx = getCarContext();
 					display = ctx.getSystemService(DisplayManager.class).createVirtualDisplay(
-							"Fermata FS", width, height, dpi, next,
+							"Fermata FS", width, height, dpi, surface,
 							VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY | VIRTUAL_DISPLAY_FLAG_PRESENTATION);
 					if (display == null) throw new IllegalStateException("Virtual display unavailable");
 					openUi();
 				} else {
 					endGesture(MotionEvent.ACTION_CANCEL);
 					display.resize(width, height, dpi);
-					display.setSurface(next);
+					display.setSurface(surface);
 				}
-				if (surface != null && surface != next) surface.release();
-				surface = next;
 				centerX = width / 2f;
 				centerY = height / 2f;
 				if (ui != null) {
@@ -109,8 +120,6 @@ public class FullscreenService extends CarAppService {
 				if (recovering) invalidate();
 			} catch (RuntimeException ex) {
 				failed(ex);
-			} finally {
-				if (next != surface) next.release();
 			}
 		}
 
@@ -120,16 +129,16 @@ public class FullscreenService extends CarAppService {
 			// a rail resize. Retain the presentation, fragment and WebView until onDestroy.
 			endGesture(MotionEvent.ACTION_CANCEL);
 			if (display != null) display.setSurface(null);
-			if (surface != null) surface.release();
-			surface = null;
 			var retired = container.getSurface();
-			if (retired != null) retired.release();
+			if (retired != null && retired != surface) retired.release();
+			releaseSurface();
 		}
 
 		@Override
 		public void onDestroy(@NonNull LifecycleOwner owner) {
 			getCarContext().getCarService(AppManager.class).setSurfaceCallback(null);
 			releaseDisplay();
+			releaseSurface();
 		}
 
 		void failed(Throwable cause) {
@@ -137,6 +146,23 @@ public class FullscreenService extends CarAppService {
 			error = true;
 			releaseDisplay();
 			invalidate();
+		}
+
+		private void retry() {
+			if (surface != null && surface.isValid()) {
+				attachSurface();
+				return;
+			}
+			// The error template may have caused the host to withdraw its surface.
+			error = false;
+			invalidate();
+			try {
+				var manager = getCarContext().getCarService(AppManager.class);
+				manager.setSurfaceCallback(null);
+				manager.setSurfaceCallback(this);
+			} catch (RuntimeException ex) {
+				failed(ex);
+			}
 		}
 
 		private void openUi() {
@@ -174,6 +200,9 @@ public class FullscreenService extends CarAppService {
 			}
 			display.release();
 			display = null;
+		}
+
+		private void releaseSurface() {
 			if (surface != null) surface.release();
 			surface = null;
 		}
@@ -245,10 +274,7 @@ public class FullscreenService extends CarAppService {
 		@Override
 		public Template onGetTemplate() {
 			if (error) {
-				return RailSession.message(this, getCarContext().getString(R.string.fullscreen_display_error), () -> {
-					error = false;
-					invalidate();
-				});
+				return RailSession.message(this, getCarContext().getString(R.string.fullscreen_display_error), this::retry);
 			}
 			var back = new Action.Builder().setIcon(new CarIcon.Builder(
 					IconCompat.createWithResource(getCarContext(), R.drawable.car_control_back)).build())
