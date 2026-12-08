@@ -43,7 +43,7 @@ public class FullscreenService extends CarAppService {
 	@NonNull
 	@Override
 	public HostValidator createHostValidator() {
-		return HostValidator.ALLOW_ALL_HOSTS_VALIDATOR;
+		return CarHostValidator.create(this);
 	}
 
 	@NonNull
