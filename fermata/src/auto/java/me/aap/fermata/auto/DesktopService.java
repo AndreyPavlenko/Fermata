@@ -31,8 +31,6 @@ import androidx.core.graphics.drawable.IconCompat;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -45,20 +43,7 @@ public final class DesktopService extends CarAppService {
 	@NonNull
 	@Override
 	public HostValidator createHostValidator() {
-		var builder = new HostValidator.Builder(this);
-		String host = "com.google.android.projection.gearhead";
-		try {
-			var info = getPackageManager().getPackageInfo(host, PackageManager.GET_SIGNING_CERTIFICATES);
-			for (var signature : info.signingInfo.getSigningCertificateHistory()) {
-				var hash = MessageDigest.getInstance("SHA-256").digest(signature.toByteArray());
-				var digest = new StringBuilder();
-				for (byte b : hash) digest.append(String.format("%02x", b));
-				builder.addAllowedHost(host, digest.toString());
-			}
-		} catch (PackageManager.NameNotFoundException | NoSuchAlgorithmException ex) {
-			Log.w(ex, "Desktop host unavailable");
-		}
-		return builder.build();
+		return CarHostValidator.create(this);
 	}
 
 	@NonNull

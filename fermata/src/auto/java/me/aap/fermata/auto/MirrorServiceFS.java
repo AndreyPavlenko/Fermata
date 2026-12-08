@@ -67,7 +67,7 @@ public class MirrorServiceFS extends CarAppService {
 	@NonNull
 	@Override
 	public HostValidator createHostValidator() {
-		return HostValidator.ALLOW_ALL_HOSTS_VALIDATOR;
+		return CarHostValidator.create(this);
 	}
 
 	private final class MirrorScreen extends Screen implements SurfaceCallback {
