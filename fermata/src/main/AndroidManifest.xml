@@ -126,6 +126,20 @@
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
 
+            <!-- Some file managers send dictionary URIs without a MIME type. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+                <data android:host="*" />
+                <data android:pathSuffix=".fxd" tools:targetApi="s" />
+                <data android:pathPattern=".*\\.fxd" />
+                <data android:pathPattern=".*\\..*\\.fxd" />
+                <data android:pathPattern=".*\\..*\\..*\\.fxd" />
+            </intent-filter>
+
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
