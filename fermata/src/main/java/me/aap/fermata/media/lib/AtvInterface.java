@@ -21,6 +21,7 @@ import static me.aap.utils.ui.UiUtils.toIntPx;
 
 import android.app.AlarmManager;
 import android.app.PendingIntent;
+import android.annotation.SuppressLint;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
@@ -164,6 +165,8 @@ public class AtvInterface implements Item.ChangeListener {
 		if (p != null) updateProg(p);
 	}
 
+	// AndroidX marks inherited PreviewProgram.Builder setters as library-only.
+	@SuppressLint("RestrictedApi")
 	private void updateProg(Prog p) {
 		p.cancelLoading();
 		p.loading = getDescription(p.item).main().onSuccess(d -> {

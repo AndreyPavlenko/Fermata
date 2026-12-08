@@ -387,4 +387,12 @@
     <string name="err_failed_to_download">Falha na transferência %1$s</string>
     <string name="err_no_audio_record_perm">Não é concedida autorização para gravação áudio</string>
     <string name="err_failed_start_service">Não iniciou o serviço: %s</string>
+    <string name="nothing_to_resume">Nada para retomar</string>
+    <string name="resume_previous_app">Retomar a aplicação multimédia anterior</string>
+    <string name="resume_previous_app_sub">Se for pedida reprodução sem conteúdo para retomar, por exemplo ao iniciar o Android Auto, retome a aplicação anterior ao Fermata. Requer acesso às notificações.</string>
+    <string name="resume_previous_app_on_leave">Retomar a aplicação anterior ao sair do Fermata no carro</string>
+    <string name="resume_previous_app_on_leave_sub">Ao fechar o ecrã do carro sem conteúdo para reproduzir, retome a aplicação anterior se estiver em pausa. Requer a opção acima.</string>
+    <string name="notification_access">Acesso às notificações</string>
+    <string name="notification_access_sub">Permite controlar outras sessões multimédia. Ative apenas o interruptor principal e mantenha desativados todos os tipos de notificação. O Fermata não lê notificações. Se o interruptor estiver bloqueado, permita as definições restritas nas informações da aplicação (⋮) ou use ADB.</string>
+    <string name="restart">Reiniciar</string>
 </resources>

@@ -78,10 +78,6 @@ android {
             buildConfigField "boolean", 'AUTO', 'true'
             buildConfigField "boolean", 'ENABLE_GS', "${gradle.ext.enableGoogleServices}"
 
-            dependencies {
-                implementation files('lib/auto/aauto.aar')
-                compileOnly files('lib/auto/xposed-api-82.jar')
-            }
         }
     }
     packagingOptions {
@@ -96,6 +92,8 @@ android {
 }
 
 dependencies {
+    autoImplementation files('lib/auto/aauto.aar')
+    autoCompileOnly files('lib/auto/xposed-api-82.jar')
     implementation project(':utils')
     implementation libs.androidxMedia
     implementation libs.androidxAppcompat

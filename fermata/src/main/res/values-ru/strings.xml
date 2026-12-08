@@ -380,4 +380,15 @@
     <string name="err_failed_install_module">Не удалось установить модуль: %1$s</string>
     <string name="err_failed_to_download">Не удалось скачать %1$s</string>
     <string name="err_no_audio_record_perm">Нет разрешения на запись аудио</string>
+    <string name="nothing_to_resume">Нечего продолжать</string>
+    <string name="resume_previous_app">Передавать воспроизведение предыдущему приложению</string>
+    <string name="resume_previous_app_sub">Если поступила команда воспроизведения, например от Android Auto, а продолжать нечего, запустить приложение, работавшее до Fermata. Нужен доступ к уведомлениям.</string>
+    <string name="resume_previous_app_on_leave">Передавать воспроизведение при выходе из Fermata в машине</string>
+    <string name="resume_previous_app_on_leave_sub">При закрытии автомобильного экрана без доступного контента продолжить предыдущее приложение, если оно на паузе. Требуется опция выше.</string>
+    <string name="notification_access">Доступ к уведомлениям</string>
+    <string name="notification_access_sub">Позволяет управлять другими медиасеансами. Включите только главный переключатель. Fermata не читает уведомления, оставьте все их типы выключенными. Если переключатель недоступен, разрешите ограниченные настройки в сведениях о приложении (⋮) или используйте ADB.</string>
+    <string name="restart">Перезапустить</string>
+    <string name="action_prev_folder">Воспроизвести предыдущую папку</string>
+    <string name="action_next_folder">Воспроизвести следующую папку</string>
+    <string name="err_failed_start_service">Не удалось запустить службу: %s</string>
 </resources>

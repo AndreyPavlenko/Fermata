@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vcmd_action_find">ابحث</string>
+    <string name="vcmd_action_open">افتح</string>
+    <string name="vcmd_action_pause">إيقاف مؤقت</string>
+    <string name="vcmd_action_stop">توقف</string>
+    <string name="vcmd_action_play">شغل|ابدأ</string>
+    <string name="vcmd_action_play_favorites">شغل المفضلة</string>
+    <string name="vcmd_action_sub_on">أظهر الترجمة</string>
+    <string name="vcmd_action_sub_off">أخف الترجمة</string>
+    <string name="vcmd_action_sub_change">غير الترجمة</string>
+    <string name="vcmd_action_audio_change">غير المسار الصوتي</string>
+    <string name="vcmd_location_folders">المجلدات</string>
+    <string name="vcmd_location_favorites">المفضلة</string>
+    <string name="vcmd_location_playlists">قوائم التشغيل</string>
+    <string name="vcmd_location_tv">التلفزيون</string>
+    <string name="vcmd_location_youtube">يوتيوب</string>
+    <string name="vcmd_location_browser">المتصفح</string>
+    <string name="vcmd_time_unit_second">ثانية|ثوان</string>
+    <string name="vcmd_time_unit_minute">دقيقة|دقائق</string>
+    <string name="vcmd_time_unit_hour">ساعة|ساعات</string>
+    <string name="vcmd_nums">صفر واحد اثنان ثلاثة أربعة خمسة ستة سبعة ثمانية تسعة</string>
+    <string name="vcmd_cur_track">(?:اعرض )?المقطع الحالي</string>
+    <string name="vcmd_ff">تقدم (?&lt;N&gt;\\d+|[\\p{L}\\p{M}]+) *(?&lt;U&gt;ثانية|ثوان|دقيقة|دقائق|ساعة|ساعات)</string>
+    <string name="vcmd_rw">تراجع (?&lt;N&gt;\\d+|[\\p{L}\\p{M}]+) *(?&lt;U&gt;ثانية|ثوان|دقيقة|دقائق|ساعة|ساعات)</string>
+    <string name="vcmd_find_play_open">(?:(?&lt;A&gt;ابحث|افتح|شغل|ابدأ) +)?(?:في +)?(?:(?&lt;L&gt;المجلدات|المفضلة|قوائم التشغيل|التلفزيون|يوتيوب|المتصفح) +)?(?&lt;Q&gt;.+)</string>
+    <string name="vcmd_chat">(?:دردشة|شات|chat)(?: ?gpt)? *(?&lt;Q&gt;.*)</string>
+</resources>

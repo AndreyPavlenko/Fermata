@@ -383,7 +383,7 @@ public class YoutubeWebView extends FermataWebView {
 	}
 
 	private void prevNext(boolean next) {
-		evaluateJavascript("""
+		evaluateJavascript(String.format(java.util.Locale.ROOT, """
 				(function() {
 				  const p = document.querySelector('#movie_player') || document.querySelector('.html5-video-player');
 				  const fn = '%s';
@@ -391,17 +391,17 @@ public class YoutubeWebView extends FermataWebView {
 				  p[fn]();
 				  return true;
 				})();
-				""".formatted(next ? "nextVideo" : "previousVideo"), r -> {
+				""", next ? "nextVideo" : "previousVideo"), r -> {
 			if ("true".equals(r)) return;
 			// Player API not available, fall back to the page's prev/next buttons
 			FermataChromeClient chrome = getWebChromeClient();
 			if (chrome == null) return;
-			chrome.exitFullScreen().thenRun(() -> evaluateJavascript("""
+			chrome.exitFullScreen().thenRun(() -> evaluateJavascript(String.format(java.util.Locale.ROOT, """
 					setTimeout(() => {
 					  const buttons = document.querySelectorAll('button.player-middle-controls-prev-next-button');
 					  if (buttons.length > %1$d) buttons[%1$d].click();
 					}, 600);
-					""".formatted(next ? 1 : 0), null));
+					""", next ? 1 : 0), null));
 		});
 	}
 
@@ -545,7 +545,7 @@ public class YoutubeWebView extends FermataWebView {
 		double pos = position / 1000d;
 		// Seek through YouTube's player API when available: setting currentTime on the media
 		// element directly may be ignored or reverted by the player.
-		evaluateJavascript("""
+		evaluateJavascript(String.format(java.util.Locale.ROOT, """
 				(function() {
 				  const s = %s;
 				  const p = document.querySelector('#movie_player') || document.querySelector('.html5-video-player');
@@ -553,7 +553,7 @@ public class YoutubeWebView extends FermataWebView {
 				  const v = document.querySelector('video');
 				  if (v != null) v.currentTime = s;
 				})();
-				""".formatted(Double.toString(pos)), null);
+				""", Double.toString(pos)), null);
 	}
 
 	FutureSupplier<Float> getSpeed() {

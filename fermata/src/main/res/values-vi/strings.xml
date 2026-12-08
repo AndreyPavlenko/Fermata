@@ -380,4 +380,15 @@
     <string name="err_failed_install_module">Không cài đặt được mô-đun: %1$s</string>
     <string name="err_failed_to_download">Không thể tải xuống %1$s</string>
     <string name="err_no_audio_record_perm">Không được cấp quyền ghi âm</string>
+    <string name="nothing_to_resume">Không có nội dung để tiếp tục</string>
+    <string name="resume_previous_app">Tiếp tục ứng dụng đa phương tiện trước đó</string>
+    <string name="resume_previous_app_sub">Khi có yêu cầu phát nhưng không còn nội dung, ví dụ từ Android Auto, hãy tiếp tục ứng dụng đã phát trước Fermata. Cần quyền truy cập thông báo.</string>
+    <string name="resume_previous_app_on_leave">Tiếp tục ứng dụng trước khi rời Fermata trên xe</string>
+    <string name="resume_previous_app_on_leave_sub">Khi đóng màn hình trên xe mà không còn nội dung, tiếp tục ứng dụng trước nếu đang tạm dừng. Cần bật tùy chọn ở trên.</string>
+    <string name="notification_access">Quyền truy cập thông báo</string>
+    <string name="notification_access_sub">Cho phép điều khiển các phiên đa phương tiện khác. Chỉ bật công tắc chính và tắt mọi loại thông báo. Fermata không đọc thông báo. Nếu công tắc bị khóa, cho phép cài đặt bị hạn chế trong thông tin ứng dụng (⋮) hoặc dùng ADB.</string>
+    <string name="restart">Khởi động lại</string>
+    <string name="action_prev_folder">Phát thư mục trước</string>
+    <string name="action_next_folder">Phát thư mục tiếp theo</string>
+    <string name="err_failed_start_service">Không thể khởi động dịch vụ: %s</string>
 </resources>
