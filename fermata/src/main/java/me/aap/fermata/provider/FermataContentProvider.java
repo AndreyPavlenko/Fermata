@@ -55,7 +55,8 @@ public class FermataContentProvider extends ContentProvider {
 		shareKey = (SecretKey) store.getKey(KEY_ALIAS, null);
 		if (shareKey == null) {
 			var generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256, "AndroidKeyStore");
-			generator.init(new KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_SIGN).build());
+			generator.init(new KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_SIGN)
+					.setDigests(KeyProperties.DIGEST_SHA256).build());
 			shareKey = generator.generateKey();
 		}
 		return shareKey;
