@@ -75,6 +75,7 @@ android {
             def profileRepo = providers.gradleProperty('AA_PROFILE_REPOSITORY').getOrElse('')
             if (profileRepo && !(profileRepo ==~ /[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/))
                 throw new GradleException('AA_PROFILE_REPOSITORY must be a GitHub owner/repository')
+            buildConfigField 'int', 'AA_BUNDLED_PROFILE_VERSION', rootProject.file('layout-profiles/version.txt').text.trim()
             buildConfigField 'String', 'AA_PROFILE_REPOSITORY', '"' + profileRepo + '"'
             applicationIdSuffix '.auto' + project.getProperties().getOrDefault('APP_ID_SFX', '')
             resValue "string", "app_name", project.getProperties()
