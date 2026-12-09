@@ -18,7 +18,7 @@ final class RailProfile {
 	private final Properties names;
 	final String rail, spacer, map, horizontalPanel, rightHandPanel, verticalPanel;
 
-	private RailProfile(ClassLoader loader, Properties names) throws ReflectiveOperationException {
+	RailProfile(ClassLoader loader, Properties names) throws ReflectiveOperationException {
 		this.names = names;
 		rail = name("rail", "rail");
 		spacer = name("railSpacer", "rail_spacer");
