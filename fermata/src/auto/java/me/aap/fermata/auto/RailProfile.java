@@ -20,14 +20,18 @@ final class RailProfile {
 	private RailProfile(ClassLoader loader, Properties names) throws ReflectiveOperationException {
 		regions = new ProjectionRegions(loader.loadClass(symbol(names, "layout")),
 				loader.loadClass(symbol(names, "window")), symbol(names, "collect"),
-				symbol(names, "relayout"), symbol(names, "disconnect"));
+				symbol(names, "relayout"), symbol(names, "disconnect"), symbol(names, "cornerRadius", "e"));
 		buttonContext = symbol(names, "buttonContext");
 		buttonModel = symbol(names, "buttonModel");
 		buttonStyle = symbol(names, "buttonStyle");
 	}
 
 	private static String symbol(Properties names, String key) {
-		String name = names.getProperty(key);
+		return symbol(names, key, null);
+	}
+
+	private static String symbol(Properties names, String key, String fallback) {
+		String name = names.getProperty(key, fallback);
 		if (name == null || !name.matches("[A-Za-z_$][A-Za-z_$0-9]*"))
 			throw new IllegalArgumentException("Invalid layout profile entry: " + key);
 		return name;

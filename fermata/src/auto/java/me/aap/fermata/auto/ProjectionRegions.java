@@ -34,8 +34,9 @@ final class ProjectionRegions {
 	private boolean collapsed;
 	private int revision;
 
-	ProjectionRegions(Class<?> type, Class<?> window, String collect, String notify, String onDisconnect) throws ReflectiveOperationException {
-		cornerRadius = type.getMethod("e", window);
+	ProjectionRegions(Class<?> type, Class<?> window, String collect, String notify, String onDisconnect,
+			String radiusMethod) throws ReflectiveOperationException {
+		cornerRadius = type.getMethod(radiusMethod, window);
 		appWindows = new HashSet<>();
 		// Activity, immersive, map, map compat and activity compat in the supported layouts.
 		String[] fields = {"a", "d", "s", "t", "u"};
