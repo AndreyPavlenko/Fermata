@@ -37,7 +37,7 @@ public interface MainActivityPrefs
 	int CLOCK_POS_CENTER = 3;
 
 	Pref<Supplier<String>> MIRROR_START_APP = Pref.s("MIRROR_START_APP", "");
-	Pref<BooleanSupplier> AA_SQUARE_CORNERS = Pref.b("AA_SQUARE_CORNERS", false);
+	Pref<IntSupplier> AA_CORNER_RADIUS_PERCENT = Pref.i("AA_CORNER_RADIUS_PERCENT", 100);
 	Pref<BooleanSupplier> AA_COMPACT_CONTROLS = Pref.b("AA_COMPACT_CONTROLS", true);
 	Pref<BooleanSupplier> AA_RAIL_START_COLLAPSED = Pref.b("AA_RAIL_START_COLLAPSED", false);
 	Pref<BooleanSupplier> AA_RAIL_HANDLE = Pref.b("AA_RAIL_HANDLE", true);

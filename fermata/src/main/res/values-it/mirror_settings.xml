@@ -4,7 +4,7 @@
     <string name="mirror_app_picker">Selettore di app</string>
     <string name="mirror_dim_display">Riduci al minimo la luminosità del telefono durante la duplicazione</string>
     <string name="aa_rail_handle">Mostra il comando della barra di Android Auto a schermo intero</string>
-    <string name="aa_square_corners">Angoli retti a schermo intero in Android Auto</string>
+    <string name="aa_corner_radius_percent" formatted="false">Raggio degli angoli a schermo intero (% del valore AA predefinito)</string>
     <string name="aa_rail_toggle">Mostra o nascondi la barra di Android Auto</string>
     <string name="aa_compact_controls">Raggruppa i controlli a schermo intero in un pulsante menu</string>
     <string name="aa_rail_start_collapsed">Comprimi la barra laterale di Android Auto all’avvio a schermo intero</string>

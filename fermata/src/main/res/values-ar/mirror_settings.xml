@@ -4,7 +4,7 @@
     <string name="mirror_app_picker">اختيار التطبيق</string>
     <string name="mirror_dim_display">خفض سطوع الهاتف إلى أدنى مستوى أثناء عرض الشاشة</string>
     <string name="aa_rail_handle">إظهار زر تبديل شريط Android Auto في وضع ملء الشاشة</string>
-    <string name="aa_square_corners">زوايا قائمة في وضع ملء الشاشة في Android Auto</string>
+    <string name="aa_corner_radius_percent" formatted="false">نصف قطر الزوايا في ملء الشاشة (% من قيمة Android Auto الافتراضية)</string>
     <string name="aa_rail_toggle">إظهار شريط Android Auto أو إخفاؤه</string>
     <string name="aa_compact_controls">جمع عناصر تحكم ملء الشاشة في زر قائمة واحد</string>
     <string name="aa_rail_start_collapsed">طي الشريط الجانبي عند بدء وضع ملء الشاشة في Android Auto</string>

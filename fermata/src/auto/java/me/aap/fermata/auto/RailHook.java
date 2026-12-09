@@ -25,12 +25,12 @@ import static de.robv.android.xposed.XposedHelpers.findAndHookMethod;
 final class RailHook {
 	private static final Handler main = new Handler(Looper.getMainLooper());
 	private static RailLayout layout;
-	private static final Runnable expired = () -> update(null, false, false, false, false);
+	private static final Runnable expired = () -> update(null, false, false, 100, false);
 	private static ProjectionRegions regions;
 
-	private static void update(ResultReceiver receiver, boolean collapsed, boolean fully, boolean square, boolean inAppControl) {
+	private static void update(ResultReceiver receiver, boolean collapsed, boolean fully, int radius, boolean inAppControl) {
 		layout.update(inAppControl ? null : receiver, collapsed);
-		if (regions != null) regions.setAppearance(receiver != null && collapsed, fully, square);
+		if (regions != null) regions.setAppearance(receiver != null && collapsed, fully, radius);
 	}
 
 	static void install() {
@@ -48,9 +48,22 @@ final class RailHook {
 					installControlOpacity(app.getClassLoader(), profile);
 					var controller = regions;
 					XposedBridge.hookMethod(controller.cornerRadius, new XC_MethodHook() {
+						// AA can delegate from one window role to another through this same method.
+						private final ThreadLocal<MethodHookParam> outer = new ThreadLocal<>();
+
 						@Override
-						protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-							if (controller.squareWindow(param.thisObject, param.args[0])) param.setResult(0);
+						protected void beforeHookedMethod(MethodHookParam param) {
+							if (outer.get() == null) outer.set(param);
+						}
+
+						@Override
+						protected void afterHookedMethod(MethodHookParam param) throws Throwable {
+							if (outer.get() != param) return;
+							outer.remove();
+							if (param.hasThrowable()) return;
+							int original = (int) param.getResult();
+							int scaled = controller.windowRadius(param.thisObject, param.args[0], original);
+							if (scaled != original) param.setResult(scaled);
 						}
 					});
 					XposedBridge.hookMethod(controller.rebuild, new XC_MethodHook() {
@@ -79,11 +92,11 @@ final class RailHook {
 						}
 						ResultReceiver toggle = intent.getParcelableExtra("toggle");
 						main.removeCallbacks(expired);
-						boolean square = intent.getBooleanExtra("square", false);
+						int radius = intent.getIntExtra("cornerRadiusPercent", intent.getBooleanExtra("square", false) ? 0 : 100);
 						update(toggle, intent.getBooleanExtra("collapsed", false),
-								intent.getBooleanExtra("hideCompletely", false), square, intent.getBooleanExtra("inAppControl", false));
+								intent.getBooleanExtra("hideCompletely", false), radius, intent.getBooleanExtra("inAppControl", false));
 						if (toggle != null) toggle.send(RailSession.HOST_READY, null);
-						if (toggle != null || square) main.postDelayed(expired, 10000);
+						if (toggle != null || radius != 100) main.postDelayed(expired, 10000);
 					}
 				};
 				var filter = new IntentFilter(RailSession.ACTION);

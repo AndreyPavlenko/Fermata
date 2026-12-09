@@ -4,7 +4,7 @@
     <string name="mirror_app_picker">Selector de aplicații</string>
     <string name="mirror_dim_display">Redu la minimum luminozitatea telefonului în timpul oglindirii</string>
     <string name="aa_rail_handle">Arată comutatorul barei Android Auto în modul ecran complet</string>
-    <string name="aa_square_corners">Colțuri drepte pe tot ecranul în Android Auto</string>
+    <string name="aa_corner_radius_percent" formatted="false">Raza colțurilor pe ecran complet (% din valoarea implicită AA)</string>
     <string name="aa_rail_toggle">Arată sau ascunde bara Android Auto</string>
     <string name="aa_compact_controls">Grupează comenzile pentru ecranul complet într-un buton de meniu</string>
     <string name="aa_rail_start_collapsed">Restrânge bara laterală Android Auto la pornirea în ecran complet</string>

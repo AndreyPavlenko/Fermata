@@ -18,9 +18,11 @@ import java.util.WeakHashMap;
 final class ProjectionRegions {
 	final Method rebuild, disconnect, cornerRadius;
 	private final Set<Object> appWindows;
-	private boolean hideCompletely, square;
-	synchronized boolean squareWindow(Object host, Object window) throws IllegalAccessException {
-		return square && primary.equals(displayId.get(host)) && appWindows.contains(window);
+	private boolean hideCompletely;
+	private int radiusPercent = 100;
+	synchronized int windowRadius(Object host, Object window, int original) throws IllegalAccessException {
+		if (radiusPercent == 100 || original <= 0 || !primary.equals(displayId.get(host)) || !appWindows.contains(window)) return original;
+		return (int) ((original * (long) radiusPercent + 50) / 100);
 	}
 	private final Method requestRelayout;
 	private final Field root, displayId;
@@ -145,8 +147,9 @@ final class ProjectionRegions {
 		return true;
 	}
 
-	synchronized void setAppearance(boolean hide, boolean fully, boolean squared) {
-		if (collapsed == hide && hideCompletely == fully && square == squared) {
+	synchronized void setAppearance(boolean hide, boolean fully, int percent) {
+		percent = Math.max(0, Math.min(100, percent));
+		if (collapsed == hide && hideCompletely == fully && radiusPercent == percent) {
 			Object current = owner.get();
 			if (current != null && hide) {
 				int expected = revision;
@@ -155,7 +158,7 @@ final class ProjectionRegions {
 			return;
 		}
 		hideCompletely = fully;
-		square = squared;
+		radiusPercent = percent;
 		collapsed = hide;
 		Object current = owner.get();
 		int expected = ++revision;

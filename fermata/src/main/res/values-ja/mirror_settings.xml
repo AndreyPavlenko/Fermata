@@ -4,7 +4,7 @@
     <string name="mirror_app_picker">アプリ選択</string>
     <string name="mirror_dim_display">ミラーリング中はスマートフォンの明るさを最小にする</string>
     <string name="aa_rail_handle">全画面表示で Android Auto バーの切り替えボタンを表示</string>
-    <string name="aa_square_corners">Android Auto の全画面表示で角を直角にする</string>
+    <string name="aa_corner_radius_percent" formatted="false">全画面の角の半径（AA の標準値に対する割合 %）</string>
     <string name="aa_rail_toggle">Android Auto バーの表示切り替え</string>
     <string name="aa_compact_controls">全画面の操作ボタンをメニューボタンにまとめる</string>
     <string name="aa_rail_start_collapsed">全画面での起動時に Android Auto のサイドバーを折りたたむ</string>

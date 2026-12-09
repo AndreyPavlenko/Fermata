@@ -4,7 +4,7 @@
     <string name="mirror_app_picker">Selector de aplicaciones</string>
     <string name="mirror_dim_display">Reducir al mínimo el brillo del teléfono al duplicar la pantalla</string>
     <string name="aa_rail_handle">Mostrar el control de la barra de Android Auto en pantalla completa</string>
-    <string name="aa_square_corners">Esquinas rectas a pantalla completa en Android Auto</string>
+    <string name="aa_corner_radius_percent" formatted="false">Radio de las esquinas en pantalla completa (% del valor predeterminado de AA)</string>
     <string name="aa_rail_toggle">Mostrar u ocultar la barra de Android Auto</string>
     <string name="aa_compact_controls">Agrupar los controles de pantalla completa en un botón de menú</string>
     <string name="aa_rail_start_collapsed">Contraer la barra lateral de Android Auto al iniciar en pantalla completa</string>

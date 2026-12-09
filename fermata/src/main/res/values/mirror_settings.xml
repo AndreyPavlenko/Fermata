@@ -3,7 +3,7 @@
     <string name="mirror_app_picker">App picker</string>
     <string name="mirror_dim_display">Dim phone display to minimum while mirroring</string>
     <string name="aa_rail_handle">Show Android Auto navigation bar toggle in fullscreen</string>
-    <string name="aa_square_corners">Square app corners in Android Auto fullscreen</string>
+    <string name="aa_corner_radius_percent" formatted="false">Fullscreen corner radius (% of AA default)</string>
     <string name="aa_rail_toggle">Toggle Android Auto bar</string>
     <string name="aa_compact_controls">Group fullscreen controls under one menu button</string>
     <string name="aa_rail_start_collapsed">Start fullscreen with the Android Auto sidebar collapsed</string>
