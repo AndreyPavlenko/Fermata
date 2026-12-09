@@ -45,8 +45,15 @@ final class RailProfile {
 		var pm = host.getPackageManager();
 		String player = BuildConfig.APPLICATION_ID;
 		String companion = player + ".layoutprofiles";
-		String[] sources = pm.checkSignatures(player, companion) == PackageManager.SIGNATURE_MATCH
-				? new String[]{companion, player} : new String[]{player};
+		String[] sources = {player};
+		try {
+			if (pm.checkSignatures(player, companion) == PackageManager.SIGNATURE_MATCH &&
+					pm.getPackageInfo(companion, 0).getLongVersionCode() >= BuildConfig.AA_BUNDLED_PROFILE_VERSION) {
+				sources = new String[]{companion, player};
+			}
+		} catch (PackageManager.NameNotFoundException ignored) {
+			// The bundled profiles also work while the companion is being replaced.
+		}
 		String exact = version + ".properties";
 		for (String source : sources) {
 			var profile = read(host, source, exact);
