@@ -6,6 +6,8 @@ import android.util.Log;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Properties;
@@ -76,7 +78,7 @@ final class RailProfile {
 		try (var input = host.getPackageManager().getResourcesForApplication(source)
 				.getAssets().open(path)) {
 			var names = new Properties();
-			names.load(input);
+			names.load(new InputStreamReader(input, StandardCharsets.UTF_8));
 			var profile = new RailProfile(host.getClassLoader(), names);
 			Log.i("FermataRail", "Using " + file + " layout profile from " + source);
 			return profile;

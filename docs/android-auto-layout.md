@@ -49,6 +49,8 @@ In builds configured with a profile repository, with **Check for updates on star
 
 For maintainers, add the verified names in `layout-profiles/src/main/assets/aa-layout/v1/<AA version code>.properties` and increment `layout-profiles/version.txt`. Build with `./gradlew :layout-profiles:assembleRelease` using the player’s signing key and package suffix. Publish the APK as `fermata-layout-profiles.apk` on a GitHub release tagged `layout-profiles-<version>` before publishing the new version file on `master`. The phone checks the repository configured by `AA_PROFILE_REPOSITORY`. Leave this property unset in builds that do not distribute signed profiles. A change to AA’s layout behavior or to the hook signatures can still require a Fermata code update.
 
+The profile for AA `183165004` lists the layout and button class names, methods, fields, window roles and resource names supported by this player. Store their exact names in UTF-8. Older profiles use the original defaults for omitted optional entries.
+
 **Whole-phone screen capture over ADB.** For **Fermata Mirror** and **FS Fermata Mirror**, connect the phone to a computer authorized for USB debugging. Replace `YOUR_FERMATA_PACKAGE` with the installed application ID and run the following command on the computer to allow screen projection for Fermata.
 
 ```sh
