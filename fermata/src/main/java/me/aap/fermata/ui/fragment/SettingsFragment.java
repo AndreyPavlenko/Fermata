@@ -735,10 +735,14 @@ public class SettingsFragment extends MainActivityFragment
 					o.store = MainActivityPrefs.get();
 					o.pref = MainActivityPrefs.AA_RAIL_START_COLLAPSED;
 				});
-				ps.addBooleanPref(o -> {
-					o.title = R.string.aa_square_corners;
+				ps.addIntPref(o -> {
+					o.title = R.string.aa_corner_radius_percent;
+					o.sliderOnly = true;
+					o.ems = 3;
+					o.seekMin = 0;
+					o.seekMax = 100;
 					o.store = MainActivityPrefs.get();
-					o.pref = MainActivityPrefs.AA_SQUARE_CORNERS;
+					o.pref = MainActivityPrefs.AA_CORNER_RADIUS_PERCENT;
 				});
 			}
 			addInterface(a, ps, MainActivityPrefs.THEME_AA, MainActivityPrefs.HIDE_BARS_AA,

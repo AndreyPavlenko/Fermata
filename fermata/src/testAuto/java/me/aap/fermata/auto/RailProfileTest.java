@@ -48,6 +48,23 @@ public class RailProfileTest {
 				new RailProfile(getClass().getClassLoader(), names()).regions.cornerRadius);
 	}
 
+	@Test public void scalesOnlyPrimaryAppWindowsAndRestoresTheHostRadius() throws Exception {
+		var regions = new RailProfile(getClass().getClassLoader(), names()).regions;
+		var host = new Layout();
+		host.id = Display.primary;
+		assertEquals(25, regions.windowRadius(host, Window.MAIN, 25));
+		regions.setAppearance(false, false, 50);
+		assertEquals(13, regions.windowRadius(host, Window.MAIN, 25));
+		assertEquals(25, regions.windowRadius(host, null, 25));
+		host.id = new Display();
+		assertEquals(25, regions.windowRadius(host, Window.MAIN, 25));
+		host.id = Display.primary;
+		regions.setAppearance(false, false, 0);
+		assertEquals(0, regions.windowRadius(host, Window.MAIN, 25));
+		regions.setAppearance(false, false, 100);
+		assertEquals(25, regions.windowRadius(host, Window.MAIN, 25));
+	}
+
 	@Test(expected = NoSuchMethodException.class)
 	public void rejectsMethodWithWrongParameters() throws Exception {
 		var p = names();

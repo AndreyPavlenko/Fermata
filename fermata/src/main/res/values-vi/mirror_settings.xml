@@ -4,7 +4,7 @@
     <string name="mirror_app_picker">Bộ chọn ứng dụng</string>
     <string name="mirror_dim_display">Giảm độ sáng điện thoại xuống mức thấp nhất khi phản chiếu</string>
     <string name="aa_rail_handle">Hiện nút bật tắt thanh Android Auto ở chế độ toàn màn hình</string>
-    <string name="aa_square_corners">Dùng góc vuông khi toàn màn hình Android Auto</string>
+    <string name="aa_corner_radius_percent" formatted="false">Bán kính góc khi toàn màn hình (% giá trị mặc định của AA)</string>
     <string name="aa_rail_toggle">Hiện hoặc ẩn thanh Android Auto</string>
     <string name="aa_compact_controls">Gộp các nút điều khiển toàn màn hình vào một nút menu</string>
     <string name="aa_rail_start_collapsed">Thu gọn thanh bên Android Auto khi mở toàn màn hình</string>

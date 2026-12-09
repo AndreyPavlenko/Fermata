@@ -4,7 +4,7 @@
     <string name="mirror_app_picker">앱 선택기</string>
     <string name="mirror_dim_display">미러링 중 휴대전화 밝기를 최소로 낮추기</string>
     <string name="aa_rail_handle">전체 화면에서 Android Auto 표시줄 전환 버튼 표시</string>
-    <string name="aa_square_corners">Android Auto 전체 화면에서 직각 모서리 사용</string>
+    <string name="aa_corner_radius_percent" formatted="false">전체 화면 모서리 반경(AA 기본값 대비 %)</string>
     <string name="aa_rail_toggle">Android Auto 표시줄 표시 또는 숨기기</string>
     <string name="aa_compact_controls">전체 화면 제어 버튼을 메뉴 버튼 하나로 묶기</string>
     <string name="aa_rail_start_collapsed">전체 화면 시작 시 Android Auto 사이드바 접기</string>

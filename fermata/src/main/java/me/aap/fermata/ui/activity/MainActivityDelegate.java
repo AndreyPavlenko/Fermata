@@ -1150,6 +1150,15 @@ public class MainActivityDelegate extends ActivityDelegate
 		}
 
 		private void migratePrefs() {
+			var oldCorners = Pref.b("AA_SQUARE_CORNERS", false);
+			if (hasPref(oldCorners)) {
+				try (PreferenceStore.Edit e = editPreferenceStore()) {
+					if (!hasPref(AA_CORNER_RADIUS_PERCENT)) {
+						e.setIntPref(AA_CORNER_RADIUS_PERCENT, getBooleanPref(oldCorners) ? 0 : 100);
+					}
+					e.removePref(oldCorners);
+				}
+			}
 			// Rename old prefs
 			var oldTheme = Pref.i("THEME", THEME_DARK);
 			var oldScale = Pref.f("MEDIA_ITEM_SCALE", 1f);

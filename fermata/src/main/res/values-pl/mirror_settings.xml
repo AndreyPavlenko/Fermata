@@ -4,7 +4,7 @@
     <string name="mirror_app_picker">Wybór aplikacji</string>
     <string name="mirror_dim_display">Zmniejsz jasność telefonu do minimum podczas klonowania ekranu</string>
     <string name="aa_rail_handle">Pokaż przełącznik paska Android Auto w trybie pełnoekranowym</string>
-    <string name="aa_square_corners">Proste narożniki w trybie pełnoekranowym Android Auto</string>
+    <string name="aa_corner_radius_percent" formatted="false">Promień narożników na pełnym ekranie (% wartości domyślnej AA)</string>
     <string name="aa_rail_toggle">Pokaż lub ukryj pasek Android Auto</string>
     <string name="aa_compact_controls">Grupuj przyciski pełnego ekranu pod jednym przyciskiem menu</string>
     <string name="aa_rail_start_collapsed">Zwijaj pasek boczny Android Auto przy uruchamianiu pełnego ekranu</string>

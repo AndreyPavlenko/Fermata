@@ -36,7 +36,8 @@ final class RailSession {
 	private static final Handler main = new Handler(Looper.getMainLooper());
 	private static final Set<Object> screens = new HashSet<>();
 	private static ResultReceiver toggle;
-	private static boolean collapsed, hideCompletely, hostReady, squarePublished;
+	private static boolean collapsed, hideCompletely, hostReady;
+	private static int publishedRadius = 100;
 	// Restore the host immediately on exit, but retain the user's choice across a brief interruption.
 	private static final long RETURN_WINDOW_MS = 90_000;
 	private static long lastExit;
@@ -139,15 +140,15 @@ final class RailSession {
 				break;
 			}
 		}
-		boolean square = template && MainActivityPrefs.get().getBooleanPref(MainActivityPrefs.AA_SQUARE_CORNERS);
+		int radius = template ? MainActivityPrefs.get().getIntPref(MainActivityPrefs.AA_CORNER_RADIUS_PERCENT) : 100;
 		boolean active = template && MainActivityPrefs.get().getBooleanPref(MainActivityPrefs.AA_RAIL_HANDLE);
-		if (square && !squarePublished) relayoutUntil = SystemClock.uptimeMillis() + RELAYOUT_GRACE_MS;
-		if (screens.isEmpty() && (toggle != null || squarePublished) && SystemClock.uptimeMillis() < relayoutUntil) {
+		if (template && radius != publishedRadius) relayoutUntil = SystemClock.uptimeMillis() + RELAYOUT_GRACE_MS;
+		if (screens.isEmpty() && (toggle != null || publishedRadius != 100) && SystemClock.uptimeMillis() < relayoutUntil) {
 			Log.i("AA rail: waiting for screen after relayout");
 			main.postAtTime(heartbeat, relayoutUntil);
 			return;
 		}
-		squarePublished = square;
+		publishedRadius = radius;
 
 		if (!active) {
 			if (!screens.isEmpty()) manualCollapse = null;
@@ -155,7 +156,7 @@ final class RailSession {
 			hostReady = false;
 			hideCompletely = false;
 			if (collapsed) Log.i("AA rail: restoring on session exit");
-			if (!square) relayoutUntil = 0;
+			if (radius == 100) relayoutUntil = 0;
 			collapsed = false;
 			toggle = null;
 		} else if (toggle == null) {
@@ -182,8 +183,8 @@ final class RailSession {
 			};
 		}
 		FermataApplication.get().sendBroadcast(new Intent(ACTION).setPackage(HOST)
-				.putExtra("inAppControl", hostReady).putExtra("square", square).putExtra("hideCompletely", hideCompletely)
+				.putExtra("inAppControl", hostReady).putExtra("square", radius == 0).putExtra("cornerRadiusPercent", radius).putExtra("hideCompletely", hideCompletely)
 				.putExtra("toggle", toggle).putExtra("collapsed", collapsed && hostReady));
-		if (active || square) main.postDelayed(heartbeat, 4000);
+		if (template) main.postDelayed(heartbeat, 4000);
 	}
 }

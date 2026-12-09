@@ -4,7 +4,7 @@
     <string name="mirror_app_picker">ជ្រើសកម្មវិធី</string>
     <string name="mirror_dim_display">បន្ថយពន្លឺទូរសព្ទដល់កម្រិតទាបបំផុតពេលឆ្លុះអេក្រង់</string>
     <string name="aa_rail_handle">បង្ហាញប៊ូតុងបិទបើករបារ Android Auto ក្នុងរបៀបពេញអេក្រង់</string>
-    <string name="aa_square_corners">ប្រើជ្រុងកែងពេលបង្ហាញពេញអេក្រង់ក្នុង Android Auto</string>
+    <string name="aa_corner_radius_percent" formatted="false">កាំជ្រុងពេលពេញអេក្រង់ (% នៃតម្លៃលំនាំដើមរបស់ AA)</string>
     <string name="aa_rail_toggle">បង្ហាញ ឬលាក់របារ Android Auto</string>
     <string name="aa_compact_controls">ដាក់ប៊ូតុងបញ្ជាពេញអេក្រង់ក្នុងប៊ូតុងម៉ឺនុយតែមួយ</string>
     <string name="aa_rail_start_collapsed">បង្រួមរបារចំហៀង Android Auto ពេលចាប់ផ្ដើមពេញអេក្រង់</string>
