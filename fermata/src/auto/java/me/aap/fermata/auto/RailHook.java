@@ -24,7 +24,7 @@ import static de.robv.android.xposed.XposedHelpers.findAndHookMethod;
 /** Loaded into Gearhead by Xposed. Keep all host mutations on its UI thread. */
 final class RailHook {
 	private static final Handler main = new Handler(Looper.getMainLooper());
-	private static final RailLayout layout = new RailLayout();
+	private static RailLayout layout;
 	private static final Runnable expired = () -> update(null, false, false, false, false);
 	private static ProjectionRegions regions;
 
@@ -44,6 +44,7 @@ final class RailHook {
 					var profile = RailProfile.forHost(app, version);
 					if (profile == null) return;
 					regions = profile.regions;
+					layout = new RailLayout(profile.rail);
 					installControlOpacity(app.getClassLoader(), profile);
 					var controller = regions;
 					XposedBridge.hookMethod(controller.cornerRadius, new XC_MethodHook() {
@@ -106,15 +107,15 @@ final class RailHook {
 					int id = (int) param.args[0];
 					if (!RailSession.HOST.equals(resources.getResourcePackageName(id))) return;
 					String name = resources.getResourceEntryName(id);
-					boolean panel = name.equals("gh_coolwalk_facet_bar") || name.equals("gh_coolwalk_facet_bar_rhd")
-							|| name.equals("gh_coolwalk_vertical_facet_bar");
-					if (!panel) return;
+					var profile = regions.profile;
+					boolean vertical = name.equals(profile.verticalPanel);
+					if (!vertical && !name.equals(profile.horizontalPanel) && !name.equals(profile.rightHandPanel)) return;
 					View root = result;
 					if ((boolean) param.args[2] && result == param.args[1] && result instanceof ViewGroup parent
 							&& parent.getChildCount() != 0) root = parent.getChildAt(parent.getChildCount() - 1);
 					View target = root;
 					Runnable track = () -> {
-						if (target instanceof FrameLayout frame) layout.panel(frame, name.contains("vertical"));
+						if (target instanceof FrameLayout frame) layout.panel(frame, vertical);
 					};
 					if (Looper.myLooper() == main.getLooper()) track.run();
 					else main.post(track);
@@ -127,13 +128,14 @@ final class RailHook {
 	// AA paints the floating circle separately from the icon supplied by Fermata.
 	private static void installControlOpacity(ClassLoader loader, RailProfile profile) {
 		try {
-			Class<?> button = loader.loadClass("com.google.android.apps.auto.components.apphost.view.widgets.common.ActionButtonView");
-			Class<?> model = loader.loadClass(profile.buttonModel);
-			var bind = button.getDeclaredMethod("a", loader.loadClass(profile.buttonContext), model, loader.loadClass(profile.buttonStyle));
-			var carIcon = model.getField("e");
-			var icon = carIcon.getType().getDeclaredMethod("getIcon");
+			Class<?> button = loader.loadClass(profile.name("buttonView",
+					"com.google.android.apps.auto.components.apphost.view.widgets.common.ActionButtonView"));
+			Class<?> model = loader.loadClass(profile.name("buttonModel"));
+			var bind = button.getDeclaredMethod(profile.name("buttonBind", "a"), loader.loadClass(profile.name("buttonContext")), model, loader.loadClass(profile.name("buttonStyle")));
+			var carIcon = model.getField(profile.name("buttonIcon", "e"));
+			var icon = carIcon.getType().getDeclaredMethod(profile.name("iconGetter", "getIcon"));
 			// IconCompat stores a resource icon's fully qualified resource name here.
-			var value = icon.getReturnType().getDeclaredField("c");
+			var value = icon.getReturnType().getDeclaredField(profile.name("iconValue", "c"));
 			value.setAccessible(true);
 			String prefix = me.aap.fermata.BuildConfig.APPLICATION_ID + ":drawable/";
 			var controls = java.util.Set.of(prefix + "car_control_menu", prefix + "car_control_home", prefix + "car_control_back", prefix + "aa_rail");

@@ -15,26 +15,28 @@ import me.aap.fermata.BuildConfig;
 /** Resolve layout symbols for the exact AA build before installing a hook. */
 final class RailProfile {
 	final ProjectionRegions regions;
-	final String buttonContext, buttonModel, buttonStyle;
+	private final Properties names;
+	final String rail, spacer, map, horizontalPanel, rightHandPanel, verticalPanel;
 
 	private RailProfile(ClassLoader loader, Properties names) throws ReflectiveOperationException {
-		regions = new ProjectionRegions(loader.loadClass(symbol(names, "layout")),
-				loader.loadClass(symbol(names, "window")), symbol(names, "collect"),
-				symbol(names, "relayout"), symbol(names, "disconnect"), symbol(names, "cornerRadius", "e"));
-		buttonContext = symbol(names, "buttonContext");
-		buttonModel = symbol(names, "buttonModel");
-		buttonStyle = symbol(names, "buttonStyle");
+		this.names = names;
+		rail = name("rail", "rail");
+		spacer = name("railSpacer", "rail_spacer");
+		map = name("mapView", "map");
+		horizontalPanel = name("horizontalPanel", "gh_coolwalk_facet_bar");
+		rightHandPanel = name("rightHandPanel", "gh_coolwalk_facet_bar_rhd");
+		verticalPanel = name("verticalPanel", "gh_coolwalk_vertical_facet_bar");
+		regions = new ProjectionRegions(loader.loadClass(name("layout")), loader.loadClass(name("window")), this);
 	}
 
-	private static String symbol(Properties names, String key) {
-		return symbol(names, key, null);
+	String name(String key) {
+		return name(key, null);
 	}
 
-	private static String symbol(Properties names, String key, String fallback) {
-		String name = names.getProperty(key, fallback);
-		if (name == null || !name.matches("[A-Za-z_$][A-Za-z_$0-9]*"))
-			throw new IllegalArgumentException("Invalid layout profile entry: " + key);
-		return name;
+	String name(String key, String fallback) {
+		String value = names.getProperty(key, fallback);
+		if (value == null || value.isEmpty()) throw new IllegalArgumentException("Missing layout profile entry: " + key);
+		return value;
 	}
 
 	static RailProfile forHost(Context host, int version) {

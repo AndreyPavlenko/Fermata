@@ -34,27 +34,29 @@ final class ProjectionRegions {
 	private boolean collapsed;
 	private int revision;
 
-	ProjectionRegions(Class<?> type, Class<?> window, String collect, String notify, String onDisconnect,
-			String radiusMethod) throws ReflectiveOperationException {
-		cornerRadius = type.getMethod(radiusMethod, window);
+	final RailProfile profile;
+
+	ProjectionRegions(Class<?> type, Class<?> window, RailProfile profile) throws ReflectiveOperationException {
+		this.profile = profile;
+		cornerRadius = type.getMethod(profile.name("cornerRadius", "e"), window);
 		appWindows = new HashSet<>();
-		// Activity, immersive, map, map compat and activity compat in the supported layouts.
-		String[] fields = {"a", "d", "s", "t", "u"};
-		String[] expected = {"ACTIVITY", "IMMERSIVE", "MAP", "MAP_COMPAT", "ACTIVITY_COMPAT"};
-		for (int i = 0; i < fields.length; i++) {
-			Object value = window.getField(fields[i]).get(null);
-			if (!(value instanceof Enum<?> entry) || !expected[i].equals(entry.name()))
-				throw new NoSuchFieldException("Unexpected window type: " + fields[i]);
-			appWindows.add(value);
+		// The runtime enum names survive field obfuscation on the supported builds.
+		var constants = window.asSubclass(Enum.class).getEnumConstants();
+		for (String role : new String[]{"ACTIVITY", "IMMERSIVE", "MAP", "MAP_COMPAT", "ACTIVITY_COMPAT"}) {
+			String expected = profile.name("window." + role, role);
+			for (Enum<?> entry : constants) {
+				if (entry.name().equals(expected) && appWindows.add(entry)) break;
+			}
 		}
-		root = type.getField("n");
-		displayId = type.getField("o");
-		primary = displayId.getType().getField("a").get(null);
-		rebuild = type.getMethod(collect, Rect.class);
-		requestRelayout = type.getMethod(notify);
-		disconnect = type.getMethod(onDisconnect);
+		if (appWindows.size() != 5) throw new NoSuchFieldException("Unexpected AA window roles");
+		root = type.getField(profile.name("layoutRoot", "n"));
+		displayId = type.getField(profile.name("displayId", "o"));
+		primary = displayId.getType().getField(profile.name("primaryDisplay", "a")).get(null);
+		rebuild = type.getMethod(profile.name("collect"), Rect.class);
+		requestRelayout = type.getMethod(profile.name("relayout"));
+		disconnect = type.getMethod(profile.name("disconnect"));
 		if (!ViewGroup.class.isAssignableFrom(root.getType()) ||
-				!displayId.getType().getName().equals("com.google.android.gms.car.display.CarDisplayId") ||
+				!displayId.getType().getName().equals(profile.name("displayIdType", "com.google.android.gms.car.display.CarDisplayId")) ||
 				!displayId.getType().isInstance(primary) || cornerRadius.getReturnType() != int.class ||
 				rebuild.getReturnType() != void.class || requestRelayout.getReturnType() != void.class ||
 				disconnect.getReturnType() != void.class)
@@ -77,8 +79,8 @@ final class ProjectionRegions {
 
 	/** Resize fixed axes only. Adjacent match-constraint regions expand in the same pass. */
 	private boolean apply(ViewGroup model) {
-		boolean changed = resize(model, "rail_spacer");
-		changed |= resize(model, "rail");
+		boolean changed = resize(model, profile.spacer);
+		changed |= resize(model, profile.rail);
 		changed |= updateMapPadding(model);
 		if (!changed) return false;
 		int w = model.getWidth(), h = model.getHeight();
@@ -92,7 +94,7 @@ final class ProjectionRegions {
 	// AA records this view's padding as the map window's decoration insets.
 	// Keep the host's content/cutout insets and all dashboard controls intact.
 	private boolean updateMapPadding(ViewGroup model) {
-		int id = model.getResources().getIdentifier("map", "id", RailSession.HOST);
+		int id = model.getResources().getIdentifier(profile.map, "id", RailSession.HOST);
 		View map = id == 0 ? null : model.findViewById(id);
 		View previous = unpaddedMap.get();
 		boolean removing = collapsed && hideCompletely && map != null;

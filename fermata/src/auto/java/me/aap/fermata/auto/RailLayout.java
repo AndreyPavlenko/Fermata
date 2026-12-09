@@ -21,6 +21,12 @@ final class RailLayout {
 	private ResultReceiver toggle;
 	private boolean collapsed;
 
+	private final String rail;
+
+	RailLayout(String rail) {
+		this.rail = rail;
+	}
+
 	void panel(FrameLayout root, boolean vertical) {
 		if (panels.put(root, vertical) == null) {
 			root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -28,7 +34,7 @@ final class RailLayout {
 				int size = vertical ? r - l : b - t;
 				int grip = dp(root, 20);
 				if (old > 0 && old <= grip && size > grip) root.post(() -> {
-					View controls = named(root, "rail");
+					View controls = named(root, rail);
 					if (controls != null) {
 						controls.requestLayout();
 						controls.invalidate();
@@ -48,7 +54,7 @@ final class RailLayout {
 	}
 
 	private void drawPanel(FrameLayout root, boolean vertical) {
-		View controls = named(root, "rail");
+		View controls = named(root, rail);
 		if (controls == null || controls == root) return;
 		TextView grip = root.findViewWithTag(HANDLE);
 		if (collapsed) {
