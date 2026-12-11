@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_start_shizuku">Starte Shizuku auf dem Telefon und öffne Fermata Desktop erneut.</string>
+    <string name="desktop_permission">Erlaube Fermata in Shizuku auf dem Telefon und öffne Fermata Desktop erneut.</string>
+    <string name="desktop_failed">Der Desktop konnte auf dem Fahrzeugdisplay nicht geöffnet werden.</string>
+    <string name="xposed_unconfirmed">Android Auto hat das Fermata-Xposed-Modul noch nicht bestätigt. Für die Sidebar-Steuerung, eckige Fenster und halbtransparente Tastenhintergründe muss das Modul in einer unterstützten Android-Auto-Version aktiv sein. Der Player funktioniert unabhängig davon.</string>
+</resources>

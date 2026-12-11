@@ -25,6 +25,10 @@ public interface FermataActivity extends AppActivity {
 	default void stopInput() {
 	}
 
+	default boolean usesHostKeyboard() {
+		return false;
+	}
+
 	default boolean isInputActive() {
 		return false;
 	}

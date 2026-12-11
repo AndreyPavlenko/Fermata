@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <permission android:name="${applicationId}.permission.RAIL_SESSION" android:protectionLevel="signature" />
+    <uses-permission android:name="${applicationId}.permission.RAIL_SESSION" />
     <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
     <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -22,6 +24,8 @@
         android:required="true" />
 
     <queries>
+        <package android:name="${applicationId}.layoutprofiles" />
+        <package android:name="com.google.android.projection.gearhead" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
         </intent>
@@ -85,6 +89,35 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name="me.aap.fermata.auto.FullscreenService"
+            android:exported="true"
+            android:icon="@drawable/fermata_fs_launcher"
+            android:label="@string/fullscreen_service_name">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.NAVIGATION" />
+            </intent-filter>
+        </service>
+
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <service
+            android:name="me.aap.fermata.auto.DesktopService"
+            android:exported="true"
+            android:icon="@drawable/desktop_launcher"
+            android:label="@string/desktop_name">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.NAVIGATION" />
+            </intent-filter>
+        </service>
+
         <activity
             android:name="me.aap.fermata.auto.ProjectionActivity"
             android:excludeFromRecents="true"
@@ -97,6 +130,15 @@
             android:excludeFromRecents="true"
             android:exported="true"
             android:launchMode="singleInstance" />
+
+        <activity
+            android:name="me.aap.fermata.auto.DesktopLauncherActivity"
+            android:configChanges="colorMode|keyboard|keyboardHidden|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:permission="android.permission.START_ACTIVITIES_FROM_BACKGROUND"
+            android:taskAffinity="${applicationId}.desktop.launcher"
+            android:documentLaunchMode="intoExisting" />
 
         <service
             android:name="me.aap.fermata.auto.ProjectionService"

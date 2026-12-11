@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_start_shizuku">Khởi động Shizuku trên điện thoại rồi mở lại Fermata Desktop.</string>
+    <string name="desktop_permission">Cho phép Fermata trong Shizuku trên điện thoại rồi mở lại Fermata Desktop.</string>
+    <string name="desktop_failed">Không thể mở màn hình nền trên màn hình xe.</string>
+    <string name="xposed_unconfirmed">Android Auto chưa xác nhận mô-đun Xposed của Fermata. Điều khiển thanh bên, góc vuông và nền nút bán trong suốt cần mô-đun hoạt động trên phiên bản được hỗ trợ. Trình phát hoạt động độc lập.</string>
+</resources>

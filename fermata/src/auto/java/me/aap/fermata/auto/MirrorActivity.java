@@ -29,7 +29,6 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.car.app.SurfaceContainer;
 
-import com.google.android.apps.auto.sdk.CarActivity;
 
 import me.aap.fermata.FermataApplication;
 import me.aap.fermata.R;
@@ -39,7 +38,7 @@ import me.aap.utils.concurrent.ReschedulableTask;
 /**
  * @author Andrey Pavlenko
  */
-public class MirrorActivity extends CarActivity implements SurfaceHolder.Callback {
+public class MirrorActivity extends LegacyCarActivity implements SurfaceHolder.Callback {
 	private MirrorDisplay md;
 	private SurfaceContainer sc;
 
@@ -49,20 +48,26 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 		md = MirrorDisplay.get();
 		MainActivityDelegate.setTheme(this, true);
 		var s = new SurfaceView(this);
-		var tb = new ToolBar(this);
+		var toolbar = new ToolBar(this);
 		var v = new FrameLayout(this) {
+			@Override
+			protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+				super.onSizeChanged(w, h, oldW, oldH);
+				post(() -> toolbar.fitToParent());
+			}
+
 			@SuppressLint("ClickableViewAccessibility")
 			@Override
 			public boolean onTouchEvent(MotionEvent e) {
 				if (sc != null) md.setSurface(sc);
-				tb.show();
+				toolbar.show();
 				return md.motionEvent(e);
 			}
 		};
 		s.setLayoutParams(new FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT));
 		s.getHolder().addCallback(this);
 		v.addView(s);
-		v.addView(tb);
+		v.addView(toolbar);
 		v.setLayoutParams(new ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT));
 		setContentView(v);
 	}
@@ -71,17 +76,20 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 	public void onDestroy() {
 		md.release();
 		md = null;
+		RailSession.visible(this, false);
 		super.onDestroy();
 	}
 
 	@Override
 	public void onResume() {
 		super.onResume();
+		RailSession.visible(this, true);
 		if (sc != null) md.setSurface(sc);
 	}
 
 	@Override
 	public void onPause() {
+		RailSession.visible(this, false);
 		super.onPause();
 		if (MirrorServiceFS.sc != null) md.setSurface(MirrorServiceFS.sc);
 	}
@@ -150,7 +158,7 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 		disableAccelRotation();
 	}
 
-	private static final class ToolBar extends LinearLayout {
+	private final class ToolBar extends LinearLayout {
 		private final ReschedulableTask delayedHide = new ReschedulableTask() {
 			@Override
 			protected void perform() {
@@ -160,9 +168,7 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 		private final float moveTolerance;
 		private final Animation animation;
 		private final float minX;
-		private final float maxX;
 		private final float minY;
-		private final float maxY;
 		private final int iconSize;
 		private long downTime;
 		private float downX, downY;
@@ -175,16 +181,14 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 			var pad = toPx(ctx, 5);
 			var dm = ctx.getResources().getDisplayMetrics();
 			minX = pad;
-			maxX = dm.widthPixels - pad;
 			minY = pad;
-			maxY = dm.heightPixels - pad;
 			iconSize = (int) Math.max(Math.min(dm.widthPixels, dm.heightPixels) / 8f, toPx(ctx, 20));
 			setLayoutParams(new FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT));
 			setX(dm.widthPixels - iconSize * 2 - pad);
 			setY(pad);
 
 			var iconPad = iconSize / 4;
-			var icons = new int[]{R.drawable.home, R.drawable.back};
+			var icons = new int[]{R.drawable.car_control_home, R.drawable.car_control_back};
 			for (var icon : icons) {
 				var v = new AppCompatImageView(ctx);
 				addView(v);
@@ -202,7 +206,15 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 			delayedHide.schedule(5000);
 		}
 
+		void fitToParent() {
+			if (!(getParent() instanceof View parent) || parent.getWidth() == 0) return;
+			int buttons = getChildCount();
+			setX(Math.max(minX, Math.min(getX(), parent.getWidth() - minX - buttons * iconSize)));
+			setY(Math.max(minY, Math.min(getY(), parent.getHeight() - minY - iconSize)));
+		}
+
 		void show() {
+			fitToParent();
 			setVisibility(VISIBLE);
 			delayedHide.schedule(5000);
 		}
@@ -227,8 +239,9 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 					}
 					int w = getWidth();
 					int h = getHeight();
-					var newX = Math.max(minX, Math.min(maxX - w, e.getRawX() - w / 2f));
-					var newY = Math.max(minY, Math.min(maxY - h, e.getRawY() - h / 2f));
+					var parent = (View) getParent();
+					var newX = Math.max(minX, Math.min(parent.getWidth() - minX - w, e.getRawX() - w / 2f));
+					var newY = Math.max(minY, Math.min(parent.getHeight() - minY - h, e.getRawY() - h / 2f));
 					animate().x(newX).y(newY).setDuration(0).start();
 					moving = true;
 					return true;
@@ -252,7 +265,8 @@ public class MirrorActivity extends CarActivity implements SurfaceHolder.Callbac
 		}
 
 		private int getButtonAt(float x) {
-			return (x < iconSize) ? 0 : 1;
+			int last = getChildCount() - 1;
+			return Math.max(0, Math.min((int) (x / iconSize), last));
 		}
 
 		private void handleClick(float x) {

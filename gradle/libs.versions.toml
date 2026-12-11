@@ -1,4 +1,5 @@
 [versions]
+shizuku = "13.1.5"
 # App
 appVersionCode = "269"
 appVersionName = "2.0.3"
@@ -86,6 +87,8 @@ androidxTestEspresso = "3.7.0"
 
 
 [libraries]
+shizukuApi = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
+shizukuProvider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
 # AndroidX
 androidxAnnotation                = { group = "androidx.annotation",               name = "annotation",                    version.ref = "androidxAnnotation" }
 androidxAppcompat                 = { group = "androidx.appcompat",                 name = "appcompat",                     version.ref = "androidxAppcompat" }
