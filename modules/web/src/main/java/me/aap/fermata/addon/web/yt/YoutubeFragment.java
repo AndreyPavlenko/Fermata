@@ -24,6 +24,7 @@ import me.aap.fermata.media.lib.MediaLib;
 import me.aap.fermata.media.service.FermataServiceUiBinder;
 import me.aap.fermata.media.service.MediaSessionCallback;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
+import me.aap.fermata.ui.activity.VoiceCommand;
 import me.aap.fermata.ui.view.VideoView;
 import me.aap.utils.function.LongSupplier;
 import me.aap.utils.log.Log;
@@ -154,6 +155,19 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 				b.getMediaSessionCallback().onPlay();
 			}
 		});
+	}
+
+	@Override
+	public void voiceCommand(VoiceCommand cmd) {
+		YoutubeWebView v = getWebView();
+		if (v != null) {
+			YoutubeAddon a = v.getAddon();
+			boolean auto = (a != null) && a.voiceOpenFirstVideo()
+					&& (cmd.isPlay() || cmd.isOpen())
+					&& (cmd.getQuery() != null) && !cmd.getQuery().trim().isEmpty();
+			v.setAutoOpenFirstVideo(auto);
+		}
+		super.voiceCommand(cmd);
 	}
 
 	public void loadUrl(String url) {

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="youtube_voice_open_first_video">Mở video đầu tiên bằng lệnh thoại</string>
+    <string name="youtube_voice_open_first_video_sub">Khi tìm kiếm bằng giọng nói trên YouTube, tự động mở kết quả đầu tiên</string>
+</resources>

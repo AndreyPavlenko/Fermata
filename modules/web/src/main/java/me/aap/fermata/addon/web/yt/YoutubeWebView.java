@@ -56,6 +56,8 @@ public class YoutubeWebView extends FermataWebView {
 	// The video this page is reopening, set as it was once it starts playing
 	@Nullable
 	private Video reopening;
+	// A voice search asked to open the first result when the search results page loads
+	private boolean autoOpenFirstVideo;
 
 	// left: when it stopped playing, as SystemClock.elapsedRealtime(), or now if it's playing
 	record Video(String url, long position, boolean playing, long left) {
@@ -87,6 +89,31 @@ public class YoutubeWebView extends FermataWebView {
 		return (YoutubeAddon) super.getAddon();
 	}
 
+	void setAutoOpenFirstVideo(boolean v) {
+		autoOpenFirstVideo = v;
+	}
+
+	private void openFirstVideoResult() {
+		String js = "(function(){" +
+				"if(window.__fermataAutoOpenFirst)return;" +
+				"window.__fermataAutoOpenFirst=true;" +
+				"var tries=0;" +
+				"function pick(){" +
+				"var a=document.querySelector('ytm-video-with-context-renderer a[href*=\"/watch?v=\"]')" +
+				"||document.querySelector('ytm-compact-video-renderer a[href*=\"/watch?v=\"]')" +
+				"||document.querySelector('ytm-video-card-renderer a[href*=\"/watch?v=\"]')" +
+				"||document.querySelector('a.media-item-thumbnail-container[href*=\"/watch?v=\"]')" +
+				"||document.querySelector('a.compact-media-item-image[href*=\"/watch?v=\"]')" +
+				"||document.querySelector('a#video-title[href*=\"/watch?v=\"]');" +
+				"if(a&&a.href){window.__fermataAutoOpenFirst=false;a.click();return;}" +
+				"if(tries++<40){setTimeout(pick,250);}else{window.__fermataAutoOpenFirst=false;}" +
+				"}" +
+				"pick();" +
+				"})();";
+		Log.d("Voice search: opening first YouTube video result");
+		evaluateJavascript(js, null);
+	}
+
 	@Override
 	public void onPreferenceChanged(PreferenceStore store, List<PreferenceStore.Pref<?>> prefs) {
 		super.onPreferenceChanged(store, prefs);
@@ -101,6 +128,10 @@ public class YoutubeWebView extends FermataWebView {
 
 	@Override
 	public void loadUrl(@NonNull String url) {
+		if ((url.startsWith("http://") || url.startsWith("https://"))
+				&& !YoutubeUrls.isSearchResultsUrl(url)) {
+			autoOpenFirstVideo = false;
+		}
 		Log.d("Loading URL: " + url);
 		super.loadUrl(url);
 	}
@@ -116,6 +147,7 @@ public class YoutubeWebView extends FermataWebView {
 
 	@Override
 	public void goBack() {
+		autoOpenFirstVideo = false;
 		MediaSessionCallback cb = MainActivityDelegate.get(getContext()).getMediaSessionCallback();
 		if (cb.getEngine() instanceof YoutubeMediaEngine) cb.onStop();
 
@@ -229,6 +261,10 @@ public class YoutubeWebView extends FermataWebView {
 		injectSponsorBlock();
 		addFocusHighlight();
 		CookieManager.getInstance().flush();
+		if (autoOpenFirstVideo && YoutubeUrls.isSearchResultsUrl(uri)) {
+			autoOpenFirstVideo = false;
+			openFirstVideoResult();
+		}
 	}
 
 	protected void submitForm() {

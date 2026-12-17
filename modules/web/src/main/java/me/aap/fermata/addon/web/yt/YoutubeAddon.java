@@ -58,6 +58,7 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 	private static final Pref<BooleanSupplier> YT_PLAYER_CONTROLS =
 			Pref.b("YT_PLAYER_CONTROLS", false);
 	private static final Pref<BooleanSupplier> YT_PAUSE_ON_LEAVE = Pref.b("YT_PAUSE_ON_LEAVE", !AUTO);
+	private static final Pref<BooleanSupplier> YT_VOICE_OPEN_FIRST_VIDEO = Pref.b("YT_VOICE_OPEN_FIRST_VIDEO", false);
 	private boolean ignorePrefChange;
 
 	@IdRes
@@ -150,6 +151,13 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 			o.subtitle = R.string.youtube_pause_on_leave_sub;
 			o.visibility = visibility;
 		});
+		set.addBooleanPref(o -> {
+			o.store = getPreferenceStore();
+			o.pref = YT_VOICE_OPEN_FIRST_VIDEO;
+			o.title = R.string.youtube_voice_open_first_video;
+			o.subtitle = R.string.youtube_voice_open_first_video_sub;
+			o.visibility = visibility;
+		});
 
 		if (AUTO) {
 			set.addBooleanPref(o -> {
@@ -216,6 +224,10 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 
 	boolean pauseOnLeave() {
 		return getPreferenceStore().getBooleanPref(YT_PAUSE_ON_LEAVE);
+	}
+
+	boolean voiceOpenFirstVideo() {
+		return getPreferenceStore().getBooleanPref(YT_VOICE_OPEN_FIRST_VIDEO);
 	}
 
 	boolean autoHighestQuality() {

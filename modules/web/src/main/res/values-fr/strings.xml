@@ -41,5 +41,7 @@
     <string name="hours_2">2 heures</string>
     <string name="hours_6">6 heures</string>
     <string name="hours_12">12 heures</string>
+    <string name="youtube_voice_open_first_video">Ouvrir la première vidéo par commande vocale</string>
+    <string name="youtube_voice_open_first_video_sub">Lors d\'une recherche vocale sur YouTube, ouvrir automatiquement le premier résultat</string>
 </resources>
 

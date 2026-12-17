@@ -41,4 +41,6 @@
     <string name="hours_2">2 ore</string>
     <string name="hours_6">6 ore</string>
     <string name="hours_12">12 ore</string>
+    <string name="youtube_voice_open_first_video">Deschide primul videoclip prin comandă vocală</string>
+    <string name="youtube_voice_open_first_video_sub">La o căutare vocală pe YouTube, deschide automat primul rezultat</string>
 </resources>

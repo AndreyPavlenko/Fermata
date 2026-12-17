@@ -41,4 +41,6 @@
     <string name="hours_2">ساعتان</string>
     <string name="hours_6">٦ ساعات</string>
     <string name="hours_12">١٢ ساعة</string>
+    <string name="youtube_voice_open_first_video">فتح أول فيديو بأمر صوتي</string>
+    <string name="youtube_voice_open_first_video_sub">عند البحث الصوتي على YouTube، افتح النتيجة الأولى تلقائيًا</string>
 </resources>
