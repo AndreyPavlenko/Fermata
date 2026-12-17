@@ -13,4 +13,6 @@
     <string name="video_quality">Calitate video</string>
     <string name="open_on_start">Deschide la pornire</string>
     <string name="try_to_skip_ad">Încearcă să omiți publicitatea</string>
+    <string name="youtube_voice_open_first_video">Deschide primul videoclip prin comandă vocală</string>
+    <string name="youtube_voice_open_first_video_sub">La o căutare vocală pe YouTube, deschide automat primul rezultat</string>
 </resources>

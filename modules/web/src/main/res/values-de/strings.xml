@@ -15,4 +15,6 @@
     <string name="video_quality">Video Qualität</string>
     <string name="open_on_start">Beim Start öffnen</string>
     <string name="try_to_skip_ad">Versuchen, Werbung zu überspringen</string>
+    <string name="youtube_voice_open_first_video">Erstes Video per Sprachbefehl öffnen</string>
+    <string name="youtube_voice_open_first_video_sub">Bei einer Sprachsuche auf YouTube automatisch das erste Ergebnis öffnen</string>
 </resources>

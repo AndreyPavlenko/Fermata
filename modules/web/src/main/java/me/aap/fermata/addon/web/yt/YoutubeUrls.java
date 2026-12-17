@@ -18,6 +18,11 @@ final class YoutubeUrls {
 		return (p != null) && (p.isEmpty() || p.equals("/"));
 	}
 
+	static boolean isSearchResultsUrl(@Nullable String url) {
+		String p = path(url);
+		return (p != null) && p.startsWith("/results");
+	}
+
 	// A video position reported by the page
 	record Progress(int sec, String url) {
 	}

@@ -13,4 +13,6 @@
     <string name="video_quality">جودة الفيديو</string>
     <string name="open_on_start">بدأ اليوتيوب كإفتراضي عند فتح البرنامج</string>
     <string name="try_to_skip_ad">تخطي الاعلانات</string>
+    <string name="youtube_voice_open_first_video">فتح أول فيديو بأمر صوتي</string>
+    <string name="youtube_voice_open_first_video_sub">عند البحث الصوتي على YouTube، افتح النتيجة الأولى تلقائيًا</string>
 </resources>
