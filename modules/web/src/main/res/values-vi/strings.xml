@@ -1,5 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="force_dark">Buộc chế độ tối, nếu được hỗ trợ</string>
+    <string name="force_dark_sub">%1$s. Chọn \"Tự động\" để theo giao diện của thiết bị.</string>
+    <string name="force_dark_auto">Tự động</string>
+    <string name="force_dark_enabled">Bật</string>
+    <string name="force_dark_disabled">Tắt</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="user_agent_desktop">User-Agent - Phiên bản máy tính</string>
+    <string name="desktop_version">Phiên bản máy tính</string>
+    <string name="full_screen">Toàn màn hình</string>
+    <string name="full_screen_exit">Thoát toàn màn hình</string>
+    <string name="video_scaling_fill_proportional">Lấp đầy theo tỉ lệ</string>
+    <string name="video_quality">Chất lượng video</string>
+    <string name="open_on_start">Mở khi khởi động</string>
+    <string name="resume_last_video">Tiếp tục video gần nhất</string>
+    <string name="resume_last_video_sub">Tiếp tục video chưa xem hết lần trước khi mở YouTube, ví dụ sau khi tắt xe. Trên ô tô sẽ mở ở trạng thái tạm dừng</string>
+    <string name="resume_last_video_within">Trên ô tô, chỉ khi rời đi trong vòng</string>
+    <string name="minutes_10">10 phút</string>
+    <string name="minutes_30">30 phút</string>
+    <string name="hours_1">1 giờ</string>
+    <string name="hours_2">2 giờ</string>
+    <string name="hours_6">6 giờ</string>
+    <string name="hours_12">12 giờ</string>
+    <string name="no_limit">Không giới hạn</string>
+    <string name="auto_highest_video_quality">Tự động chọn chất lượng video cao nhất</string>
+    <string name="youtube_player_controls">Dùng điều khiển của YouTube khi toàn màn hình</string>
+    <string name="youtube_player_controls_sub">Thay cho bảng điều khiển của Fermata: thanh tiến trình, phụ đề, cài đặt, chạm đúp để tua</string>
+    <string name="try_to_skip_ad">Cố gắng bỏ qua quảng cáo</string>
+    <string name="sponsorblock_sub">Bỏ qua các đoạn do cộng đồng đóng góp khi xem YouTube.</string>
+    <string name="sponsorblock_enable">Bật SponsorBlock</string>
+    <string name="sponsorblock_enable_sub">Lấy dữ liệu phân đoạn từ sponsor.ajay.app cho video hiện tại.</string>
+    <string name="sponsorblock_cat_sponsor">Đoạn tài trợ</string>
+    <string name="sponsorblock_cat_selfpromo">Tự quảng bá</string>
+    <string name="sponsorblock_cat_interaction">Nhắc tương tác</string>
+    <string name="sponsorblock_cat_intro">Mở đầu và đoạn chuyển</string>
+    <string name="sponsorblock_cat_outro">Kết thúc và credits</string>
+    <string name="sponsorblock_cat_preview">Xem trước và tóm tắt</string>
+    <string name="sponsorblock_cat_hook">Mở đầu gây chú ý</string>
+    <string name="sponsorblock_cat_music_offtopic">Đoạn không phải nhạc</string>
+    <string name="sponsorblock_cat_filler">Nội dung rườm rà</string>
+    <string name="sponsorblock_cat_filler_sub">Danh mục nghiêm ngặt; mặc định tắt.</string>
+    <string name="youtube_pause_on_leave">Tạm dừng khi rời màn hình</string>
+    <string name="youtube_pause_on_leave_sub">Tạm dừng khi Fermata ra nền và tiếp tục khi quay lại. Tắt: tiếp tục phát ở nền</string>
     <string name="youtube_voice_open_first_video">Mở video đầu tiên bằng lệnh thoại</string>
     <string name="youtube_voice_open_first_video_sub">Khi tìm kiếm bằng giọng nói trên YouTube, tự động mở kết quả đầu tiên</string>
 </resources>
