@@ -188,7 +188,12 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 			if (chrome == null) return;
 
 			// Only while on screen: off screen, full screen would hide the page and pause the video
-			if (isResumed() && !DEFAULT_URLS.contains(getUrl())) chrome.enterFullScreen();
+			if (isResumed() && !DEFAULT_URLS.contains(getUrl())) {
+				boolean voiceOpened = (v instanceof YoutubeWebView) &&
+						((YoutubeWebView) v).isVoiceOpenedPendingFullscreen();
+				// Voice-open has no trusted user gesture; fullscreen will be retried on first touch.
+				if (!voiceOpened) chrome.enterFullScreen();
+			}
 		} else if (YoutubeMediaEngine.isYoutubeItem(oldItem)) {
 			FermataWebView v = getWebView();
 			if (v == null) return;
