@@ -10,11 +10,13 @@ import static me.aap.fermata.addon.web.yt.YoutubeJsInterface.JS_VIDEO_PLAYING;
 import static me.aap.fermata.addon.web.yt.YoutubeJsInterface.JS_VIDEO_PROGRESS;
 import static me.aap.fermata.addon.web.yt.YoutubeJsInterface.JS_VIDEO_QUALITIES;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.SystemClock;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.util.AttributeSet;
 import android.webkit.CookieManager;
+import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -58,6 +60,8 @@ public class YoutubeWebView extends FermataWebView {
 	private Video reopening;
 	// A voice search asked to open the first result when the search results page loads
 	private boolean autoOpenFirstVideo;
+	// Voice-opened video may need native fullscreen fallback (no user gesture for JS fullscreen)
+	private boolean voiceOpenedPendingFullscreen;
 
 	// left: when it stopped playing, as SystemClock.elapsedRealtime(), or now if it's playing
 	record Video(String url, long position, boolean playing, long left) {
@@ -93,7 +97,12 @@ public class YoutubeWebView extends FermataWebView {
 		autoOpenFirstVideo = v;
 	}
 
+	boolean isVoiceOpenedPendingFullscreen() {
+		return voiceOpenedPendingFullscreen;
+	}
+
 	private void openFirstVideoResult() {
+		voiceOpenedPendingFullscreen = true;
 		String js = "(function(){" +
 				"if(window.__fermataAutoOpenFirst)return;" +
 				"window.__fermataAutoOpenFirst=true;" +
@@ -132,6 +141,9 @@ public class YoutubeWebView extends FermataWebView {
 				&& !YoutubeUrls.isSearchResultsUrl(url)) {
 			autoOpenFirstVideo = false;
 		}
+		if (YoutubeUrls.isSearchResultsUrl(url)) {
+			voiceOpenedPendingFullscreen = false;
+		}
 		Log.d("Loading URL: " + url);
 		super.loadUrl(url);
 	}
@@ -148,6 +160,7 @@ public class YoutubeWebView extends FermataWebView {
 	@Override
 	public void goBack() {
 		autoOpenFirstVideo = false;
+		voiceOpenedPendingFullscreen = false;
 		MediaSessionCallback cb = MainActivityDelegate.get(getContext()).getMediaSessionCallback();
 		if (cb.getEngine() instanceof YoutubeMediaEngine) cb.onStop();
 
@@ -394,6 +407,20 @@ public class YoutubeWebView extends FermataWebView {
 				"  }\n" +
 				"})();");
 		return true;
+	}
+
+	@SuppressLint("ClickableViewAccessibility")
+	@Override
+	public boolean onTouchEvent(android.view.MotionEvent event) {
+		if (voiceOpenedPendingFullscreen && (event.getAction() == android.view.MotionEvent.ACTION_DOWN)) {
+			String url = getUrl();
+			FermataChromeClient chrome = getWebChromeClient();
+			if (((chrome == null) || !chrome.isFullScreen()) && !YoutubeUrls.isSearchResultsUrl(url)) {
+				voiceOpenedPendingFullscreen = false;
+				if (chrome != null) chrome.enterFullScreen();
+			}
+		}
+		return super.onTouchEvent(event);
 	}
 
 	void play() {
