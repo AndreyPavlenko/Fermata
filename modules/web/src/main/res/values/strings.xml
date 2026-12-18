@@ -45,5 +45,6 @@
     <string name="youtube_pause_on_leave">Pause when leaving the screen</string>
     <string name="youtube_pause_on_leave_sub">Pause when Fermata goes off screen and resume when it\'s back. Off: keep playing in the background</string>
     <string name="youtube_voice_open_first_video">Open first video by voice command</string>
-    <string name="youtube_voice_open_first_video_sub">When a voice search runs on YouTube, automatically open the first result</string>
+    <string name="youtube_voice_open_first_video_sub">When a voice search runs on YouTube, automatically open the first result. Requires YouTube\'s video player controls.</string>
+    <string name="youtube_voice_open_first_video_controls_on">YouTube video player controls were enabled</string>
 </resources>

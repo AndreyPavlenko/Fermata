@@ -43,5 +43,6 @@
     <string name="youtube_pause_on_leave">Tạm dừng khi rời màn hình</string>
     <string name="youtube_pause_on_leave_sub">Tạm dừng khi Fermata ra nền và tiếp tục khi quay lại. Tắt: tiếp tục phát ở nền</string>
     <string name="youtube_voice_open_first_video">Mở video đầu tiên bằng lệnh thoại</string>
-    <string name="youtube_voice_open_first_video_sub">Khi tìm kiếm bằng giọng nói trên YouTube, tự động mở kết quả đầu tiên</string>
+    <string name="youtube_voice_open_first_video_sub">Khi tìm kiếm bằng giọng nói trên YouTube, tự động mở kết quả đầu tiên. Yêu cầu bật điều khiển trình phát của YouTube.</string>
+    <string name="youtube_voice_open_first_video_controls_on">Đã bật điều khiển trình phát của YouTube</string>
 </resources>

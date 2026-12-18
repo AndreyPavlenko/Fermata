@@ -191,8 +191,15 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 			if (isResumed() && !DEFAULT_URLS.contains(getUrl())) {
 				boolean voiceOpened = (v instanceof YoutubeWebView) &&
 						((YoutubeWebView) v).isVoiceOpenedPendingFullscreen();
-				// Voice-open has no trusted user gesture; fullscreen will be retried on first touch.
-				if (!voiceOpened) chrome.enterFullScreen();
+				if (voiceOpened) {
+					YoutubeWebView yv = (YoutubeWebView) v;
+					yv.clearVoiceOpenedPendingFullscreen();
+					android.util.Log.d("Fermata.YT", "Using pseudo fullscreen for voice-opened video");
+					chrome.enterNativeFullScreen();
+					yv.enterPseudoFullScreen();
+				} else {
+					chrome.enterFullScreen();
+				}
 			}
 		} else if (YoutubeMediaEngine.isYoutubeItem(oldItem)) {
 			FermataWebView v = getWebView();

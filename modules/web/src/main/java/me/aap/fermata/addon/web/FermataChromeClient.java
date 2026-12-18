@@ -48,6 +48,7 @@ public class FermataChromeClient extends WebChromeClient {
 	private CustomViewCallback customViewCallback;
 	private Promise<Void> fullScreenReq;
 	private long touchStamp;
+	protected boolean nativeFullScreen;
 
 	public FermataChromeClient(FermataWebView web, ViewGroup fullScreenView) {
 		this.web = web;
@@ -139,6 +140,7 @@ public class FermataChromeClient extends WebChromeClient {
 		customViewCallback.onCustomViewHidden();
 		customView = null;
 		customViewCallback = null;
+		nativeFullScreen = false;
 
 		if (fullScreenReq != null) {
 			Promise<Void> req = fullScreenReq;
@@ -150,7 +152,7 @@ public class FermataChromeClient extends WebChromeClient {
 	}
 
 	public boolean isFullScreen() {
-		return customView != null;
+		return (customView != null) || nativeFullScreen;
 	}
 
 	public ViewGroup getFullScreenView() {
@@ -200,8 +202,29 @@ public class FermataChromeClient extends WebChromeClient {
 		return req;
 	}
 
+	public FutureSupplier<Void> enterNativeFullScreen() {
+		if (isFullScreen()) return completedVoid();
+		nativeFullScreen = true;
+		MainActivityDelegate a = MainActivityDelegate.get(getWebView().getContext());
+		setFullScreen(a, true);
+		a.fireBroadcastEvent(FRAGMENT_CONTENT_CHANGED);
+		Log.d("enterNativeFullScreen");
+		return completedVoid();
+	}
+
 	public FutureSupplier<Void> exitFullScreen() {
 		if (!isFullScreen()) return completedVoid();
+
+		if (nativeFullScreen && (customView == null)) {
+			nativeFullScreen = false;
+			MainActivityDelegate a = MainActivityDelegate.get(getWebView().getContext());
+			setFullScreen(a, false);
+			a.fireBroadcastEvent(FRAGMENT_CONTENT_CHANGED);
+			getWebView().onNativeFullScreenExit();
+			Log.d("exitNativeFullScreen");
+			return completedVoid();
+		}
+
 		Promise<Void> req;
 
 		if (fullScreenReq != null) {

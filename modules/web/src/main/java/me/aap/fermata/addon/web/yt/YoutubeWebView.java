@@ -101,6 +101,10 @@ public class YoutubeWebView extends FermataWebView {
 		return voiceOpenedPendingFullscreen;
 	}
 
+	void clearVoiceOpenedPendingFullscreen() {
+		voiceOpenedPendingFullscreen = false;
+	}
+
 	private void openFirstVideoResult() {
 		voiceOpenedPendingFullscreen = true;
 		String js = "(function(){" +
@@ -378,6 +382,37 @@ public class YoutubeWebView extends FermataWebView {
 	private void configureSponsorBlock() {
 		evaluateJavascript("if (window.FermataSponsorBlock) window.FermataSponsorBlock.configure(" +
 				YoutubeSponsorBlock.getConfigJson(getAddon().getPreferenceStore()) + ");", null);
+	}
+
+	void enterPseudoFullScreen() {
+		Log.d("Voice search: enterPseudoFullScreen");
+		evaluateJavascript("(function(){" +
+				"if(window.__fermataPseudoFS) return;" +
+				"window.__fermataPseudoFS=true;" +
+				"var st=document.createElement('style');" +
+				"st.id='fermata-pseudo-fs';" +
+				"st.textContent='" +
+				"ytm-mobile-topbar-renderer,ytm-pivot-bar-renderer{display:none!important;}" +
+				"#player-container-id{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-height:none!important;z-index:2147483647!important;background:#000!important;}" +
+				"#movie_player,.html5-video-player{width:100%!important;height:100%!important;}" +
+				"';" +
+				"(document.head||document.documentElement).appendChild(st);" +
+				"console.log('Fermata pseudo FS applied');" +
+				"})();", null);
+	}
+
+	void exitPseudoFullScreen() {
+		Log.d("Voice search: exitPseudoFullScreen");
+		evaluateJavascript("(function(){" +
+				"window.__fermataPseudoFS=false;" +
+				"var st=document.getElementById('fermata-pseudo-fs');" +
+				"if(st&&st.parentNode) st.parentNode.removeChild(st);" +
+				"})();", null);
+	}
+
+	@Override
+	public void onNativeFullScreenExit() {
+		exitPseudoFullScreen();
 	}
 
 	protected boolean requestFullScreen() {
