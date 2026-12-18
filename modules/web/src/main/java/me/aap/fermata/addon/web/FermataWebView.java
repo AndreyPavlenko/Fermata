@@ -507,4 +507,7 @@ public class FermataWebView extends WebView
 			}
 		}
 	}
+
+	public void onNativeFullScreenExit() {
+	}
 }
