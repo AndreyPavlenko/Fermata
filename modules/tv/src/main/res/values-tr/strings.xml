@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sub_ch">Kanallar: %1$d.</string>
+    <string name="sub_gr">Gruplar: %1$d.</string>
+    <string name="sub_ch_gr">Kanallar: %1$d. Gruplar: %2$d.</string>
+    <string name="add_tv_source">M3U IPTV kaynağı ekle</string>
+    <string name="epg_time_shift">EPG zaman kaydırma (saat)</string>
+    <string name="logo">Kanal logoları</string>
+    <string name="logo_location">Konum</string>
+    <string name="logo_location_hint">Klasör veya http(s) temel URL\'si</string>
+    <string name="logo_prefer_epg">EPG\'deki logoları tercih et</string>
+    <string name="catchup_query">Sorgu biçimi</string>
+    <string name="catchup_type">Catchup türü</string>
+    <string name="catchup_type_cur">Geçerli catchup türü: %1$s</string>
+    <string name="catchup_type_auto">Otomatik</string>
+    <string name="catchup_days">Gün sayısı</string>
+    <string name="connection_settings">Bağlantı ayarları</string>
+
+    <string name="err_failed_to_add_tv_source">Kaynak eklenemedi: %1$s</string>
+</resources>

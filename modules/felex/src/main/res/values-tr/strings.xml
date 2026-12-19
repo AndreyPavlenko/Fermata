@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dict_folder">Sözlükler klasörü</string>
+    <string name="cache_folder">Önbellek klasörü</string>
+    <string name="stt_service">Sesten metne hizmeti</string>
+    <string name="dict_sub1">Kelimeler: %1$d</string>
+    <string name="dict_sub2">Kelimeler: %1$d. İlerleme: %2$d/%3$d.</string>
+    <string name="start_tutor">Eğitmeni başlat</string>
+    <string name="start_tutor_dir">Doğrudan çeviri</string>
+    <string name="start_tutor_rev">Ters çeviri</string>
+    <string name="start_tutor_mix">Karışık</string>
+    <string name="start_tutor_listen">Dinleme</string>
+    <string name="offline_mode">Çevrimdışı mod</string>
+    <string name="add_dict">Sözlük ekle</string>
+    <string name="dict_name">Sözlük adı</string>
+    <string name="src_lang">Kaynak dil</string>
+    <string name="target_lang">Hedef dil</string>
+    <string name="ack_phrase">Onay ifadesi</string>
+    <string name="ack_phrase_sub">Biliyorum | I know</string>
+    <string name="skip_phrase">Atlama ifadesi</string>
+    <string name="skip_phrase_sub">Atla | Bilmiyorum | Skip | I don\'t know</string>
+    <string name="no_lang_supported">TTS tarafından desteklenen dil yok</string>
+    <string name="add_word">Kelime ekle</string>
+    <string name="add_trans">Çeviri ekle</string>
+    <string name="add_example">Örnek ekle</string>
+    <string name="word">Kelime</string>
+    <string name="trans">Çeviri</string>
+    <string name="example">Örnek</string>
+    <string name="example_trans">Örnek çevirisi</string>
+    <string name="wipe_prog">İlerlemeyi sıfırla</string>
+    <string name="wipe_prog_for">%1$s için ilerleme sıfırlansın mı?</string>
+    <string name="change_prog">İlerlemeyi değiştir</string>
+    <string name="dir_prog">Doğrudan ilerleme</string>
+    <string name="rev_prog">Ters ilerleme</string>
+    <string name="import_dict">Sözlüğü içe aktar</string>
+    <string name="import_dict_q">%1$s sözlüğü içe aktarılsın mı?</string>
+    <string name="import_dict_exist">Kelimeler mevcut %1$s sözlüğüne eklensin mi?</string>
+    <string name="err_invalid_dict_hdr">Geçersiz sözlük başlığı: %1$s</string>
+    <string name="err_invalid_name">Geçersiz ad: %1$s</string>
+</resources>
