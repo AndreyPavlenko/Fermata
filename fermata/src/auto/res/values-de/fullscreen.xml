@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fullscreen_display_error">Fermata konnte die App auf dem Fahrzeugdisplay nicht öffnen.</string>
+</resources>

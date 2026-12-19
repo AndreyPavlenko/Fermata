@@ -305,22 +305,25 @@ public class FermataWebView extends WebView
 	}
 
 	private void checkTextInput() {
-		if (!BuildConfig.AUTO || isKeyboardActive()) return;
+		if (!BuildConfig.AUTO) return;
+		FermataActivity activity = getActivity().map(MainActivityDelegate::getAppActivity).peek();
+		if (activity == null || activity.isInputActive()) return;
+		String inputFilter = activity.usesHostKeyboard()
+				? " && ['text','search','url','email','tel','number'].includes(e.type)" : "";
 
 		Log.d("checkTextInput");
-		loadUrl("javascript:\n" + "function checkInput() {\n" + "  var e =  document.activeElement;" +
-				"\n" + "  if (e == null) return;\n" + "  if (e instanceof HTMLInputElement) {\n" + "    " +
-				JS_EVENT + '(' + JS_EDIT + ", e.value);\n" +
-				"  } else if(e.getAttribute('contenteditable') == 'true') {\n" + "    " + JS_EVENT + '(' +
-				JS_EDIT + ", e.innerText);\n" + "  }\n" + "}\n" + "setTimeout(checkInput, 500);");
+		loadUrl("javascript:setTimeout(function(){var e=document.activeElement;" +
+				"if(!e || e.readOnly || e.disabled) return;" +
+				"if(e instanceof HTMLTextAreaElement || (e instanceof HTMLInputElement" + inputFilter + ")) " +
+				JS_EVENT + '(' + JS_EDIT + ",e.value);" +
+				"else if(e.isContentEditable) " + JS_EVENT + '(' + JS_EDIT + ",e.innerText);},500)");
 	}
 
 	private void setTextInput(CharSequence text) {
 		if (!BuildConfig.AUTO) return;
 
-		Log.d(text);
 		loadUrl(
-				"javascript:\n" + "var e =  document.activeElement;\n" + "var text = '" + text + "';\n" +
+				"javascript:\n" + "var e =  document.activeElement;\n" + "var text = " + org.json.JSONObject.quote(text.toString()) + ";\n" +
 						"if (e.isContentEditable) e.innerText = text;\n" + "else e.value = text;\n" +
 						"e.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true }));\n" +
 						"e.dispatchEvent(new KeyboardEvent('keypress', { bubbles: true }));\n" +
@@ -367,13 +370,6 @@ public class FermataWebView extends WebView
 	public void hideKeyboard() {
 		if (!BuildConfig.AUTO) return;
 		getActivity().onSuccess(a -> a.getAppActivity().stopInput());
-	}
-
-	private boolean isKeyboardActive() {
-		if (!BuildConfig.AUTO) return false;
-
-		FermataActivity a = getActivity().map(MainActivityDelegate::getAppActivity).peek();
-		return (a != null) && a.isInputActive();
 	}
 
 	@Override

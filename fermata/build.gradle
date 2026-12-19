@@ -55,6 +55,8 @@ android {
         }
     }
 
+    buildFeatures { aidl = true }
+
     flavorDimensions += "version"
 
     productFlavors {
@@ -70,6 +72,11 @@ android {
 
         auto {
             dimension "version"
+            def profileRepo = providers.gradleProperty('AA_PROFILE_REPOSITORY').getOrElse('')
+            if (profileRepo && !(profileRepo ==~ /[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/))
+                throw new GradleException('AA_PROFILE_REPOSITORY must be a GitHub owner/repository')
+            buildConfigField 'int', 'AA_BUNDLED_PROFILE_VERSION', rootProject.file('layout-profiles/version.txt').text.trim()
+            buildConfigField 'String', 'AA_PROFILE_REPOSITORY', '"' + profileRepo + '"'
             applicationIdSuffix '.auto' + project.getProperties().getOrDefault('APP_ID_SFX', '')
             resValue "string", "app_name", project.getProperties()
                     .getOrDefault('APP_NAME', "@string/app_name_auto")
@@ -84,6 +91,7 @@ android {
             }
         }
     }
+    sourceSets.auto.assets.srcDir rootProject.file('layout-profiles/src/main/assets')
     packagingOptions {
         resources {
             excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE', 'META-INF/LICENSE.txt', 'META-INF/license.txt', 'META-INF/NOTICE', 'META-INF/NOTICE.txt', 'META-INF/notice.txt', 'META-INF/ASL2.0', 'META-INF/*.version']
@@ -115,5 +123,7 @@ dependencies {
     implementation libs.firebaseEncodersJson
     implementation libs.firebaseEncoders
     implementation libs.javaxInject
+    autoImplementation libs.shizukuApi
+    autoImplementation libs.shizukuProvider
     autoImplementation libs.androidxCarApp
 }

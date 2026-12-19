@@ -116,6 +116,13 @@ public class MainActivity extends SplitCompatActivityBase
 	}
 
 	@Override
+	public void onWindowFocusChanged(boolean hasFocus) {
+		super.onWindowFocusChanged(hasFocus);
+		if (BuildConfig.AUTO && hasFocus && getClass() == MainActivity.class &&
+				!FermataApplication.get().isMirroringMode()) ModuleNotice.check(this);
+	}
+
+	@Override
 	protected void onDestroy() {
 		AddonManager.get().removeBroadcastListener(this);
 		super.onDestroy();

@@ -16,7 +16,6 @@ import static me.aap.utils.ui.UiUtils.showAlert;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.ColorDrawable;
@@ -63,7 +62,7 @@ import me.aap.utils.ui.menu.OverlayMenu;
 /**
  * @author Andrey Pavlenko
  */
-public class MainCarActivity extends CarActivity implements FermataActivity {
+public class MainCarActivity extends LegacyCarActivity implements FermataActivity {
 	static FermataMediaServiceConnection service;
 	@SuppressWarnings("unchecked")
 	@NonNull
@@ -119,7 +118,14 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 	@Override
 	public void onResume() {
 		super.onResume();
+		RailSession.visible(this, true);
 		getActivityDelegate().onSuccess(MainActivityDelegate::onActivityResume);
+	}
+
+	@Override
+	public void onPause() {
+		RailSession.visible(this, false);
+		super.onPause();
 	}
 
 	@Override
@@ -131,16 +137,11 @@ public class MainCarActivity extends CarActivity implements FermataActivity {
 	@Override
 	@SuppressWarnings("unchecked")
 	public void onDestroy() {
+		RailSession.visible(this, false);
 		super.onDestroy();
 		getActivityDelegate().onSuccess(MainActivityDelegate::onActivityDestroy)
 				.thenRun(() -> ActivityDelegate.setContextToDelegate(null));
 		delegate = (FutureSupplier<MainActivityDelegate>) NO_DELEGATE;
-	}
-
-	@Override
-	public void onConfigurationChanged(Configuration configuration) {
-		Log.i("Configuration changed: ", configuration);
-		super.onConfigurationChanged(configuration);
 	}
 
 	@Override
