@@ -380,4 +380,15 @@
     <string name="err_failed_install_module">Impossibile installare modulo: %1$s</string>
     <string name="err_failed_to_download">Impossibile scaricare %1$s</string>
     <string name="err_no_audio_record_perm">Autorizzazione registrazione audio non concessa</string>
+    <string name="nothing_to_resume">Nulla da riprendere</string>
+    <string name="resume_previous_app">Riprendi l’app multimediale precedente</string>
+    <string name="resume_previous_app_sub">Quando viene richiesta la riproduzione senza contenuti da riprendere, ad esempio all’avvio di Android Auto, riprendi l’app usata prima di Fermata. Richiede l’accesso alle notifiche.</string>
+    <string name="resume_previous_app_on_leave">Passa all’app precedente uscendo da Fermata in auto</string>
+    <string name="resume_previous_app_on_leave_sub">Se chiudi la schermata auto senza contenuti da riprodurre, riprendi l’app precedente se è in pausa. Richiede l’opzione sopra.</string>
+    <string name="notification_access">Accesso alle notifiche</string>
+    <string name="notification_access_sub">Consente di controllare le altre sessioni multimediali. Attiva solo l’interruttore principale e lascia disattivati tutti i tipi di notifica. Fermata non legge le notifiche. Se l’interruttore è bloccato, consenti le impostazioni con limitazioni nelle informazioni app (⋮) o usa ADB.</string>
+    <string name="restart">Riavvia</string>
+    <string name="action_prev_folder">Riproduci cartella precedente</string>
+    <string name="action_next_folder">Riproduci cartella successiva</string>
+    <string name="err_failed_start_service">Impossibile avviare il servizio: %s</string>
 </resources>

@@ -362,12 +362,11 @@
     <string name="media_projection_action_text">ចាប់ផ្តើមឥឡូវនេះ</string>
 
     <string name="about">អំពី</string>
-    <string name="about_html"><![CDATA[<H1 តម្រឹម = \"មជ្ឈមណ្ឌល\"> កម្មវិធីចាក់មេឌៀហ្វឺម៉ាហ្គាតា </ h1>
-        <p> អ្នកលេងមេឌៀហ្វូម៉ាតាគឺជាកម្មវិធីចាក់អូឌីយ៉ូប្រភពនិងវីដេអូឥតគិតថ្លៃដែលមានលក្ខណៈសាមញ្ញនិង
-        ចំណុចប្រទាក់វិចារណញាណ។ </ p>
-        <p> <b> អ្នកនិពន្ធ: </ b> andrey pavlenko </ p>
-        <p> <p> ព្រីនៈ </ b>% 1 $ s (% 2 $ d) </ p>
-        <p> <b> ទំព័រដើម: </ b> <A HREF = \"% 3 $ s\">% 3 $ s </a> </ p>]]></string>
+    <string name="about_html"><![CDATA[<h1 align="center">កម្មវិធីចាក់មេឌៀ Fermata</h1>
+        <p>Fermata ជាកម្មវិធីចាក់អូឌីយ៉ូ និងវីដេអូប្រភពបើកចំហឥតគិតថ្លៃ ដែលងាយស្រួលប្រើ។</p>
+        <p><b>អ្នកនិពន្ធ៖</b> Andrey Pavlenko</p>
+        <p><b>កំណែ៖</b> %1$s (%2$d)</p>
+        <p><b>គេហទំព័រ៖</b> <a href="%3$s">%3$s</a></p>]]></string>
 
     <string name="err_failed_to_play">បាន​បរាជ័យ​ក្នុង​ការ​លេង %s</string>
     <string name="err_failed_to_play_cause">បាន​បរាជ័យ​ក្នុង​ការ​លេង %1$s៖ %2$s</string>
@@ -379,4 +378,15 @@
     <string name="err_failed_install_module">បាន​បរាជ័យ​ក្នុង​ការ​ដំឡើង​ម៉ូឌុល៖ %1$s</string>
     <string name="err_failed_to_download">បាន​បរាជ័យ​ក្នុង​ការ​ទាញ​យក %1$s</string>
     <string name="err_no_audio_record_perm">ការ​អនុញ្ញាត​ថត​សំឡេង​មិន​ត្រូវ​បាន​ផ្តល់​ទេ</string>
+    <string name="nothing_to_resume">គ្មានអ្វីត្រូវបន្ត</string>
+    <string name="resume_previous_app">បន្តកម្មវិធីមេឌៀមុន</string>
+    <string name="resume_previous_app_sub">ពេលមានសំណើចាក់ ដូចជាពី Android Auto ប៉ុន្តែគ្មានមាតិកាត្រូវបន្ត សូមបន្តកម្មវិធីដែលបានចាក់មុន Fermata។ ត្រូវការសិទ្ធិចូលប្រើការជូនដំណឹង។</string>
+    <string name="resume_previous_app_on_leave">បន្តកម្មវិធីមុនពេលចាកចេញពី Fermata ក្នុងរថយន្ត</string>
+    <string name="resume_previous_app_on_leave_sub">ពេលបិទអេក្រង់រថយន្តដោយគ្មានមាតិកាសល់ សូមបន្តកម្មវិធីមុន ប្រសិនបើវាបានផ្អាក។ ត្រូវបើកជម្រើសខាងលើ។</string>
+    <string name="notification_access">សិទ្ធិចូលប្រើការជូនដំណឹង</string>
+    <string name="notification_access_sub">អនុញ្ញាតឱ្យបញ្ជាសម័យមេឌៀផ្សេងទៀត។ បើកតែកុងតាក់មេ ហើយបិទប្រភេទការជូនដំណឹងទាំងអស់។ Fermata មិនអានការជូនដំណឹងទេ។ បើកការកំណត់ដែលបានដាក់កម្រិតក្នុងព័ត៌មានកម្មវិធី (⋮) ឬប្រើ ADB ប្រសិនបើកុងតាក់មេត្រូវបានបិទ។</string>
+    <string name="restart">ចាប់ផ្ដើមឡើងវិញ</string>
+    <string name="action_prev_folder">ចាក់ថតមុន</string>
+    <string name="action_next_folder">ចាក់ថតបន្ទាប់</string>
+    <string name="err_failed_start_service">មិនអាចចាប់ផ្ដើមសេវាបានទេ៖ %s</string>
 </resources>
