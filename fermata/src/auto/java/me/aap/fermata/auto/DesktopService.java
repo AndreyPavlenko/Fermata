@@ -58,10 +58,10 @@ public final class DesktopService extends CarAppService {
 		};
 	}
 
-	static final class DesktopScreen extends Screen implements DefaultLifecycleObserver, ServiceConnection {
+	static final class DesktopScreen extends Screen implements DefaultLifecycleObserver {
 		private final ExecutorService calls = Executors.newSingleThreadExecutor();
 		private final Handler main = new Handler(Looper.getMainLooper());
-		private final Shizuku.UserServiceArgs args;
+		private Binding binding;
 		private final Shizuku.OnBinderReceivedListener onBinder = this::authorize;
 		private final Shizuku.OnRequestPermissionResultListener onPermission = (code, result) -> {
 			if (code == 421 && result == PackageManager.PERMISSION_GRANTED) authorize();
@@ -72,13 +72,13 @@ public final class DesktopService extends CarAppService {
 		private long pausedRevision = -1;
 		private final Runnable outputCheck = this::checkOutput;
 		private long surfaceRevision;
-		private boolean bound, closed, retryUsed, homePending;
+		private boolean closed, retryUsed, homePending;
 		private final Runnable retryBinding = this::authorize;
 		private static final long START_TIMEOUT_MS = 8000;
 		private final Runnable bindingTimeout = () -> {
-			if (!closed && bound && remote == null) {
+			if (!closed && binding != null && remote == null) {
 				Log.w("Desktop timed out waiting for Shizuku service");
-				onServiceDisconnected(null);
+				binding.onServiceDisconnected(null);
 			}
 		};
 		private final Runnable surfaceTimeout = () -> {
@@ -102,26 +102,25 @@ public final class DesktopService extends CarAppService {
 		DesktopScreen(CarContext ctx) {
 			super(ctx);
 			RailSession.observe(this);
-			args = new Shizuku.UserServiceArgs(new ComponentName(ctx, DesktopDisplay.class))
-					.daemon(false).tag(UUID.randomUUID().toString()).processNameSuffix("desktop");
 			getLifecycle().addObserver(this);
 			Shizuku.addRequestPermissionResultListener(onPermission);
 			Shizuku.addBinderReceivedListenerSticky(onBinder);
 		}
 
 		private void authorize() {
-			if (closed || bound) return;
+			if (closed || binding != null) return;
 			try {
 				if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
 					setMessage(R.string.desktop_permission);
 					Shizuku.requestPermission(421);
 					return;
 				}
-				Shizuku.bindUserService(args, this);
-				bound = true;
+				binding = new Binding();
 				setMessage(R.string.loading);
-				main.postDelayed(bindingTimeout, START_TIMEOUT_MS);
+				Shizuku.bindUserService(binding.args, binding);
+				if (remote == null) main.postDelayed(bindingTimeout, 20000);
 			} catch (RuntimeException err) {
+				releaseBinding();
 				fail(err);
 			}
 		}
@@ -130,12 +129,9 @@ public final class DesktopService extends CarAppService {
 			recoveringOutput = false;
 			main.removeCallbacks(retryBinding);
 			retryUsed = false;
-			if (remote != null) {
-				resetOutput();
-				setMessage(0);
-				updateCallback();
-			}
-			else authorize();
+			resetOutput();
+			releaseBinding();
+			authorize();
 		}
 
 		private void setMessage(int value) {
@@ -149,39 +145,53 @@ public final class DesktopService extends CarAppService {
 			setMessage(R.string.desktop_failed);
 		}
 
-		@Override
-		public void onServiceConnected(ComponentName name, IBinder binder) {
-			if (closed || !bound) return;
+		private void releaseBinding() {
 			main.removeCallbacks(bindingTimeout);
-			Log.i("Desktop Shizuku service connected");
-			remote = IDesktopDisplay.Stub.asInterface(binder);
-			bound = true;
-			setMessage(0);
-			if (homePending) {
-				homePending = false;
-				input(IDesktopDisplay::showLauncher);
+			var old = binding;
+			binding = null;
+			remote = null;
+			if (old == null) return;
+			try {
+				Shizuku.unbindUserService(old.args, old, true);
+			} catch (RuntimeException ex) {
+				Log.w(ex, "Could not remove desktop service");
 			}
-			updateCallback();
+			try {
+				Shizuku.unbindUserService(old.args, old, false);
+			} catch (RuntimeException ex) {
+				Log.w(ex, "Could not detach desktop service connection");
+			}
 		}
 
-		@Override
-		public void onServiceDisconnected(ComponentName name) {
-			if (closed) return;
-			main.removeCallbacks(bindingTimeout);
-			remote = null;
-			updateCallback();
-			if (bound) {
-				bound = false;
-				try {
-					Shizuku.unbindUserService(args, this, false);
-				} catch (RuntimeException ex) {
-					Log.w(ex, "Shizuku disconnected during unbind");
+		private final class Binding implements ServiceConnection {
+			final Shizuku.UserServiceArgs args = new Shizuku.UserServiceArgs(
+					new ComponentName(getCarContext(), DesktopDisplay.class))
+					.daemon(false).tag(UUID.randomUUID().toString()).processNameSuffix("desktop");
+
+			@Override
+			public void onServiceConnected(ComponentName name, IBinder binder) {
+				if (closed || binding != this) return;
+				main.removeCallbacks(bindingTimeout);
+				Log.i("Desktop Shizuku service connected");
+				remote = IDesktopDisplay.Stub.asInterface(binder);
+				setMessage(0);
+				if (homePending) {
+					homePending = false;
+					input(IDesktopDisplay::showLauncher);
 				}
+				updateCallback();
 			}
-			setMessage(R.string.desktop_failed);
-			if (!retryUsed) {
-				retryUsed = true;
-				main.postDelayed(retryBinding, 500);
+
+			@Override
+			public void onServiceDisconnected(ComponentName name) {
+				if (closed || binding != this) return;
+				releaseBinding();
+				updateCallback();
+				setMessage(R.string.desktop_failed);
+				if (!retryUsed) {
+					retryUsed = true;
+					main.postDelayed(retryBinding, 500);
+				}
 			}
 		}
 
@@ -464,13 +474,7 @@ public final class DesktopService extends CarAppService {
 			Shizuku.removeRequestPermissionResultListener(onPermission);
 			updateCallback();
 			detach(true);
-			if (bound) calls.execute(() -> {
-				try {
-					Shizuku.unbindUserService(args, this, true);
-				} catch (RuntimeException ex) {
-					Log.w(ex, "Desktop disconnected during cleanup");
-				}
-			});
+			releaseBinding();
 			calls.shutdown();
 		}
 
