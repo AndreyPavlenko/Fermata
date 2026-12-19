@@ -105,11 +105,6 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 		MainActivityPrefs.get().addBroadcastListener(this);
 		FermataApplication.get().getPreferenceStore().addBroadcastListener(this);
 
-		if (getPreferenceStore().getBooleanPref(YT_VOICE_OPEN_FIRST_VIDEO) &&
-				!getPreferenceStore().getBooleanPref(YT_PLAYER_CONTROLS)) {
-			getPreferenceStore().applyBooleanPref(YT_PLAYER_CONTROLS, true);
-		}
-
 		set.addBooleanPref(o -> {
 			o.store = getPreferenceStore();
 			o.pref = YT_OPEN_ON_START;
