@@ -15,4 +15,6 @@
     <string name="try_to_skip_ad">Пытаться пропускать рекламу</string>
     <string name="youtube_voice_open_first_video">Открывать первое видео по голосовой команде</string>
     <string name="youtube_voice_open_first_video_sub">При голосовом поиске на YouTube автоматически открывать первый результат</string>
+    <string name="youtube_auto_play_on_resume">Auto-play when resuming</string>
+    <string name="youtube_auto_play_on_resume_sub">Automatically play the last video when it is resumed</string>
 </resources>

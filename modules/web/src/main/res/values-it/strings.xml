@@ -15,4 +15,6 @@
     <string name="try_to_skip_ad">Prova a saltare gli annunci</string>
     <string name="youtube_voice_open_first_video">Apri il primo video con comando vocale</string>
     <string name="youtube_voice_open_first_video_sub">Durante una ricerca vocale su YouTube, apri automaticamente il primo risultato</string>
+    <string name="youtube_auto_play_on_resume">Auto-play when resuming</string>
+    <string name="youtube_auto_play_on_resume_sub">Automatically play the last video when it is resumed</string>
 </resources>

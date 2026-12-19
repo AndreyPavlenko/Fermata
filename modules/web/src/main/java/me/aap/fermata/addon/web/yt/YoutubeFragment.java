@@ -79,8 +79,9 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 				v = addon.getLastVideo(a.isCarActivity());
 				if (v != null) {
 					Log.i("Resuming the last video: ", v.url());
-					// A car screen opening shouldn't start playing by itself: it's ready to resume
-					if (a.isCarActivity()) v = new YoutubeWebView.Video(v.url(), v.position(), false, v.left());
+					// A car screen opening shouldn't start playing by itself unless enabled by the user
+					if (a.isCarActivity() && !addon.autoPlayOnResume())
+						v = new YoutubeWebView.Video(v.url(), v.position(), false, v.left());
 				}
 			}
 			YoutubeWebView.Video video = v;

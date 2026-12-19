@@ -48,6 +48,7 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 			Pref.b("YT_AUTO_HIGHEST_QUALITY", false);
 	private static final Pref<BooleanSupplier> YT_SKIP_ADD = AUTO ? Pref.b("YT_SKIP_ADD", true) : null;
 	private static final Pref<BooleanSupplier> YT_RESUME_LAST = Pref.b("YT_RESUME_LAST", true);
+	private static final Pref<BooleanSupplier> YT_AUTO_PLAY_ON_RESUME = Pref.b("YT_AUTO_PLAY_ON_RESUME", false);
 	private static final Pref<Supplier<String>> YT_LAST_VIDEO_URL = Pref.s("YT_LAST_VIDEO_URL", (String) null);
 	private static final Pref<IntSupplier> YT_LAST_VIDEO_POS = Pref.i("YT_LAST_VIDEO_POS", 0);
 	// When it was last saved, i.e. last seen playing or paused, as System.currentTimeMillis()
@@ -122,6 +123,13 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 			o.title = R.string.resume_last_video;
 			o.subtitle = R.string.resume_last_video_sub;
 			o.visibility = visibility;
+		});
+		set.addBooleanPref(o -> {
+			o.store = getPreferenceStore();
+			o.pref = YT_AUTO_PLAY_ON_RESUME;
+			o.title = R.string.youtube_auto_play_on_resume;
+			o.subtitle = R.string.youtube_auto_play_on_resume_sub;
+			o.visibility = visibility.and(PrefCondition.create(getPreferenceStore(), YT_RESUME_LAST));
 		});
 		if (AUTO) {
 			set.addListPref(o -> {
@@ -243,6 +251,10 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 		return getPreferenceStore().getBooleanPref(YT_PAUSE_ON_LEAVE);
 	}
 
+	boolean autoPlayOnResume() {
+		return getPreferenceStore().getBooleanPref(YT_AUTO_PLAY_ON_RESUME);
+	}
+
 	boolean voiceOpenFirstVideo() {
 		return getPreferenceStore().getBooleanPref(YT_VOICE_OPEN_FIRST_VIDEO);
 	}
@@ -274,7 +286,7 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 		long time = ps.getLongPref(YT_LAST_VIDEO_TIME);
 		long left = SystemClock.elapsedRealtime() - Math.max(0L, System.currentTimeMillis() - time);
 		if (car && !isRecentInCar(left)) return null;
-		return new YoutubeWebView.Video(url, ps.getIntPref(YT_LAST_VIDEO_POS) * 1000L, true, left);
+		return new YoutubeWebView.Video(url, ps.getIntPref(YT_LAST_VIDEO_POS) * 1000L, autoPlayOnResume(), left);
 	}
 
 	// Whether a video left at this time, as SystemClock.elapsedRealtime(), may be resumed in the car
