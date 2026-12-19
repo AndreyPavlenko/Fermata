@@ -86,16 +86,18 @@ class YoutubeMediaEngine implements MediaEngine, OverlayMenu.SelectionHandler {
 					"if(window.__fermataSkipAd) return;" +
 					"window.__fermataSkipAd=true;" +
 					"var tries=0;" +
+					"function restore(v){if(window.__fermataAdFast){try{if(v){v.playbackRate=1;}}catch(e){}window.__fermataAdFast=false;}}" +
 					"var t=setInterval(function(){" +
 					"var ad=document.querySelector('.ad-showing,.ad-interrupting');" +
-					"if(!ad){if(++tries>20){clearInterval(t);window.__fermataSkipAd=false;}return;}" +
-					"tries=0;" +
+					"var v=document.querySelector('video');" +
+					"if(!ad){restore(v);if(++tries>20){clearInterval(t);window.__fermataSkipAd=false;}return;}" +
+					"tries=0;window.__fermataAdFast=true;" +
 					"var skip=ad.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,.videoAdUiSkipButton,button[id^=\"skip-button\"]')||document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,.videoAdUiSkipButton,button[id^=\"skip-button\"]');" +
 					"if(skip){try{skip.click();}catch(e){}}" +
-					"var v=ad.querySelector('video')||document.querySelector('video');" +
-					"if(v&&isFinite(v.duration)&&v.duration>0&&v.currentTime<v.duration-0.5){try{v.muted=true;v.playbackRate=16;v.currentTime=Math.max(v.currentTime,v.duration-0.5);}catch(e){}}" +
+					"if(!v) v=ad.querySelector('video');" +
+					"if(v&&isFinite(v.duration)&&v.duration>0&&v.currentTime<v.duration-0.5){try{v.playbackRate=16;v.currentTime=Math.max(v.currentTime,v.duration-0.5);}catch(e){}}" +
 					"},500);" +
-					"setTimeout(function(){clearInterval(t);window.__fermataSkipAd=false;},60000);" +
+					"setTimeout(function(){restore(document.querySelector('video'));clearInterval(t);window.__fermataSkipAd=false;},60000);" +
 					"})();");
 		}
 
