@@ -14,7 +14,7 @@
     <string name="video_quality">Chất lượng video</string>
     <string name="open_on_start">Mở khi khởi động</string>
     <string name="resume_last_video">Tiếp tục video gần nhất</string>
-    <string name="resume_last_video_sub">Tiếp tục video chưa xem hết lần trước khi mở YouTube, ví dụ sau khi tắt xe. Trên ô tô sẽ mở ở trạng thái tạm dừng</string>
+    <string name="resume_last_video_sub">Tiếp tục video chưa xem hết lần trước khi mở YouTube, ví dụ sau khi tắt xe</string>
     <string name="youtube_auto_play_on_resume">Tự phát khi mở lại video</string>
     <string name="youtube_auto_play_on_resume_sub">Tự động phát video lần trước khi được mở lại</string>
     <string name="resume_last_video_within">Trên ô tô, chỉ khi rời đi trong vòng</string>
