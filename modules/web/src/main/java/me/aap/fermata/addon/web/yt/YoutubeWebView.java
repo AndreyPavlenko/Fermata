@@ -62,6 +62,8 @@ public class YoutubeWebView extends FermataWebView {
 	private boolean autoOpenFirstVideo;
 	// Voice-opened video may need native fullscreen fallback (no user gesture for JS fullscreen)
 	private boolean voiceOpenedPendingFullscreen;
+	// Voice-opened playback can start muted by autoplay policy; unmute on first real gesture
+	private boolean voiceOpenedNeedsUnmute;
 
 	// left: when it stopped playing, as SystemClock.elapsedRealtime(), or now if it's playing
 	record Video(String url, long position, boolean playing, long left) {
@@ -107,6 +109,7 @@ public class YoutubeWebView extends FermataWebView {
 
 	private void openFirstVideoResult() {
 		voiceOpenedPendingFullscreen = true;
+		voiceOpenedNeedsUnmute = true;
 		String js = "(function(){" +
 				"if(window.__fermataAutoOpenFirst)return;" +
 				"window.__fermataAutoOpenFirst=true;" +
@@ -124,6 +127,28 @@ public class YoutubeWebView extends FermataWebView {
 				"pick();" +
 				"})();";
 		Log.d("Voice search: opening first YouTube video result");
+		evaluateJavascript(js, null);
+	}
+
+	private void injectVoiceUnmuteOnGesture() {
+		String js = "(function(){" +
+				"if(window.__fermataVoiceUnmute) return;" +
+				"window.__fermataVoiceUnmute=true;" +
+				"function unmute(){" +
+				"var p=document.querySelector('#movie_player')||document.querySelector('.html5-video-player');" +
+				"try{if(p&&p.unMute) p.unMute(); if(p&&p.playVideo) p.playVideo();}catch(e){}" +
+				"var v=document.querySelector('video');" +
+				"try{if(v){v.muted=false; if(v.paused) v.play().catch(function(){});}}catch(e){}" +
+				"window.__fermataVoiceUnmute=false;" +
+				"document.removeEventListener('touchend',unmute,true);" +
+				"document.removeEventListener('click',unmute,true);" +
+				"document.removeEventListener('keydown',unmute,true);" +
+				"}" +
+				"document.addEventListener('touchend',unmute,true);" +
+				"document.addEventListener('click',unmute,true);" +
+				"document.addEventListener('keydown',unmute,true);" +
+				"})();";
+		Log.d("Voice search: inject unmute-on-gesture");
 		evaluateJavascript(js, null);
 	}
 
@@ -165,6 +190,7 @@ public class YoutubeWebView extends FermataWebView {
 	public void goBack() {
 		autoOpenFirstVideo = false;
 		voiceOpenedPendingFullscreen = false;
+		voiceOpenedNeedsUnmute = false;
 		MediaSessionCallback cb = MainActivityDelegate.get(getContext()).getMediaSessionCallback();
 		if (cb.getEngine() instanceof YoutubeMediaEngine) cb.onStop();
 
@@ -281,6 +307,10 @@ public class YoutubeWebView extends FermataWebView {
 		if (autoOpenFirstVideo && YoutubeUrls.isSearchResultsUrl(uri)) {
 			autoOpenFirstVideo = false;
 			openFirstVideoResult();
+		}
+		if (voiceOpenedNeedsUnmute && YoutubeUrls.isVideoUrl(uri)) {
+			voiceOpenedNeedsUnmute = false;
+			injectVoiceUnmuteOnGesture();
 		}
 	}
 
