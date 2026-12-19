@@ -2,6 +2,8 @@
 -keepnames class me.aap.** { *; }
 -keep class me.aap.fermata.auto.** { *; }
 -keep class org.videolan.libvlc.** { *; }
+-keep class org.libtorrent4j.** { *; }
+-keep class me.aap.fermata.addon.stremio.** { *; }
 -keep class me.aap.fermata.vfs.sftp.** { *; }
 -keep class me.aap.fermata.vfs.smb.** { *; }
 -keep class me.aap.fermata.vfs.gdrive.** { *; }
