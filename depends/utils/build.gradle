@@ -68,6 +68,7 @@ dependencies {
     implementation libs.smbj
     implementation libs.bouncycastleProvider
     implementation libs.bouncycastlePkix
+    implementation libs.xz
 
     implementation libs.googlePlayServicesAuth
     implementation libs.googlePlayServicesBase

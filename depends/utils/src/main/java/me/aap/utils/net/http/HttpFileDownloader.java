@@ -6,6 +6,8 @@ import static me.aap.utils.net.http.HttpHeader.USER_AGENT;
 
 import androidx.annotation.NonNull;
 
+import org.tukaani.xz.XZInputStream;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -123,7 +125,10 @@ public class HttpFileDownloader {
 			var enc = resp.getContentEncoding();
 			if (enc == null) {
 				var path = o.url.getPath();
-				if ((path != null) && (path.endsWith(".gzip") || path.endsWith(".gz"))) enc = "gzip";
+				if (path != null) {
+					if (path.endsWith(".gzip") || path.endsWith(".gz")) enc = "gzip";
+					else if (path.endsWith(".xz")) enc = "xz";
+				}
 			}
 			var status = new DownloadStatus(src, dst, resp.getContentLength());
 			status.setEtag(resp.getEtag());
@@ -156,7 +161,14 @@ public class HttpFileDownloader {
 
 				if (status.getContentEncoding() == null) {
 					try (var in = new FileInputStream(incomplete)) {
-						if ((in.read() == 0x1F) && (in.read() == 0x8B)) status.setEncoding("gzip");
+						byte[] hdr = new byte[6];
+						int n = in.read(hdr);
+						if ((n >= 2) && (hdr[0] == 0x1F) && ((hdr[1] & 0xFF) == 0x8B)) {
+							status.setEncoding("gzip");
+						} else if ((n == 6) && ((hdr[0] & 0xFF) == 0xFD) && (hdr[1] == '7') &&
+								(hdr[2] == 'z') && (hdr[3] == 'X') && (hdr[4] == 'Z') && (hdr[5] == 0x00)) {
+							status.setEncoding("xz");
+						}
 					} catch (IOException ex) {
 						Log.d(ex, "Failed to read file: ", dst);
 					}
@@ -275,6 +287,8 @@ public class HttpFileDownloader {
 						return new GZIPInputStream(in);
 					} else if ("deflate".equals(enc)) {
 						return new InflaterInputStream(in);
+					} else if ("xz".equals(enc)) {
+						return new XZInputStream(in);
 					} else {
 						throw new IOException("Unsupported encoding: " + enc);
 					}

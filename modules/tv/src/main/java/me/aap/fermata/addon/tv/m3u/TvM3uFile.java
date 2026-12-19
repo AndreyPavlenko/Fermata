@@ -142,7 +142,8 @@ public class TvM3uFile extends M3uFile {
 	public File getEpgFile() {
 		String epgUrl = getEpgUrl();
 		String ext = (epgUrl == null) ? null : getFileExtension(epgUrl);
-		return new File(getCacheDir(), getId() + '.' + ("gz".equals(ext) ? "xmltv.gz" : "xmltv"));
+		String suffix = "gz".equals(ext) ? "xmltv.gz" : "xz".equals(ext) ? "xmltv.xz" : "xmltv";
+		return new File(getCacheDir(), getId() + '.' + suffix);
 	}
 
 	public File getEpgDbFile() {
