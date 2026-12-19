@@ -263,21 +263,20 @@ public class YoutubeWebView extends FermataWebView {
 
 	void videoPlaying() {
 		Video v = reopening;
-		if (v == null) return;
 		reopening = null;
-		// Pausing from the page, its pause event then updates the session as any other pause does.
-		// Through YouTube's player when it's there, not only its video: the player's own controls (e.g.
-		// its play button in full screen) would otherwise still take the video for playing.
-		// YouTube may also start a video that the page opens by itself muted, in its muted autoplay mode:
-		// unmute it through the player too, or it would play muted, without taking the audio focus, as
-		// soon as it's resumed, and the player's first tap would only unmute it.
+		String pause = (v != null && !v.playing())
+				? "try { if ((p != null) && p.pauseVideo) p.pauseVideo(); } catch (e) {}\n" +
+				"if ((v != null) && !v.paused) v.pause();\n"
+				: "";
+		// Pause a reopened-paused video through YouTube's player so its controls stay in sync.
+		// Also unmute on every start: voice-open/autoplay can start muted without a user gesture.
 		loadUrl("javascript:var v = document.querySelector('video');\n" +
 				"var p = document.querySelector('#movie_player') ||\n" +
 				"  document.querySelector('.html5-video-player');\n" +
-				(v.playing() ? "" : "try { if ((p != null) && p.pauseVideo) p.pauseVideo(); } catch (e) {}\n" +
-						"if ((v != null) && !v.paused) v.pause();\n") +
+				pause +
 				"try { if ((p != null) && p.unMute) p.unMute(); } catch (e) {}\n" +
-				"if (v != null) v.muted = false;");
+				"try { if ((p != null) && p.setVolume) p.setVolume(100); } catch (e) {}\n" +
+				"if (v != null) { v.muted = false; v.volume = 1; }");
 	}
 
 	@Override
