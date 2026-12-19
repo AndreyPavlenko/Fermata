@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="force_dark">Destekleniyorsa koyu modu zorla</string>
+    <string name="force_dark_sub">%1$s. Cihaz temasını izlemek için "\"Otomatik"\" seçeneğini seçin.</string>
+    <string name="force_dark_auto">Otomatik</string>
+    <string name="force_dark_enabled">Etkin</string>
+    <string name="force_dark_disabled">Devre dışı</string>
+    <string name="user_agent">User-Agent</string>
+    <string name="user_agent_desktop">User-Agent - Masaüstü sürümü</string>
+    <string name="desktop_version">Masaüstü sürümü</string>
+    <string name="full_screen">Tam ekran</string>
+    <string name="full_screen_exit">Tam ekrandan çık</string>
+    <string name="video_scaling_fill_proportional">Orantılı doldur</string>
+    <string name="video_quality">Video kalitesi</string>
+    <string name="open_on_start">Başlangıçta aç</string>
+    <string name="resume_last_video">Son videoyu sürdür</string>
+    <string name="resume_last_video_sub">YouTube açıldığında (ör. araç kapatıldıktan sonra) yarım kalan son videoya devam et. Araçta duraklatılmış olarak açılır</string>
+    <string name="resume_last_video_within">Araçta yalnızca şu süre içinde bırakıldıysa</string>
+    <string name="minutes_10">10 dakika</string>
+    <string name="minutes_30">30 dakika</string>
+    <string name="hours_1">1 saat</string>
+    <string name="hours_2">2 saat</string>
+    <string name="hours_6">6 saat</string>
+    <string name="hours_12">12 saat</string>
+    <string name="no_limit">Sınır yok</string>
+    <string name="auto_highest_video_quality">En yüksek video kalitesini otomatik seç</string>
+    <string name="youtube_player_controls">Tam ekranda YouTube\'un kontrollerini kullan</string>
+    <string name="youtube_player_controls_sub">Fermata\'nın kontrol paneli yerine: ilerleme çubuğu, altyazılar, ayarlar, sarmak için çift dokunma</string>
+    <string name="try_to_skip_ad">Reklamları atlamaya çalış</string>
+    <string name="sponsorblock_sub">YouTube izlerken topluluk tarafından işaretlenen bölümleri atla.</string>
+    <string name="sponsorblock_enable">SponsorBlock\'u etkinleştir</string>
+    <string name="sponsorblock_enable_sub">Geçerli video için sponsor.ajay.app adresinden bölüm verilerini alır.</string>
+    <string name="sponsorblock_cat_sponsor">Sponsor bölümleri</string>
+    <string name="sponsorblock_cat_selfpromo">Kendi tanıtımı</string>
+    <string name="sponsorblock_cat_interaction">Etkileşim hatırlatıcıları</string>
+    <string name="sponsorblock_cat_intro">Girişler ve aralar</string>
+    <string name="sponsorblock_cat_outro">Bitiş kartları ve jenerik</string>
+    <string name="sponsorblock_cat_preview">Önizleme ve özet</string>
+    <string name="sponsorblock_cat_hook">Giriş kancaları</string>
+    <string name="sponsorblock_cat_music_offtopic">Müzik dışı bölümler</string>
+    <string name="sponsorblock_cat_filler">Dolgu içerik</string>
+    <string name="sponsorblock_cat_filler_sub">Agresif kategori; varsayılan olarak devre dışıdır.</string>
+    <string name="youtube_pause_on_leave">Ekrandan ayrılınca duraklat</string>
+    <string name="youtube_pause_on_leave_sub">Fermata ekrandan çıktığında duraklat ve geri dönünce sürdür. Kapalı: arka planda oynatmaya devam et</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="openai_key">OpenAI Anahtarı</string>
+    <string name="openai_key_sub">Kişisel anahtarınızı alın: &lt;a href="%1$s"&gt;%1$s&lt;/a&gt;</string>
+    <string name="openai_model">Model</string>
+    <string name="openai_model_other">Diğer model</string>
+</resources>
