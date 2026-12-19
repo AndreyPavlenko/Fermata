@@ -69,6 +69,9 @@ smbj = "0.15.0"
 # Bouncycastle
 bouncycastle = "1.86"
 
+# Compression
+xz = "1.13"
+
 # VLC
 libvlc = "3.7.6"
 
@@ -145,6 +148,9 @@ smbj                              = { group = "com.hierynomus",                 
 # Bouncycastle
 bouncycastleProvider              = { group = "org.bouncycastle",                   name = "bcprov-jdk18on",                version.ref = "bouncycastle" }
 bouncycastlePkix                  = { group = "org.bouncycastle",                   name = "bcpkix-jdk18on",                version.ref = "bouncycastle" }
+
+# Compression
+xz                                = { group = "org.tukaani",                        name = "xz",                            version.ref = "xz" }
 
 # VLC
 libvlc                            = { group = "org.videolan.android",               name = "libvlc-all",                    version.ref = "libvlc" }
