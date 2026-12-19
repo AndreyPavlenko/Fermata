@@ -43,5 +43,7 @@
     <string name="hours_12">12 heures</string>
     <string name="youtube_voice_open_first_video">Ouvrir la première vidéo par commande vocale</string>
     <string name="youtube_voice_open_first_video_sub">Lors d\'une recherche vocale sur YouTube, ouvrir automatiquement le premier résultat</string>
+    <string name="youtube_auto_play_on_resume">Auto-play when resuming</string>
+    <string name="youtube_auto_play_on_resume_sub">Automatically play the last video when it is resumed</string>
 </resources>
 
