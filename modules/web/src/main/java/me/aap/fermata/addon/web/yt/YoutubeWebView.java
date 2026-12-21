@@ -473,19 +473,6 @@ public class YoutubeWebView extends FermataWebView {
 		return true;
 	}
 
-	@SuppressLint("ClickableViewAccessibility")
-	@Override
-	public boolean onTouchEvent(android.view.MotionEvent event) {
-		if (voiceOpenedPendingFullscreen && (event.getAction() == android.view.MotionEvent.ACTION_DOWN)) {
-			String url = getUrl();
-			FermataChromeClient chrome = getWebChromeClient();
-			if (((chrome == null) || !chrome.isFullScreen()) && !YoutubeUrls.isSearchResultsUrl(url)) {
-				voiceOpenedPendingFullscreen = false;
-				if (chrome != null) chrome.enterFullScreen();
-			}
-		}
-		return super.onTouchEvent(event);
-	}
 
 	void play() {
 		loadUrl("javascript:var v = document.querySelector('video'); if (v != null) v.play();");
