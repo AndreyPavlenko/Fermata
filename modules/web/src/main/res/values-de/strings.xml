@@ -45,6 +45,6 @@
     <string name="hours_12">12 Stunden</string>
     <string name="youtube_voice_open_first_video">Erstes Video per Sprachbefehl öffnen</string>
     <string name="youtube_voice_open_first_video_sub">Bei einer Sprachsuche auf YouTube automatisch das erste Ergebnis öffnen</string>
-    <string name="youtube_auto_play_on_resume">Auto-play when resuming</string>
-    <string name="youtube_auto_play_on_resume_sub">Automatically play the last video when it is resumed</string>
+    <string name="youtube_auto_play_on_resume">Auto-play when resuming in car</string>
+    <string name="youtube_auto_play_on_resume_sub">Automatically play the resumed video on Android Auto</string>
 </resources>

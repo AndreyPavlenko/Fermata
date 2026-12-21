@@ -124,14 +124,14 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 			o.subtitle = R.string.resume_last_video_sub;
 			o.visibility = visibility;
 		});
-		set.addBooleanPref(o -> {
-			o.store = getPreferenceStore();
-			o.pref = YT_AUTO_PLAY_ON_RESUME;
-			o.title = R.string.youtube_auto_play_on_resume;
-			o.subtitle = R.string.youtube_auto_play_on_resume_sub;
-			o.visibility = visibility.and(PrefCondition.create(getPreferenceStore(), YT_RESUME_LAST));
-		});
 		if (AUTO) {
+			set.addBooleanPref(o -> {
+				o.store = getPreferenceStore();
+				o.pref = YT_AUTO_PLAY_ON_RESUME;
+				o.title = R.string.youtube_auto_play_on_resume;
+				o.subtitle = R.string.youtube_auto_play_on_resume_sub;
+				o.visibility = visibility.and(PrefCondition.create(getPreferenceStore(), YT_RESUME_LAST));
+			});
 			set.addListPref(o -> {
 				o.store = getPreferenceStore();
 				o.pref = YT_RESUME_LAST_WITHIN;
@@ -286,7 +286,7 @@ public class YoutubeAddon extends WebBrowserAddon implements PreferenceStore.Lis
 		long time = ps.getLongPref(YT_LAST_VIDEO_TIME);
 		long left = SystemClock.elapsedRealtime() - Math.max(0L, System.currentTimeMillis() - time);
 		if (car && !isRecentInCar(left)) return null;
-		return new YoutubeWebView.Video(url, ps.getIntPref(YT_LAST_VIDEO_POS) * 1000L, autoPlayOnResume(), left);
+		return new YoutubeWebView.Video(url, ps.getIntPref(YT_LAST_VIDEO_POS) * 1000L, true, left);
 	}
 
 	// Whether a video left at this time, as SystemClock.elapsedRealtime(), may be resumed in the car
