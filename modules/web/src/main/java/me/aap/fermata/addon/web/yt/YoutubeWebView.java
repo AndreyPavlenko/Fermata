@@ -14,6 +14,7 @@ import android.content.Context;
 import android.os.SystemClock;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.util.AttributeSet;
+import android.view.MotionEvent;
 import android.webkit.CookieManager;
 
 import androidx.annotation.NonNull;
@@ -25,11 +26,13 @@ import org.json.JSONTokener;
 import java.util.List;
 
 import me.aap.fermata.BuildConfig;
+import me.aap.fermata.addon.web.R;
 import me.aap.fermata.addon.web.FermataChromeClient;
 import me.aap.fermata.addon.web.FermataJsInterface;
 import me.aap.fermata.addon.web.FermataWebView;
 import me.aap.fermata.media.service.MediaSessionCallback;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
+import me.aap.fermata.ui.view.VideoView;
 import me.aap.utils.async.FutureSupplier;
 import me.aap.utils.async.Promise;
 import me.aap.utils.log.Log;
@@ -217,6 +220,13 @@ public class YoutubeWebView extends FermataWebView {
 		// even though YouTube keeps playing it as a muted preview
 		MediaSessionCallback cb = MainActivityDelegate.get(getContext()).getMediaSessionCallback();
 		if ((cb.getEngine() instanceof YoutubeMediaEngine eng) && (eng.getWebView() == this)) cb.onStop();
+	}
+
+	@Override
+	public boolean onTouchEvent(MotionEvent event) {
+		VideoView videoView = MainActivityDelegate.get(getContext()).findViewById(R.id.ytVideoView);
+		if ((videoView != null) && videoView.handleBrightnessGesture(event)) return true;
+		return super.onTouchEvent(event);
 	}
 
 	@Override
