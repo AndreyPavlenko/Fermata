@@ -4,4 +4,5 @@
     <string name="desktop_permission">Autorizează Fermata în Shizuku pe telefon și redeschide Fermata Desktop.</string>
     <string name="desktop_failed">Desktopul nu a putut fi afișat pe ecranul mașinii.</string>
     <string name="xposed_unconfirmed">Android Auto nu a confirmat modulul Xposed pentru Fermata. Controlul barei laterale, colțurile drepte și fundalul translucid al butoanelor necesită modulul activ într-o versiune compatibilă. Playerul funcționează independent.</string>
+    <string name="desktop_shizuku_timeout">Shizuku nu s-a putut conecta la serviciul desktop. Reporniți Shizuku pe telefon și încercați din nou.</string>
 </resources>

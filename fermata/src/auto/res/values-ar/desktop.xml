@@ -4,4 +4,5 @@
     <string name="desktop_permission">امنح Fermata الإذن في Shizuku على الهاتف ثم أعد فتح Fermata Desktop.</string>
     <string name="desktop_failed">تعذّر فتح سطح المكتب على شاشة السيارة.</string>
     <string name="xposed_unconfirmed">لم يؤكد Android Auto تشغيل وحدة Xposed الخاصة بـ Fermata. يتطلب التحكم في الشريط الجانبي والزوايا القائمة وخلفيات الأزرار شبه الشفافة تفعيل الوحدة في إصدار مدعوم. يعمل المشغّل بشكل مستقل.</string>
+    <string name="desktop_shizuku_timeout">تعذّر على Shizuku توصيل خدمة سطح المكتب. أعد تشغيل Shizuku على الهاتف ثم أعد المحاولة.</string>
 </resources>

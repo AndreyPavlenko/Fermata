@@ -4,4 +4,5 @@
     <string name="desktop_permission">Dopustite pristup aplikaciji Fermata u aplikaciji Shizuku na telefonu pa ponovno otvorite Fermata Desktop.</string>
     <string name="desktop_failed">Radna površina ne može se otvoriti na zaslonu automobila.</string>
     <string name="xposed_unconfirmed">Android Auto još nije potvrdio modul Xposed za Fermatu. Upravljanje bočnom trakom, ravni kutovi i prozirne pozadine gumba zahtijevaju aktivan modul u podržanoj verziji. Reproduktor radi samostalno.</string>
+    <string name="desktop_shizuku_timeout">Shizuku se nije uspio povezati s uslugom radne površine. Ponovno pokrenite Shizuku na telefonu pa pokušajte ponovno.</string>
 </resources>
