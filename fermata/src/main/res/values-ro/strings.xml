@@ -380,4 +380,15 @@
     <string name="err_failed_install_module">Instalarea modulului a eșuat: %1$s</string>
     <string name="err_failed_to_download">Eroare la descărcare %1$s</string>
     <string name="err_no_audio_record_perm">Permisiunea de înregistrare audio nu este acordată</string>
+    <string name="nothing_to_resume">Nimic de reluat</string>
+    <string name="resume_previous_app">Reia aplicația media precedentă</string>
+    <string name="resume_previous_app_sub">La o cerere de redare fără conținut de reluat, de exemplu la pornirea Android Auto, reia aplicația folosită înainte de Fermata. Necesită acces la notificări.</string>
+    <string name="resume_previous_app_on_leave">Reia aplicația precedentă la ieșirea din Fermata în mașină</string>
+    <string name="resume_previous_app_on_leave_sub">La închiderea ecranului auto fără conținut rămas, reia aplicația precedentă dacă este pe pauză. Necesită opțiunea de mai sus.</string>
+    <string name="notification_access">Acces la notificări</string>
+    <string name="notification_access_sub">Permite controlul altor sesiuni media. Activează doar comutatorul principal și lasă toate tipurile de notificări dezactivate. Fermata nu citește notificări. Dacă opțiunea este blocată, permite setările restricționate din informațiile aplicației (⋮) sau folosește ADB.</string>
+    <string name="restart">Repornește</string>
+    <string name="action_prev_folder">Redă dosarul anterior</string>
+    <string name="action_next_folder">Redă dosarul următor</string>
+    <string name="err_failed_start_service">Serviciul nu a putut porni: %s</string>
 </resources>

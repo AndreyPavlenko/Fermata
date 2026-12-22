@@ -10,13 +10,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.Semaphore;
-import java.util.concurrent.TimeUnit;
 
 import me.aap.utils.concurrent.HandlerExecutor;
-import me.aap.utils.function.BiConsumer;
 import me.aap.utils.function.Cancellable;
 import me.aap.utils.function.IntConsumer;
 
@@ -137,47 +132,43 @@ Multi line
 		}
 
 		var sg = FileSubtitles.load(new ByteArrayInputStream(sb.toString().getBytes()));
-		var exec = new HandlerExecutor() {
-			final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+		class TestExecutor extends HandlerExecutor {
+			long now;
+			long due;
+			Runnable pending;
 
 			@Override
-			public synchronized Cancellable schedule(@NonNull Runnable task, long delay) {
-				var f = scheduler.schedule(task, delay, TimeUnit.MILLISECONDS);
-				return new Cancellable() {
-					@Override
-					public boolean cancel() {
-						return f.cancel(false);
-					}
+			public Cancellable schedule(@NonNull Runnable task, long delay) {
+				assertNull(pending);
+				pending = task;
+				due = now + delay;
+				return () -> {
+					if (pending != task) return false;
+					pending = null;
+					return true;
 				};
 			}
-		};
-		Semaphore sem = new Semaphore(0);
-		BiConsumer<SubGrid.Position, Subtitles.Text> consumer = (p, t) -> {
-			if (t == null) return;
-			received.add(t.getText());
-			if (expect.size() == received.size()) sem.release();
-		};
-		SubScheduler sched = new SubScheduler(exec, sg, consumer);
-		sched.start(0, 0, 1);
-		sem.acquire();
-		assertArrayEquals(expect.toArray(), received.toArray());
 
-		sched.stop(false);
-		received.clear();
-		sched.start(0, 10, 1);
-		sem.acquire();
-		assertArrayEquals(expect.toArray(), received.toArray());
+			void runNext() {
+				var task = pending;
+				assertNotNull("No pending subtitle callback", task);
+				pending = null;
+				now = due;
+				task.run();
+			}
+		}
 
-		sched.stop(false);
-		received.clear();
-		sched.start(0, 10, 2);
-		sem.acquire();
-		assertArrayEquals(expect.toArray(), received.toArray());
-
-		sched.stop(false);
-		received.clear();
-		sched.start(0, 10, 0.5f);
-		sem.acquire();
-		assertArrayEquals(expect.toArray(), received.toArray());
+		var exec = new TestExecutor();
+		var sched = new SubScheduler(exec, sg, (p, t) -> {
+			if (t != null) received.add(t.getText());
+		}, () -> exec.now);
+		for (float speed : new float[]{1, 1, 2, 0.5f}) {
+			int delay = exec.now == 0 ? 0 : 10;
+			received.clear();
+			sched.start(0, delay, speed);
+			for (int i = 0; i < n; i++) exec.runNext();
+			assertEquals(expect, received);
+			sched.stop(false);
+		}
 	}
 }

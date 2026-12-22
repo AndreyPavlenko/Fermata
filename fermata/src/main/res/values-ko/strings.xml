@@ -388,4 +388,12 @@
     <string name="err_failed_to_download">다운로드에 실패했습니다 %1$s</string>
     <string name="err_no_audio_record_perm">음성녹음 권한이 부여되지 않았습니다</string>
     <string name="err_failed_start_service">서비스 시작 실패: %s</string>
+    <string name="nothing_to_resume">재개할 콘텐츠 없음</string>
+    <string name="resume_previous_app">이전 미디어 앱 재개</string>
+    <string name="resume_previous_app_sub">Android Auto 등에서 재생을 요청했는데 재개할 콘텐츠가 없으면 Fermata 이전에 사용한 앱을 재개합니다. 알림 접근 권한이 필요합니다.</string>
+    <string name="resume_previous_app_on_leave">차량에서 Fermata를 닫을 때 이전 앱 재개</string>
+    <string name="resume_previous_app_on_leave_sub">재생할 콘텐츠 없이 차량 화면을 닫을 때 이전 앱이 일시 중지 상태라면 재개합니다. 위 옵션이 필요합니다.</string>
+    <string name="notification_access">알림 접근</string>
+    <string name="notification_access_sub">다른 미디어 세션을 제어할 수 있습니다. 기본 스위치만 켜고 모든 알림 유형은 꺼 두세요. Fermata는 알림을 읽지 않습니다. 스위치가 비활성화되어 있으면 앱 정보(⋮)에서 제한된 설정을 허용하거나 ADB를 사용하세요.</string>
+    <string name="restart">다시 시작</string>
 </resources>

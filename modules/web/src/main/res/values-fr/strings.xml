@@ -12,5 +12,34 @@
     <string name="video_quality">Qualité vidéo</string>
     <string name="open_on_start">Ouvrir au démarrage</string>
     <string name="try_to_skip_ad">Essayer de passer la publicité</string>
+    <string name="user_agent_desktop">Agent utilisateur – version pour ordinateur</string>
+    <string name="resume_last_video">Reprendre la dernière vidéo</string>
+    <string name="resume_last_video_sub">Reprendre la dernière vidéo inachevée à l’ouverture de YouTube, par exemple après l’arrêt du véhicule. En voiture, elle s’ouvre en pause.</string>
+    <string name="resume_last_video_within">En voiture, délai maximal depuis la fermeture</string>
+    <string name="no_limit">Sans limite</string>
+    <string name="auto_highest_video_quality">Choisir automatiquement la meilleure qualité vidéo</string>
+    <string name="youtube_player_controls">Utiliser les commandes YouTube en plein écran</string>
+    <string name="youtube_player_controls_sub">Remplace les commandes Fermata par la barre de progression, les sous-titres, les réglages et la recherche par double appui.</string>
+    <string name="sponsorblock_sub">Ignorer sur YouTube les passages signalés par la communauté.</string>
+    <string name="sponsorblock_enable">Activer SponsorBlock</string>
+    <string name="sponsorblock_enable_sub">Récupère les segments de la vidéo en cours sur sponsor.ajay.app.</string>
+    <string name="sponsorblock_cat_sponsor">Séquences sponsorisées</string>
+    <string name="sponsorblock_cat_selfpromo">Autopromotion</string>
+    <string name="sponsorblock_cat_interaction">Appels à interagir</string>
+    <string name="sponsorblock_cat_intro">Introductions et entractes</string>
+    <string name="sponsorblock_cat_outro">Écrans de fin et génériques</string>
+    <string name="sponsorblock_cat_preview">Aperçus et résumés</string>
+    <string name="sponsorblock_cat_hook">Accroches</string>
+    <string name="sponsorblock_cat_music_offtopic">Passages sans musique</string>
+    <string name="sponsorblock_cat_filler">Remplissage</string>
+    <string name="sponsorblock_cat_filler_sub">Catégorie très large, désactivée par défaut.</string>
+    <string name="youtube_pause_on_leave">Mettre en pause en quittant l’écran</string>
+    <string name="youtube_pause_on_leave_sub">Met la lecture en pause lorsque Fermata quitte l’écran et la reprend au retour. Si désactivé, la lecture continue en arrière-plan.</string>
+    <string name="minutes_10">10 minutes</string>
+    <string name="minutes_30">30 minutes</string>
+    <string name="hours_1">1 heure</string>
+    <string name="hours_2">2 heures</string>
+    <string name="hours_6">6 heures</string>
+    <string name="hours_12">12 heures</string>
 </resources>
 

@@ -35,4 +35,5 @@
     <string name="import_dict_exist">Wörter zum vorhandenen Wörterbuch %1$s hinzufügen\?</string>
     <string name="err_invalid_dict_hdr">Ungültiger Wörterbuch-Header: %1$s\?</string>
     <string name="err_invalid_name">Ungültiger Name: %1$s\?</string>
+    <string name="stt_service">Spracherkennungsdienst</string>
 </resources>

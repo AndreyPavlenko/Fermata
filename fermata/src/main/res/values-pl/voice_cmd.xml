@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vcmd_action_find">szukaj</string>
+    <string name="vcmd_action_open">otwórz</string>
+    <string name="vcmd_action_pause">wstrzymaj</string>
+    <string name="vcmd_action_stop">zatrzymaj</string>
+    <string name="vcmd_action_play">odtwórz|uruchom</string>
+    <string name="vcmd_action_play_favorites">odtwórz ulubione</string>
+    <string name="vcmd_action_sub_on">włącz napisy</string>
+    <string name="vcmd_action_sub_off">wyłącz napisy</string>
+    <string name="vcmd_action_sub_change">zmień napisy</string>
+    <string name="vcmd_action_audio_change">zmień ścieżkę audio</string>
+    <string name="vcmd_location_folders">folder(?:y|ach)?</string>
+    <string name="vcmd_location_favorites">ulubion(?:e|ych)</string>
+    <string name="vcmd_location_playlists">list(?:y|ach) odtwarzania</string>
+    <string name="vcmd_location_tv">telewizj(?:a|i)</string>
+    <string name="vcmd_location_youtube">youtube</string>
+    <string name="vcmd_location_browser">przeglądar(?:ka|ce)</string>
+    <string name="vcmd_time_unit_second">sekund(?:ę|y)?</string>
+    <string name="vcmd_time_unit_minute">minut(?:ę|y)?</string>
+    <string name="vcmd_time_unit_hour">godzin(?:ę|y)?</string>
+    <string name="vcmd_nums">zero jeden dwa trzy cztery pięć sześć siedem osiem dziewięć</string>
+    <string name="vcmd_cur_track">(?:pokaż )?bieżący utwór</string>
+    <string name="vcmd_ff">przewiń do przodu (?&lt;N&gt;\\d+|[\\p{L}\\p{M}]+) *(?&lt;U&gt;sekund(?:ę|y)?|minut(?:ę|y)?|godzin(?:ę|y)?)</string>
+    <string name="vcmd_rw">cofnij (?&lt;N&gt;\\d+|[\\p{L}\\p{M}]+) *(?&lt;U&gt;sekund(?:ę|y)?|minut(?:ę|y)?|godzin(?:ę|y)?)</string>
+    <string name="vcmd_find_play_open">(?:(?&lt;A&gt;szukaj|otwórz|odtwórz|uruchom) +)?(?:w +)?(?:(?&lt;L&gt;folder(?:y|ach)?|ulubion(?:e|ych)|list(?:y|ach) odtwarzania|telewizj(?:a|i)|youtube|przeglądar(?:ka|ce)) +)?(?&lt;Q&gt;.+)</string>
+    <string name="vcmd_chat">(?:czat|chat)(?: ?gpt)? *(?&lt;Q&gt;.*)</string>
+</resources>

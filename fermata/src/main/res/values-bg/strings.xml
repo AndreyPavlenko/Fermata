@@ -390,4 +390,11 @@
     <string name="err_failed_to_download">Неуспешно изтегляне на %1$s</string>
     <string name="err_no_audio_record_perm">Не е дадено разрешение за запис на аудио</string>
     <string name="err_failed_start_service">Неуспешно стартиране на услугата: %s</string>
+    <string name="nothing_to_resume">Няма какво да се възобнови</string>
+    <string name="resume_previous_app">Възобновяване на предишното медийно приложение</string>
+    <string name="resume_previous_app_sub">При заявка за пускане без налично съдържание, например от Android Auto, продължава предишното приложение. Нужен е достъп до известията.</string>
+    <string name="resume_previous_app_on_leave">Възобновяване на предишното приложение при изход в автомобила</string>
+    <string name="resume_previous_app_on_leave_sub">При затваряне на автомобилния екран без оставащо съдържание предишното приложение продължава, ако е на пауза. Изисква горната настройка.</string>
+    <string name="notification_access">Достъп до известията</string>
+    <string name="notification_access_sub">Позволява управление на други медийни сесии. Включете само основния превключвател. Fermata не чете известия, оставете всички типове изключени. Ако превключвателят е недостъпен, разрешете ограничените настройки в информацията за приложението (⋮) или използвайте ADB.</string>
 </resources>

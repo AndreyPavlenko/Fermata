@@ -22,7 +22,9 @@ public interface FermataContentAddon extends FermataAddon {
 		String s = uri.getScheme();
 		if (s == null) throw new FileNotFoundException(uri.toString());
 		if (s.equals("file")) {
-			return ParcelFileDescriptor.open(new File(uri.toString().substring(6)), MODE_READ_ONLY);
+			String path = uri.getPath();
+			if (path == null) throw new FileNotFoundException(uri.toString());
+			return ParcelFileDescriptor.open(new File(path), MODE_READ_ONLY);
 		} else if (s.equals("content")) {
 			return App.get().getContentResolver().openFileDescriptor(uri, "r");
 		}

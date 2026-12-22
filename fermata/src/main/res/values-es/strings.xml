@@ -391,4 +391,12 @@ Por favor, reinicie la aplicación.</string>
     <string name="err_failed_to_download">No se pudo descargar %1$s</string>
     <string name="err_no_audio_record_perm">No se concede permiso de grabación de audio</string>
     <string name="err_failed_start_service">No se pudo iniciar el servicio: %s</string>
+    <string name="nothing_to_resume">Nada que reanudar</string>
+    <string name="resume_previous_app">Reanudar la aplicación multimedia anterior</string>
+    <string name="resume_previous_app_sub">Si se solicita reproducir y no hay contenido pendiente, por ejemplo al iniciar Android Auto, reanuda la aplicación anterior a Fermata. Requiere acceso a las notificaciones.</string>
+    <string name="resume_previous_app_on_leave">Volver a la aplicación anterior al salir de Fermata en el coche</string>
+    <string name="resume_previous_app_on_leave_sub">Al cerrar la pantalla del coche sin contenido pendiente, reanuda la aplicación anterior si está en pausa. Requiere la opción anterior.</string>
+    <string name="notification_access">Acceso a las notificaciones</string>
+    <string name="notification_access_sub">Permite controlar otras sesiones multimedia. Activa solo el interruptor principal y deja desactivados todos los tipos de notificación. Fermata no lee notificaciones. Si el interruptor está bloqueado, permite los ajustes restringidos en la información de la aplicación (⋮) o usa ADB.</string>
+    <string name="restart">Reiniciar</string>
 </resources>
