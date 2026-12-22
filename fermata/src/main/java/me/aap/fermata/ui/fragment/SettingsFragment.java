@@ -710,12 +710,72 @@ public class SettingsFragment extends MainActivityFragment
 
 	private void addAAInterface(MainActivityDelegate a, PreferenceSet ps) {
 		if (BuildConfig.AUTO) {
+			if (!a.isCarActivityNotMirror()) {
+				ps.addButton(o -> {
+					o.title = R.string.mirror_start_app;
+					o.onClick = () -> chooseMirrorStartApp(a.getContext());
+				});
+				ps.addBooleanPref(o -> {
+					o.title = R.string.mirror_dim_display;
+					o.store = MainActivityPrefs.get();
+					o.pref = MainActivityPrefs.MIRROR_DIM_DISPLAY;
+				});
+				ps.addBooleanPref(o -> {
+					o.title = R.string.aa_compact_controls;
+					o.store = MainActivityPrefs.get();
+					o.pref = MainActivityPrefs.AA_COMPACT_CONTROLS;
+				});
+				ps.addBooleanPref(o -> {
+					o.title = R.string.aa_rail_handle;
+					o.store = MainActivityPrefs.get();
+					o.pref = MainActivityPrefs.AA_RAIL_HANDLE;
+				});
+				ps.addBooleanPref(o -> {
+					o.title = R.string.aa_rail_start_collapsed;
+					o.store = MainActivityPrefs.get();
+					o.pref = MainActivityPrefs.AA_RAIL_START_COLLAPSED;
+				});
+				ps.addIntPref(o -> {
+					o.title = R.string.aa_corner_radius_percent;
+					o.sliderOnly = true;
+					o.ems = 3;
+					o.seekMin = 0;
+					o.seekMax = 100;
+					o.store = MainActivityPrefs.get();
+					o.pref = MainActivityPrefs.AA_CORNER_RADIUS_PERCENT;
+				});
+			}
 			addInterface(a, ps, MainActivityPrefs.THEME_AA, MainActivityPrefs.HIDE_BARS_AA,
 					MainActivityPrefs.FULLSCREEN_AA, MainActivityPrefs.SHOW_PG_UP_DOWN_AA,
 					MainActivityPrefs.USE_DPAD_CURSOR, MainActivityPrefs.NAV_BAR_POS_AA,
 					MainActivityPrefs.NAV_BAR_SIZE_AA, MainActivityPrefs.TOOL_BAR_SIZE_AA,
 					MainActivityPrefs.CONTROL_PANEL_SIZE_AA, MainActivityPrefs.TEXT_ICON_SIZE_AA);
 		}
+	}
+
+	private void chooseMirrorStartApp(Context ctx) {
+		var pm = ctx.getPackageManager();
+		var query = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+		var apps = new java.util.ArrayList<>(pm.queryIntentActivities(query, 0));
+		apps.removeIf(info -> !info.activityInfo.exported);
+		apps.sort(new android.content.pm.ResolveInfo.DisplayNameComparator(pm));
+		var prefs = MainActivityPrefs.get();
+		String selected = prefs.getStringPref(MainActivityPrefs.MIRROR_START_APP);
+		String[] labels = new String[apps.size() + 1], components = new String[labels.length];
+		labels[0] = ctx.getString(R.string.mirror_app_picker);
+		components[0] = "";
+		int checked = 0;
+		for (int i = 0; i < apps.size(); i++) {
+			var info = apps.get(i);
+			labels[i + 1] = info.loadLabel(pm).toString();
+			components[i + 1] = new ComponentName(info.activityInfo.packageName, info.activityInfo.name).flattenToString();
+			if (components[i + 1].equals(selected)) checked = i + 1;
+		}
+		new androidx.appcompat.app.AlertDialog.Builder(ctx).setTitle(R.string.mirror_start_app)
+				.setSingleChoiceItems(labels, checked, (dialog, index) -> {
+					prefs.applyStringPref(MainActivityPrefs.MIRROR_START_APP, components[index]);
+					dialog.dismiss();
+				}).setNegativeButton(android.R.string.cancel, null).show();
 	}
 
 	private void addInterface(MainActivityDelegate a, PreferenceSet ps, Pref<IntSupplier> theme,

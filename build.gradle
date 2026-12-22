@@ -57,6 +57,18 @@ allprojects {
 subprojects {
     def isDynFeature = false
 
+    if (name == 'layout-profiles') {
+        apply plugin: 'com.android.application'
+        android {
+            compileSdk SDK_COMPILE_VERSION
+            defaultConfig {
+                minSdk SDK_MIN_VERSION
+                targetSdk SDK_TARGET_VERSION
+            }
+        }
+        // This package contains only assets. Do not add the shared player dependencies.
+        return
+    }
     if ('fermata'.equals(name)) {
         apply plugin: 'com.android.application'
     } else if (gradle.ext.modules.contains(':' + name)) {

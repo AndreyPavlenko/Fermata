@@ -408,7 +408,7 @@ public abstract class ActivityDelegate implements EventBroadcaster<ActivityListe
 			return switchingTo;
 		} catch (IllegalStateException err) {
 			activeFragmentId = ID_NULL;
-			Log.d(err);
+			Log.e(err, "Failed to show fragment ", id);
 			return null;
 		}
 	}

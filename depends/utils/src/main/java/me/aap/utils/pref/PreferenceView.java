@@ -341,7 +341,7 @@ public class PreferenceView extends ConstraintLayout {
 	private void setIntPreference(IntOpts o) {
 		setNumberPreference(o, () -> String.valueOf(o.store.getIntPref(o.pref)),
 				v -> o.store.applyIntPref(o.removeDefault, o.pref, Integer.parseInt(v)), String::valueOf,
-				Integer::parseInt, null);
+				Integer::parseInt, o.sliderOnly ? (text, bar) -> text.setKeyListener(null) : null);
 	}
 
 	private void setFloatPreference(FloatOpts o) {
@@ -690,7 +690,9 @@ public class PreferenceView extends ConstraintLayout {
 		public boolean showProgress = true;
 	}
 
-	public static class IntOpts extends NumberOpts<IntSupplier> {}
+	public static class IntOpts extends NumberOpts<IntSupplier> {
+		public boolean sliderOnly;
+	}
 
 	public static class FloatOpts extends NumberOpts<DoubleSupplier> {
 		public float scale = 1f;

@@ -67,7 +67,7 @@ public class MirrorServiceFS extends CarAppService {
 	@NonNull
 	@Override
 	public HostValidator createHostValidator() {
-		return HostValidator.ALLOW_ALL_HOSTS_VALIDATOR;
+		return CarHostValidator.create(this);
 	}
 
 	private final class MirrorScreen extends Screen implements SurfaceCallback {
@@ -82,6 +82,7 @@ public class MirrorServiceFS extends CarAppService {
 
 		MirrorScreen(@NonNull CarContext ctx) {
 			super(ctx);
+			RailSession.observe(this);
 			ctx.getCarService(AppManager.class).setSurfaceCallback(this);
 			Log.i("MirrorScreen created. API level: ", ctx.getCarAppApiLevel());
 		}
@@ -152,13 +153,13 @@ public class MirrorServiceFS extends CarAppService {
 		@Override
 		public Template onGetTemplate() {
 			var homeButton = new Action.Builder().setIcon(
-							new CarIcon.Builder(createWithResource(getCarContext(), R.drawable.home)).build())
+							new CarIcon.Builder(createWithResource(getCarContext(), R.drawable.car_control_home)).build())
 					.setOnClickListener(MirrorActivity::onHomeButtonClick).build();
 			var backButton = new Action.Builder().setIcon(
-							new CarIcon.Builder(createWithResource(getCarContext(), R.drawable.back)).build())
+							new CarIcon.Builder(createWithResource(getCarContext(), R.drawable.car_control_back)).build())
 					.setOnClickListener(MirrorActivity::onBackButtonClick).build();
 			return new NavigationTemplate.Builder().setActionStrip(
-							new ActionStrip.Builder().addAction(homeButton).addAction(backButton).build())
+							RailSession.actions(this, homeButton, backButton))
 					.setMapActionStrip(new ActionStrip.Builder().addAction(Action.PAN).build()).build();
 		}
 

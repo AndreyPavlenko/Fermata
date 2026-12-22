@@ -15,7 +15,9 @@ import static me.aap.utils.ui.UiUtils.toPx;
 import static me.aap.utils.ui.activity.ActivityDelegate.FULLSCREEN_FLAGS;
 
 import android.annotation.SuppressLint;
+import android.app.ActivityOptions;
 import android.content.Context;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -64,6 +66,7 @@ import me.aap.utils.pref.PreferenceStore.Pref;
 import me.aap.utils.ui.view.MovableRecyclerViewAdapter;
 
 public class LauncherActivity extends AppCompatActivity {
+	static final String SESSION_START = "fermata.mirror.session_start";
 	public static final String INTENT_EXTRA_MODE = "fermata.mirror.mode";
 	private static final Pref<Supplier<String[]>> AA_LAUNCHER_APPS = Pref.sa("AA_LAUNCHER_APPS",
 			() -> new String[]{FermataApplication.get().getPackageName(), "com.android.chrome",
@@ -94,46 +97,89 @@ public class LauncherActivity extends AppCompatActivity {
 		var v = new AppListView(this);
 		setContentView(v);
 		var w = getWindow();
-		w.addFlags(
+		if (!isDesktop()) w.addFlags(
 				FLAG_KEEP_SCREEN_ON | FLAG_TURN_SCREEN_ON | FLAG_DISMISS_KEYGUARD | FLAG_SHOW_WHEN_LOCKED);
 		w.getDecorView().setSystemUiVisibility(FULLSCREEN_FLAGS);
 		getOnBackPressedDispatcher().addCallback(new OnBackPressedCallback(true) {
 			@Override
 			public void handleOnBackPressed() {
 				if (v.selectApps != null) v.selectApps();
+				else if (isDesktop()) finish();
 			}
 		});
-		FermataApplication.get().getHandler()
-				.postDelayed(() -> v.configure(this, getResources().getConfiguration()), 1000);
+		if (isDesktop()) {
+			View content = findViewById(android.R.id.content);
+			content.addOnLayoutChangeListener((view, l, t, r, b, ol, ot, or, ob) -> {
+				if (r > l && r - l != or - ol) v.configure(this, r - l);
+			});
+		} else {
+			FermataApplication.get().getHandler()
+					.postDelayed(() -> v.configure(this, getResources().getConfiguration()), 1000);
+		}
+		if (savedInstanceState == null) launchDefault(intent);
 	}
 
 	@Override
 	protected void onNewIntent(Intent intent) {
 		super.onNewIntent(intent);
 		if (INTENT_ACTION_FINISH.equals(intent.getAction())) finish();
+		else launchDefault(intent);
 	}
 
 	@Override
 	protected void onResume() {
 		super.onResume();
-		activeInstance = this;
+		if (!isDesktop()) activeInstance = this;
 		setRequestedOrientation();
 	}
 
 	@Override
 	protected void onPause() {
 		super.onPause();
-		activeInstance = null;
+		if (activeInstance == this) activeInstance = null;
+	}
+
+	private void launchDefault(Intent intent) {
+		if (intent == null || !intent.getBooleanExtra(SESSION_START, false)) return;
+		var component = ComponentName.unflattenFromString(
+				MainActivityPrefs.get().getStringPref(MainActivityPrefs.MIRROR_START_APP));
+		if (component == null) return;
+		try {
+			launchApp(component);
+		} catch (android.content.ActivityNotFoundException | SecurityException ignored) {
+			// The selected app may have been removed or disabled. Leave the picker open.
+		}
+	}
+
+	private void launchApp(ComponentName component) {
+		var intent = new Intent(Intent.ACTION_MAIN);
+		intent.addCategory(Intent.CATEGORY_LAUNCHER);
+		intent.setComponent(component);
+		intent.setFlags(FLAG_ACTIVITY_NEW_TASK);
+		if (isDesktop()) {
+			var options = ActivityOptions.makeBasic();
+			options.setLaunchDisplayId(getWindowManager().getDefaultDisplay().getDisplayId());
+			startActivity(intent, options.toBundle());
+		} else {
+			intent.putExtra(INTENT_EXTRA_MODE, FermataApplication.get().getMirroringMode());
+			startActivity(intent);
+			MirrorDisplay.disableAccelRotation();
+		}
+	}
+
+	boolean isDesktop() {
+		return false;
 	}
 
 	private void setRequestedOrientation() {
+		if (isDesktop()) return;
 		var land = FermataApplication.get().isMirroringLandscape();
 		setRequestedOrientation(
 				land ? SCREEN_ORIENTATION_SENSOR_LANDSCAPE :
 						SCREEN_ORIENTATION_SENSOR_PORTRAIT);
 	}
 
-	private static final class AppListView extends RecyclerView {
+	private final class AppListView extends RecyclerView {
 		private final List<AppInfo> apps;
 		private SelectAppInfo[] selectApps;
 		private final Animation animation;
@@ -165,7 +211,8 @@ public class LauncherActivity extends AppCompatActivity {
 		@Override
 		protected void onConfigurationChanged(Configuration newConfig) {
 			super.onConfigurationChanged(newConfig);
-			configure(getContext(), newConfig);
+			if (!isDesktop()) configure(getContext(), newConfig);
+			else if (getParent() instanceof View parent) configure(getContext(), parent.getWidth());
 		}
 
 		private Drawable loadIcon(@DrawableRes int id) {
@@ -244,10 +291,17 @@ public class LauncherActivity extends AppCompatActivity {
 		}
 
 		private void configure(Context ctx, Configuration cfg) {
-			var span = Math.max(cfg.screenWidthDp / 96, 2);
-			var width = toPx(ctx, cfg.screenWidthDp);
+			configure(ctx, Math.round(toPx(ctx, cfg.screenWidthDp)));
+		}
+
+		private void configure(Context ctx, int width) {
+			if (width <= 0) return;
+			int span = Math.max(width / toIntPx(ctx, 96), 2);
 			var margin = width * 0.3f / (span + 1);
-			iconSize = (int) ((width / span) - margin);
+			int size = (int) ((width / (float) span) - margin);
+			if (iconSize == size && getLayoutManager() instanceof GridLayoutManager grid
+					&& grid.getSpanCount() == span) return;
+			iconSize = size;
 			marginH = (int) (margin / 2);
 			var lp = new FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT);
 			lp.setMargins(marginH, marginV, marginH, marginV);
@@ -412,7 +466,8 @@ public class LauncherActivity extends AppCompatActivity {
 				icon.startAnimation(animation);
 
 				if (appInfo.equals(AppInfo.EXIT)) {
-					MirrorDisplay.close();
+					if (isDesktop()) finish();
+					else MirrorDisplay.close();
 				} else if (appInfo.equals(AppInfo.ADD)) {
 					var pm = getContext().getPackageManager();
 					var allApps = loadAllAppList(pm);
@@ -430,13 +485,7 @@ public class LauncherActivity extends AppCompatActivity {
 					selectApps();
 				} else {
 					try {
-						var intent = new Intent(Intent.ACTION_MAIN);
-						intent.addCategory(Intent.CATEGORY_LAUNCHER);
-						intent.setClassName(appInfo.pkg, appInfo.name);
-						intent.setFlags(FLAG_ACTIVITY_NEW_TASK);
-						intent.putExtra(INTENT_EXTRA_MODE, FermataApplication.get().getMirroringMode());
-						getContext().startActivity(intent);
-						MirrorDisplay.disableAccelRotation();
+						launchApp(new ComponentName(appInfo.pkg, appInfo.name));
 					} catch (Exception err) {
 						Toast.makeText(getContext().getApplicationContext(), err.getLocalizedMessage(), Toast.LENGTH_LONG).show();
 					}
