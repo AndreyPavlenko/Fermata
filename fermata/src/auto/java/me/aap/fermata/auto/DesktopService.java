@@ -78,7 +78,7 @@ public final class DesktopService extends CarAppService {
 		private final Runnable bindingTimeout = () -> {
 			if (!closed && binding != null && remote == null) {
 				Log.w("Desktop timed out waiting for Shizuku service");
-				binding.onServiceDisconnected(null);
+				binding.disconnected(R.string.desktop_shizuku_timeout);
 			}
 		};
 		private final Runnable surfaceTimeout = () -> {
@@ -110,6 +110,10 @@ public final class DesktopService extends CarAppService {
 		private void authorize() {
 			if (closed || binding != null) return;
 			try {
+				if (!Shizuku.pingBinder()) {
+					setMessage(R.string.desktop_start_shizuku);
+					return;
+				}
 				if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
 					setMessage(R.string.desktop_permission);
 					Shizuku.requestPermission(421);
@@ -184,10 +188,14 @@ public final class DesktopService extends CarAppService {
 
 			@Override
 			public void onServiceDisconnected(ComponentName name) {
+				disconnected(R.string.desktop_failed);
+			}
+
+			private void disconnected(int reason) {
 				if (closed || binding != this) return;
 				releaseBinding();
 				updateCallback();
-				setMessage(R.string.desktop_failed);
+				setMessage(retryUsed ? reason : R.string.loading);
 				if (!retryUsed) {
 					retryUsed = true;
 					main.postDelayed(retryBinding, 500);
@@ -483,7 +491,8 @@ public final class DesktopService extends CarAppService {
 		public Template onGetTemplate() {
 			if (message != 0) {
 				return RailSession.message(this, getCarContext().getString(message),
-						(message == R.string.desktop_failed) ? this::restartDisplay : null);
+						(message == R.string.desktop_failed || message == R.string.desktop_shizuku_timeout ||
+								message == R.string.desktop_start_shizuku) ? this::restartDisplay : null);
 			}
 			var back = new Action.Builder().setIcon(new CarIcon.Builder(
 					IconCompat.createWithResource(getCarContext(), R.drawable.car_control_back)).build())
