@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <!-- Generic "play in a diamond" mark (not the Stremio logo). -->
+  <path
+      android:fillColor="#FF000000"
+      android:pathData="M12,1L23,12L12,23L1,12ZM12,3.83L3.83,12L12,20.17L20.17,12ZM10,8.5L15.5,12L10,15.5Z"/>
+</vector>

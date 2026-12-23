@@ -1,0 +1,9 @@
+<resources>
+    <item name="stremio_menu_search" type="id" />
+    <item name="stremio_menu_sign_in" type="id" />
+    <item name="stremio_menu_sign_in_key" type="id" />
+    <item name="stremio_menu_sign_out" type="id" />
+    <item name="stremio_menu_sync" type="id" />
+    <item name="stremio_menu_add_addon" type="id" />
+    <item name="stremio_menu_remove_addon" type="id" />
+</resources>

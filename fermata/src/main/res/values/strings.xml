@@ -21,9 +21,11 @@
     <string name="module_name_smb" translatable="false">SMB</string>
     <string name="module_name_web" translatable="false">Web</string>
     <string name="module_name_tv" translatable="false">TV</string>
+    <string name="module_name_stremio" translatable="false">Stremio</string>
 
     <string name="addons">Addons</string>
     <string name="addon_name_tv">TV</string>
+    <string name="addon_name_stremio" translatable="false">Stremio</string>
     <string name="addon_name_web_browser">Web browser</string>
     <string name="addon_name_youtube" translatable="false">Youtube</string>
     <string name="addon_name_felex" translatable="false">Felex</string>
