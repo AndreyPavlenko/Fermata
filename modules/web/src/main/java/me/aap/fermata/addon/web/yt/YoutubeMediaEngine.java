@@ -344,21 +344,70 @@ class YoutubeMediaEngine implements MediaEngine, OverlayMenu.SelectionHandler {
 	}
 
 	private final class Current extends YoutubeItem {
+		private final String watchUrl;
 
 		public Current(String url) {
 			super(CURRENT_ID, mediaRoot, GenericFileSystem.getInstance().create(url));
+			this.watchUrl = url;
 		}
 
 		@NonNull
 		@Override
 		protected FutureSupplier<MediaMetadataCompat> loadMeta() {
+			String vid = YoutubeUrls.videoId(watchUrl);
+			if (!isValidVideoId(vid)) vid = YoutubeUrls.videoId(web.getUrl());
+			if (!isValidVideoId(vid)) vid = null;
+			final String id = vid;
+			final String thumbUri = (id == null) ? null : "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
 			FutureSupplier<String> getTitle = web.getVideoTitle();
-			return web.getDuration().then(dur -> getTitle.map(title -> {
+			FutureSupplier<android.graphics.Bitmap> getThumb = loadThumb(thumbUri);
+			return web.getDuration().then(dur -> getTitle.then(title -> getThumb.map(bmp -> {
 				MediaMetadataCompat.Builder b = new MediaMetadataCompat.Builder();
 				b.putString(MediaMetadataCompat.METADATA_KEY_TITLE, title);
 				b.putLong(MediaMetadata.METADATA_KEY_DURATION, dur);
+				if (thumbUri != null) b.putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, thumbUri);
+				if (bmp != null) {
+					b.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, bmp);
+					b.putBitmap(MediaMetadataCompat.METADATA_KEY_ART, bmp);
+					b.putBitmap(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON, bmp);
+				}
+				Log.d("YouTube thumb meta: id=", id, " bmp=", (bmp != null), " uri=", thumbUri, " watchUrl=", watchUrl);
 				return b.build();
-			}));
+			})));
+		}
+
+		private static boolean isValidVideoId(String id) {
+			if ((id == null) || (id.length() != 11)) return false;
+			for (int i = 0; i < id.length(); i++) {
+				char c = id.charAt(i);
+				if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-'))
+					return false;
+			}
+			return true;
+		}
+
+		private static FutureSupplier<android.graphics.Bitmap> loadThumb(String thumbUri) {
+			if ((thumbUri == null) || thumbUri.isEmpty()) return completed((android.graphics.Bitmap) null);
+			me.aap.utils.async.Promise<android.graphics.Bitmap> p = new me.aap.utils.async.Promise<>();
+			new Thread(() -> {
+				try {
+					java.net.URL url = new java.net.URL(thumbUri);
+					java.net.HttpURLConnection c = (java.net.HttpURLConnection) url.openConnection();
+					c.setConnectTimeout(5000);
+					c.setReadTimeout(5000);
+					try (java.io.InputStream in = c.getInputStream()) {
+						android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeStream(in);
+						Log.d("YouTube thumb loaded: ", thumbUri, " bmp=", (bmp != null));
+						p.complete(bmp);
+					} finally {
+						c.disconnect();
+					}
+				} catch (Throwable ex) {
+					Log.d(ex, "YouTube thumb load failed: ", thumbUri);
+					p.complete(null);
+				}
+			}, "yt-thumb").start();
+			return p;
 		}
 
 		@NonNull
