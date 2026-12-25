@@ -82,11 +82,23 @@ class YoutubeMediaEngine implements MediaEngine, OverlayMenu.SelectionHandler {
 		}
 
 		if (BuildConfig.AUTO && web.getAddon().skipAd()) {
-			web.loadUrl("javascript:\n" +
-					"if (document.querySelectorAll('.ad-showing').length > 0) {\n" +
-					"  var video = document.querySelector('video');\n" +
-					"  if (video != null) video.currentTime = video.duration;\n" +
-					"}");
+			web.loadUrl("javascript:(function(){" +
+					"if(window.__fermataSkipAd) return;" +
+					"window.__fermataSkipAd=true;" +
+					"var tries=0;" +
+					"function restore(v){if(window.__fermataAdFast){try{if(v){v.playbackRate=(window.__fermataAdRate||1);}}catch(e){}window.__fermataAdFast=false;window.__fermataAdRate=undefined;}}" +
+					"var t=setInterval(function(){" +
+					"var ad=document.querySelector('.ad-showing,.ad-interrupting');" +
+					"var v=document.querySelector('video');" +
+					"if(!ad){restore(v);if(++tries>20){clearInterval(t);window.__fermataSkipAd=false;}return;}" +
+					"tries=0;if(!window.__fermataAdFast){window.__fermataAdRate=(v&&typeof v.playbackRate==='number')?v.playbackRate:1;}window.__fermataAdFast=true;" +
+					"var skip=ad.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,.videoAdUiSkipButton,button[id^=\"skip-button\"]')||document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,.videoAdUiSkipButton,button[id^=\"skip-button\"]');" +
+					"if(skip){try{skip.click();}catch(e){}}" +
+					"if(!v) v=ad.querySelector('video');" +
+					"if(v&&isFinite(v.duration)&&v.duration>0&&v.currentTime<v.duration-0.5){try{v.playbackRate=16;v.currentTime=Math.max(v.currentTime,v.duration-0.5);}catch(e){}}" +
+					"},500);" +
+					"setTimeout(function(){restore(document.querySelector('video'));clearInterval(t);window.__fermataSkipAd=false;},60000);" +
+					"})();");
 		}
 
 		if (url.startsWith("blob:")) url = url.substring(5);
@@ -332,21 +344,76 @@ class YoutubeMediaEngine implements MediaEngine, OverlayMenu.SelectionHandler {
 	}
 
 	private final class Current extends YoutubeItem {
+		private final String watchUrl;
 
 		public Current(String url) {
 			super(CURRENT_ID, mediaRoot, GenericFileSystem.getInstance().create(url));
+			this.watchUrl = url;
 		}
 
 		@NonNull
 		@Override
 		protected FutureSupplier<MediaMetadataCompat> loadMeta() {
+			String vid = YoutubeUrls.videoId(watchUrl);
+			if (!isValidVideoId(vid)) vid = YoutubeUrls.videoId(web.getUrl());
+			if (!isValidVideoId(vid)) vid = null;
+			final String id = vid;
+			final String thumbUri = (id == null) ? null : "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
 			FutureSupplier<String> getTitle = web.getVideoTitle();
-			return web.getDuration().then(dur -> getTitle.map(title -> {
+			FutureSupplier<android.graphics.Bitmap> getThumb = loadThumb(thumbUri);
+			return web.getDuration().then(dur -> getTitle.then(title -> getThumb.map(bmp -> {
 				MediaMetadataCompat.Builder b = new MediaMetadataCompat.Builder();
 				b.putString(MediaMetadataCompat.METADATA_KEY_TITLE, title);
 				b.putLong(MediaMetadata.METADATA_KEY_DURATION, dur);
+				if (thumbUri != null) b.putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, thumbUri);
+				if (bmp != null) {
+					b.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, bmp);
+					b.putBitmap(MediaMetadataCompat.METADATA_KEY_ART, bmp);
+					b.putBitmap(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON, bmp);
+				}
+				Log.d("YouTube thumb meta: id=", id, " bmp=", (bmp != null), " uri=", thumbUri, " watchUrl=", watchUrl);
 				return b.build();
-			}));
+			})));
+		}
+
+		private static boolean isValidVideoId(String id) {
+			if ((id == null) || (id.length() != 11)) return false;
+			for (int i = 0; i < id.length(); i++) {
+				char c = id.charAt(i);
+				if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-'))
+					return false;
+			}
+			return true;
+		}
+
+		private static final java.util.concurrent.ConcurrentHashMap<String, android.graphics.Bitmap> THUMB_CACHE =
+				new java.util.concurrent.ConcurrentHashMap<>();
+
+		private static FutureSupplier<android.graphics.Bitmap> loadThumb(String thumbUri) {
+			if ((thumbUri == null) || thumbUri.isEmpty()) return completed((android.graphics.Bitmap) null);
+			android.graphics.Bitmap cached = THUMB_CACHE.get(thumbUri);
+			if (cached != null) return completed(cached);
+			me.aap.utils.async.Promise<android.graphics.Bitmap> p = new me.aap.utils.async.Promise<>();
+			new Thread(() -> {
+				try {
+					java.net.URL url = new java.net.URL(thumbUri);
+					java.net.HttpURLConnection c = (java.net.HttpURLConnection) url.openConnection();
+					c.setConnectTimeout(5000);
+					c.setReadTimeout(5000);
+					try (java.io.InputStream in = c.getInputStream()) {
+						android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeStream(in);
+						Log.d("YouTube thumb loaded: ", thumbUri, " bmp=", (bmp != null));
+						if (bmp != null) THUMB_CACHE.put(thumbUri, bmp);
+						p.complete(bmp);
+					} finally {
+						c.disconnect();
+					}
+				} catch (Throwable ex) {
+					Log.d(ex, "YouTube thumb load failed: ", thumbUri);
+					p.complete(null);
+				}
+			}, "yt-thumb").start();
+			return p;
 		}
 
 		@NonNull

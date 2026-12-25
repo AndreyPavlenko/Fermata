@@ -15,7 +15,9 @@
     <string name="video_quality">Video quality</string>
     <string name="open_on_start">Open on start</string>
     <string name="resume_last_video">Resume last video</string>
-    <string name="resume_last_video_sub">Continue the last unfinished video when YouTube opens, e.g. after the car is switched off. In the car it opens paused</string>
+    <string name="resume_last_video_sub">Continue the last unfinished video when YouTube opens, e.g. after the car is switched off</string>
+    <string name="youtube_auto_play_on_resume">Auto-play when resuming in car</string>
+    <string name="youtube_auto_play_on_resume_sub">Automatically play the resumed video on Android Auto</string>
     <string name="resume_last_video_within">In the car, only if left within</string>
     <string name="minutes_10">10 minutes</string>
     <string name="minutes_30">30 minutes</string>
@@ -44,4 +46,7 @@
     <string name="sponsorblock_cat_filler_sub">Aggressive category; disabled by default.</string>
     <string name="youtube_pause_on_leave">Pause when leaving the screen</string>
     <string name="youtube_pause_on_leave_sub">Pause when Fermata goes off screen and resume when it\'s back. Off: keep playing in the background</string>
+    <string name="youtube_voice_open_first_video">Open first video by voice command</string>
+    <string name="youtube_voice_open_first_video_sub">When a voice search runs on YouTube, automatically open the first result. Requires YouTube\'s video player controls.</string>
+    <string name="youtube_voice_open_first_video_controls_on">YouTube video player controls were enabled</string>
 </resources>

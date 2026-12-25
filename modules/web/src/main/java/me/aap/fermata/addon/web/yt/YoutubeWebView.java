@@ -10,11 +10,13 @@ import static me.aap.fermata.addon.web.yt.YoutubeJsInterface.JS_VIDEO_PLAYING;
 import static me.aap.fermata.addon.web.yt.YoutubeJsInterface.JS_VIDEO_PROGRESS;
 import static me.aap.fermata.addon.web.yt.YoutubeJsInterface.JS_VIDEO_QUALITIES;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.SystemClock;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.util.AttributeSet;
 import android.webkit.CookieManager;
+import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -56,6 +58,12 @@ public class YoutubeWebView extends FermataWebView {
 	// The video this page is reopening, set as it was once it starts playing
 	@Nullable
 	private Video reopening;
+	// A voice search asked to open the first result when the search results page loads
+	private boolean autoOpenFirstVideo;
+	// Voice-opened video may need native fullscreen fallback (no user gesture for JS fullscreen)
+	private boolean voiceOpenedPendingFullscreen;
+	// Voice-opened playback can start muted by autoplay policy; unmute on first real gesture
+	private boolean voiceOpenedNeedsUnmute;
 
 	// left: when it stopped playing, as SystemClock.elapsedRealtime(), or now if it's playing
 	record Video(String url, long position, boolean playing, long left) {
@@ -87,6 +95,71 @@ public class YoutubeWebView extends FermataWebView {
 		return (YoutubeAddon) super.getAddon();
 	}
 
+	void setAutoOpenFirstVideo(boolean v) {
+		autoOpenFirstVideo = v;
+	}
+
+	boolean isVoiceOpenedPendingFullscreen() {
+		return voiceOpenedPendingFullscreen;
+	}
+
+	void clearVoiceOpenedPendingFullscreen() {
+		voiceOpenedPendingFullscreen = false;
+	}
+
+	private void openFirstVideoResult() {
+		voiceOpenedPendingFullscreen = true;
+		voiceOpenedNeedsUnmute = true;
+		String js = "(function(){" +
+				"var id=String(Date.now())+Math.random();" +
+				"window.__fermataAutoOpenId=id;" +
+				"window.__fermataAutoOpenCancel=function(){window.__fermataAutoOpenId=null;};" +
+				"var tries=0;" +
+				"function pick(){" +
+				"if(window.__fermataAutoOpenId!==id) return;" +
+				"if(!/\\/results(\\?|$|\\/)/.test(location.pathname+location.search)){window.__fermataAutoOpenId=null;return;}" +
+				"var a=document.querySelector('ytm-video-with-context-renderer a[href*=\"/watch?v=\"]')" +
+				"||document.querySelector('ytm-compact-video-renderer a[href*=\"/watch?v=\"]')" +
+				"||document.querySelector('ytm-video-card-renderer a[href*=\"/watch?v=\"]')" +
+				"||document.querySelector('a.media-item-thumbnail-container[href*=\"/watch?v=\"]')" +
+				"||document.querySelector('a.compact-media-item-image[href*=\"/watch?v=\"]')" +
+				"||document.querySelector('a#video-title[href*=\"/watch?v=\"]');" +
+				"if(a&&a.href){window.__fermataAutoOpenId=null;a.click();return;}" +
+				"if(tries++<40){setTimeout(pick,250);}else{window.__fermataAutoOpenId=null;}" +
+				"}" +
+				"pick();" +
+				"})();";
+		Log.d("Voice search: opening first YouTube video result");
+		evaluateJavascript(js, null);
+	}
+
+	private void cancelAutoOpenFirstVideo() {
+		autoOpenFirstVideo = false;
+		evaluateJavascript("if(window.__fermataAutoOpenCancel){window.__fermataAutoOpenCancel();}else{window.__fermataAutoOpenId=null;}", null);
+	}
+
+	private void injectVoiceUnmuteOnGesture() {
+		String js = "(function(){" +
+				"if(window.__fermataVoiceUnmute) return;" +
+				"window.__fermataVoiceUnmute=true;" +
+				"function unmute(){" +
+				"var p=document.querySelector('#movie_player')||document.querySelector('.html5-video-player');" +
+				"try{if(p&&p.unMute) p.unMute(); if(p&&p.playVideo) p.playVideo();}catch(e){}" +
+				"var v=document.querySelector('video');" +
+				"try{if(v){v.muted=false; if(v.paused) v.play().catch(function(){});}}catch(e){}" +
+				"window.__fermataVoiceUnmute=false;" +
+				"document.removeEventListener('touchend',unmute,true);" +
+				"document.removeEventListener('click',unmute,true);" +
+				"document.removeEventListener('keydown',unmute,true);" +
+				"}" +
+				"document.addEventListener('touchend',unmute,true);" +
+				"document.addEventListener('click',unmute,true);" +
+				"document.addEventListener('keydown',unmute,true);" +
+				"})();";
+		Log.d("Voice search: inject unmute-on-gesture");
+		evaluateJavascript(js, null);
+	}
+
 	@Override
 	public void onPreferenceChanged(PreferenceStore store, List<PreferenceStore.Pref<?>> prefs) {
 		super.onPreferenceChanged(store, prefs);
@@ -101,6 +174,13 @@ public class YoutubeWebView extends FermataWebView {
 
 	@Override
 	public void loadUrl(@NonNull String url) {
+		if ((url.startsWith("http://") || url.startsWith("https://"))
+				&& !YoutubeUrls.isSearchResultsUrl(url)) {
+			cancelAutoOpenFirstVideo();
+		}
+		if (YoutubeUrls.isSearchResultsUrl(url)) {
+			voiceOpenedPendingFullscreen = false;
+		}
 		Log.d("Loading URL: " + url);
 		super.loadUrl(url);
 	}
@@ -116,6 +196,9 @@ public class YoutubeWebView extends FermataWebView {
 
 	@Override
 	public void goBack() {
+		cancelAutoOpenFirstVideo();
+		voiceOpenedPendingFullscreen = false;
+		voiceOpenedNeedsUnmute = false;
 		MediaSessionCallback cb = MainActivityDelegate.get(getContext()).getMediaSessionCallback();
 		if (cb.getEngine() instanceof YoutubeMediaEngine) cb.onStop();
 
@@ -188,21 +271,19 @@ public class YoutubeWebView extends FermataWebView {
 
 	void videoPlaying() {
 		Video v = reopening;
-		if (v == null) return;
 		reopening = null;
-		// Pausing from the page, its pause event then updates the session as any other pause does.
-		// Through YouTube's player when it's there, not only its video: the player's own controls (e.g.
-		// its play button in full screen) would otherwise still take the video for playing.
-		// YouTube may also start a video that the page opens by itself muted, in its muted autoplay mode:
-		// unmute it through the player too, or it would play muted, without taking the audio focus, as
-		// soon as it's resumed, and the player's first tap would only unmute it.
+		String pause = (v != null && !v.playing())
+				? "try { if ((p != null) && p.pauseVideo) p.pauseVideo(); } catch (e) {}\n" +
+				"if ((v != null) && !v.paused) v.pause();\n"
+				: "";
+		// Pause a reopened-paused video through YouTube's player so its controls stay in sync.
+		// Also unmute on every start: voice-open/autoplay can start muted without a user gesture.
 		loadUrl("javascript:var v = document.querySelector('video');\n" +
 				"var p = document.querySelector('#movie_player') ||\n" +
 				"  document.querySelector('.html5-video-player');\n" +
-				(v.playing() ? "" : "try { if ((p != null) && p.pauseVideo) p.pauseVideo(); } catch (e) {}\n" +
-						"if ((v != null) && !v.paused) v.pause();\n") +
+				pause +
 				"try { if ((p != null) && p.unMute) p.unMute(); } catch (e) {}\n" +
-				"if (v != null) v.muted = false;");
+				"if (v != null) { v.muted = false; }");
 	}
 
 	@Override
@@ -211,6 +292,10 @@ public class YoutubeWebView extends FermataWebView {
 			// Another video opened before the reopened one started
 			if ((reopening != null) &&
 					!YoutubeUrls.videoId(url).equals(YoutubeUrls.videoId(reopening.url()))) reopening = null;
+			if (voiceOpenedNeedsUnmute) {
+				voiceOpenedNeedsUnmute = false;
+				injectVoiceUnmuteOnGesture();
+			}
 			return;
 		}
 		// Leaving the video within the page (e.g. YouTube's own back button) leaves it like goBack(),
@@ -229,6 +314,14 @@ public class YoutubeWebView extends FermataWebView {
 		injectSponsorBlock();
 		addFocusHighlight();
 		CookieManager.getInstance().flush();
+		if (autoOpenFirstVideo && YoutubeUrls.isSearchResultsUrl(uri)) {
+			autoOpenFirstVideo = false;
+			openFirstVideoResult();
+		}
+		if (voiceOpenedNeedsUnmute && YoutubeUrls.isVideoUrl(uri)) {
+			voiceOpenedNeedsUnmute = false;
+			injectVoiceUnmuteOnGesture();
+		}
 	}
 
 	protected void submitForm() {
@@ -331,6 +424,37 @@ public class YoutubeWebView extends FermataWebView {
 				YoutubeSponsorBlock.getConfigJson(getAddon().getPreferenceStore()) + ");", null);
 	}
 
+	public void enterPseudoFullScreen() {
+		Log.d("Voice search: enterPseudoFullScreen");
+		evaluateJavascript("(function(){" +
+				"if(window.__fermataPseudoFS) return;" +
+				"window.__fermataPseudoFS=true;" +
+				"var st=document.createElement('style');" +
+				"st.id='fermata-pseudo-fs';" +
+				"st.textContent='" +
+				"ytm-mobile-topbar-renderer,ytm-pivot-bar-renderer{display:none!important;}" +
+				"#player-container-id{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-height:none!important;z-index:2147483647!important;background:#000!important;}" +
+				"#movie_player,.html5-video-player{width:100%!important;height:100%!important;}" +
+				"';" +
+				"(document.head||document.documentElement).appendChild(st);" +
+				"console.log('Fermata pseudo FS applied');" +
+				"})();", null);
+	}
+
+	public void exitPseudoFullScreen() {
+		Log.d("Voice search: exitPseudoFullScreen");
+		evaluateJavascript("(function(){" +
+				"window.__fermataPseudoFS=false;" +
+				"var st=document.getElementById('fermata-pseudo-fs');" +
+				"if(st&&st.parentNode) st.parentNode.removeChild(st);" +
+				"})();", null);
+	}
+
+	@Override
+	public void onNativeFullScreenExit() {
+		exitPseudoFullScreen();
+	}
+
 	protected boolean requestFullScreen() {
 		// With YouTube's controls, its own button lets YouTube switch to its full screen layout. Without the
 		// button (e.g. Shorts) the player goes full screen, and without the player the bare video, as without
@@ -359,6 +483,7 @@ public class YoutubeWebView extends FermataWebView {
 				"})();");
 		return true;
 	}
+
 
 	void play() {
 		loadUrl("javascript:var v = document.querySelector('video'); if (v != null) v.play();");
