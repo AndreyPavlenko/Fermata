@@ -114,6 +114,10 @@ public class FermataChromeClient extends WebChromeClient {
 			}
 		}
 
+		if (nativeFullScreen) {
+			nativeFullScreen = false;
+			getWebView().onNativeFullScreenExit();
+		}
 		customView = view;
 		customViewCallback = callback;
 		addCustomView(view);
@@ -140,7 +144,9 @@ public class FermataChromeClient extends WebChromeClient {
 		customViewCallback.onCustomViewHidden();
 		customView = null;
 		customViewCallback = null;
+		boolean wasNative = nativeFullScreen;
 		nativeFullScreen = false;
+		if (wasNative) getWebView().onNativeFullScreenExit();
 
 		if (fullScreenReq != null) {
 			Promise<Void> req = fullScreenReq;
@@ -153,6 +159,10 @@ public class FermataChromeClient extends WebChromeClient {
 
 	public boolean isFullScreen() {
 		return (customView != null) || nativeFullScreen;
+	}
+
+	public boolean isNativeFullScreen() {
+		return nativeFullScreen;
 	}
 
 	public ViewGroup getFullScreenView() {

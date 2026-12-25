@@ -49,6 +49,7 @@ import me.aap.utils.ui.view.ToolBarView;
 public class WebBrowserFragment extends MainActivityFragment
 		implements OverlayMenu.SelectionHandler, MainActivityListener {
 	private boolean fullScreenOnResume;
+	private boolean nativeFullScreenOnResume;
 
 	@Override
 	public int getFragmentId() {
@@ -105,10 +106,12 @@ public class WebBrowserFragment extends MainActivityFragment
 		FermataChromeClient chrome = v.getWebChromeClient();
 		if (chrome != null) {
 			if (chrome.isFullScreen()) {
+				nativeFullScreenOnResume = chrome.isNativeFullScreen();
 				chrome.exitFullScreen();
 				fullScreenOnResume = true;
 			} else {
 				fullScreenOnResume = false;
+				nativeFullScreenOnResume = false;
 			}
 		}
 	}
@@ -124,7 +127,13 @@ public class WebBrowserFragment extends MainActivityFragment
 		v.onResume();
 		MainActivityDelegate.getActivityDelegate(getContext()).onSuccess(a -> a.post(() -> {
 			FermataChromeClient chrome = v.getWebChromeClient();
-			if (chrome != null) chrome.enterFullScreen();
+			if (chrome == null) return;
+			if (nativeFullScreenOnResume && v instanceof me.aap.fermata.addon.web.yt.YoutubeWebView) {
+				chrome.enterNativeFullScreen();
+				((me.aap.fermata.addon.web.yt.YoutubeWebView) v).enterPseudoFullScreen();
+			} else {
+				chrome.enterFullScreen();
+			}
 		}));
 	}
 

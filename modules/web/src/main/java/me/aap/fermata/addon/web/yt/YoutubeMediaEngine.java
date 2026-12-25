@@ -86,12 +86,12 @@ class YoutubeMediaEngine implements MediaEngine, OverlayMenu.SelectionHandler {
 					"if(window.__fermataSkipAd) return;" +
 					"window.__fermataSkipAd=true;" +
 					"var tries=0;" +
-					"function restore(v){if(window.__fermataAdFast){try{if(v){v.playbackRate=1;}}catch(e){}window.__fermataAdFast=false;}}" +
+					"function restore(v){if(window.__fermataAdFast){try{if(v){v.playbackRate=(window.__fermataAdRate||1);}}catch(e){}window.__fermataAdFast=false;window.__fermataAdRate=undefined;}}" +
 					"var t=setInterval(function(){" +
 					"var ad=document.querySelector('.ad-showing,.ad-interrupting');" +
 					"var v=document.querySelector('video');" +
 					"if(!ad){restore(v);if(++tries>20){clearInterval(t);window.__fermataSkipAd=false;}return;}" +
-					"tries=0;window.__fermataAdFast=true;" +
+					"tries=0;if(!window.__fermataAdFast){window.__fermataAdRate=(v&&typeof v.playbackRate==='number')?v.playbackRate:1;}window.__fermataAdFast=true;" +
 					"var skip=ad.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,.videoAdUiSkipButton,button[id^=\"skip-button\"]')||document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,.videoAdUiSkipButton,button[id^=\"skip-button\"]');" +
 					"if(skip){try{skip.click();}catch(e){}}" +
 					"if(!v) v=ad.querySelector('video');" +
@@ -386,8 +386,13 @@ class YoutubeMediaEngine implements MediaEngine, OverlayMenu.SelectionHandler {
 			return true;
 		}
 
+		private static final java.util.concurrent.ConcurrentHashMap<String, android.graphics.Bitmap> THUMB_CACHE =
+				new java.util.concurrent.ConcurrentHashMap<>();
+
 		private static FutureSupplier<android.graphics.Bitmap> loadThumb(String thumbUri) {
 			if ((thumbUri == null) || thumbUri.isEmpty()) return completed((android.graphics.Bitmap) null);
+			android.graphics.Bitmap cached = THUMB_CACHE.get(thumbUri);
+			if (cached != null) return completed(cached);
 			me.aap.utils.async.Promise<android.graphics.Bitmap> p = new me.aap.utils.async.Promise<>();
 			new Thread(() -> {
 				try {
@@ -398,6 +403,7 @@ class YoutubeMediaEngine implements MediaEngine, OverlayMenu.SelectionHandler {
 					try (java.io.InputStream in = c.getInputStream()) {
 						android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeStream(in);
 						Log.d("YouTube thumb loaded: ", thumbUri, " bmp=", (bmp != null));
+						if (bmp != null) THUMB_CACHE.put(thumbUri, bmp);
 						p.complete(bmp);
 					} finally {
 						c.disconnect();
