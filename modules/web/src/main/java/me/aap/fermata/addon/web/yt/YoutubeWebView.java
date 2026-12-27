@@ -434,9 +434,24 @@ public class YoutubeWebView extends FermataWebView {
 				"st.textContent='" +
 				"ytm-mobile-topbar-renderer,ytm-pivot-bar-renderer{display:none!important;}" +
 				"#player-container-id{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-height:none!important;z-index:2147483647!important;background:#000!important;}" +
-				"#movie_player,.html5-video-player{width:100%!important;height:100%!important;}" +
+				"#movie_player,.html5-video-player,.html5-video-container{width:100%!important;height:100%!important;}" +
+				"video.html5-main-video,video.video-stream{width:100%!important;height:100%!important;left:0!important;top:0!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;}" +
 				"';" +
 				"(document.head||document.documentElement).appendChild(st);" +
+				"function fix(){" +
+				"  if(!window.__fermataPseudoFS) return;" +
+				"  var p=document.querySelector('#player-container-id');" +
+				"  var c=document.querySelector('.html5-video-container');" +
+				"  var v=document.querySelector('video.html5-main-video,video.video-stream,video');" +
+				"  var ih=window.innerHeight;" +
+				"  function S(e,k,val){if(e) try{e.style.setProperty(k,val,'important');}catch(x){}}" +
+				"  if(p){S(p,'top','0px');S(p,'left','0px');S(p,'width','100vw');S(p,'height',ih+'px');S(p,'max-height',ih+'px');}" +
+				"  if(c){S(c,'position','absolute');S(c,'width','100%');S(c,'height',ih+'px');S(c,'left','0px');S(c,'top','0px');S(c,'max-height',ih+'px');S(c,'min-height','0px');S(c,'overflow','hidden');}" +
+				"  if(v){S(v,'position','absolute');S(v,'width','100%');S(v,'height',ih+'px');S(v,'left','0px');S(v,'top','0px');S(v,'max-width','100%');S(v,'max-height',ih+'px');S(v,'min-height','0px');S(v,'object-fit','contain');S(v,'transform','none');}" +
+				"}" +
+				"window.__fermataPseudoFSFix=fix;" +
+				"fix();" +
+				"window.__fermataPseudoFSInterval=setInterval(fix,500);" +
 				"console.log('Fermata pseudo FS applied');" +
 				"})();", null);
 	}
@@ -445,6 +460,7 @@ public class YoutubeWebView extends FermataWebView {
 		Log.d("Voice search: exitPseudoFullScreen");
 		evaluateJavascript("(function(){" +
 				"window.__fermataPseudoFS=false;" +
+				"if(window.__fermataPseudoFSInterval){clearInterval(window.__fermataPseudoFSInterval);window.__fermataPseudoFSInterval=null;}" +
 				"var st=document.getElementById('fermata-pseudo-fs');" +
 				"if(st&&st.parentNode) st.parentNode.removeChild(st);" +
 				"})();", null);
