@@ -2,8 +2,6 @@ package me.aap.fermata.addon.web.yt;
 
 import me.aap.fermata.addon.web.FermataJsInterface;
 import me.aap.fermata.addon.web.FermataWebView;
-import me.aap.utils.async.Completable;
-import me.aap.utils.async.Promise;
 import me.aap.utils.log.Log;
 
 /**
@@ -14,11 +12,9 @@ public class YoutubeJsInterface extends FermataJsInterface {
 	public static final int JS_VIDEO_PLAYING = JS_LAST + 2;
 	public static final int JS_VIDEO_PAUSED = JS_LAST + 3;
 	public static final int JS_VIDEO_ENDED = JS_LAST + 4;
-	public static final int JS_VIDEO_QUALITIES = JS_LAST + 5;
 	public static final int JS_FULL_SCREEN = JS_LAST + 6;
 	public static final int JS_VIDEO_PROGRESS = JS_LAST + 7;
 	private final YoutubeMediaEngine engine;
-	private Promise<String> result;
 
 	public YoutubeJsInterface(FermataWebView webView, YoutubeMediaEngine engine) {
 		super(webView);
@@ -27,11 +23,6 @@ public class YoutubeJsInterface extends FermataJsInterface {
 
 	void pageRemoved() {
 		engine.pageRemoved();
-	}
-
-	Promise<String> getResultPromise() {
-		if (result != null) result.cancel();
-		return result = new Promise<>();
 	}
 
 	protected void handleEvent(int event, String data) {
@@ -55,10 +46,6 @@ public class YoutubeJsInterface extends FermataJsInterface {
 			case JS_VIDEO_PROGRESS:
 				saveProgress(data);
 				break;
-			case JS_VIDEO_QUALITIES:
-				Log.d("Video qualities: ", data);
-				setResult(data);
-				break;
 			case JS_FULL_SCREEN:
 				((YoutubeWebView) getWebView()).videoFullScreen = "VIDEO".equals(data);
 				break;
@@ -81,10 +68,4 @@ public class YoutubeJsInterface extends FermataJsInterface {
 		getYoutubeWebView().getAddon().saveLastVideo(p.url(), p.sec());
 	}
 
-	private void setResult(String data) {
-		Completable<String> r = result;
-		result = null;
-		if (r != null) r.complete(data);
-		else Log.e("Unknown result recipient: ", data);
-	}
 }

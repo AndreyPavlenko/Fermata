@@ -8,7 +8,6 @@ import static me.aap.fermata.addon.web.yt.YoutubeJsInterface.JS_VIDEO_FOUND;
 import static me.aap.fermata.addon.web.yt.YoutubeJsInterface.JS_VIDEO_PAUSED;
 import static me.aap.fermata.addon.web.yt.YoutubeJsInterface.JS_VIDEO_PLAYING;
 import static me.aap.fermata.addon.web.yt.YoutubeJsInterface.JS_VIDEO_PROGRESS;
-import static me.aap.fermata.addon.web.yt.YoutubeJsInterface.JS_VIDEO_QUALITIES;
 
 import android.content.Context;
 import android.os.SystemClock;
@@ -19,7 +18,9 @@ import android.webkit.CookieManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
 import org.json.JSONTokener;
 
 import java.util.List;
@@ -48,6 +49,22 @@ public class YoutubeWebView extends FermataWebView {
 					"  }\n" +
 					"  window.__fermataQ = null;\n" +
 					"}\n";
+	private static final String QUALITY_PLAYER_JS = """
+			function qualityPlayer() {
+			  return document.querySelector('#movie_player') || document.querySelector('.html5-video-player');
+			}
+			function qualityVideoKey(p) {
+			  try {
+			    const d = p.getVideoData && p.getVideoData();
+			    if (d && d.video_id) return d.video_id;
+			  } catch (e) {}
+			  return location.href;
+			}
+			function manualQuality(p) {
+			  const m = window.__fermataManualQuality;
+			  return m && m.player === p && m.video === qualityVideoKey(p) ? m.quality : null;
+			}
+			""";
 	private YoutubeJsInterface js;
 	// Reported by the page: the bare video, which has no YouTube controls, is what's in full screen
 	boolean videoFullScreen;
@@ -92,7 +109,10 @@ public class YoutubeWebView extends FermataWebView {
 		super.onPreferenceChanged(store, prefs);
 
 		if (getAddon().autoHighestQualityChanged(prefs)) {
-			if (getAddon().autoHighestQuality()) setHighestVideoQuality();
+			if (getAddon().autoHighestQuality()) {
+				evaluateJavascript("window.__fermataManualQuality = null;", null);
+				setHighestVideoQuality();
+			}
 			else clearHighestVideoQuality();
 		}
 
@@ -413,67 +433,79 @@ public class YoutubeWebView extends FermataWebView {
 		return getMilliseconds("currentTime");
 	}
 
-	FutureSupplier<String> getVideoQualities() {
-		Promise<String> p = js.getResultPromise();
-		loadUrl("javascript:\n" +
-				"function retryGetVideoQualities(attempt, openMenu) {\n" +
-				"  if (attempt < 10) setTimeout(getVideoQualities, 100, attempt + 1, openMenu);\n" +
-				"  else " + JS_EVENT + '(' + JS_VIDEO_QUALITIES + ", null);\n" +
-				"  return null;\n" +
-				"}\n" +
-				"function getVideoQualities(attempt, openMenu) {\n" +
-				"  if (openMenu) {\n" +
-				"    var b = document.querySelector('.player-settings-icon');\n" +
-				"    if (b == null) return retryGetVideoQualities(attempt, true);\n" +
-				"    b.click();\n" +
-				"  }\n" +
-				"  var settings = document.querySelector('.player-quality-settings');\n" +
-				"  if (settings == null) return retryGetVideoQualities(attempt, false);\n" +
-				"  var select = settings.querySelector('.select');\n" +
-				"  if (select == null) return retryGetVideoQualities(attempt, false);\n" +
-				"  var options = select.querySelectorAll('.option');\n" +
-				"  var result = '';\n" +
-				"  for (let i = 0; i < options.length; i++) {\n" +
-				"    if (i != 0) result += ';';\n" +
-				"    if (i == select.selectedIndex) result += '*';\n" +
-				"    result += options[i].innerText;\n" +
-				"  }\n" +
-				"  " + JS_EVENT + '(' + JS_VIDEO_QUALITIES + ", result);\n" +
-				"  setTimeout(()=> {settings.parentNode.parentNode.querySelector('" +
-				".c3-material-button-button').click();}, 100);\n" +
-				"  return result;\n" +
-				"}\n" +
-				"getVideoQualities(0, true);");
-		return p;
+	FutureSupplier<JSONArray> getVideoQualities() {
+		Promise<JSONArray> result = new Promise<>();
+		getVideoQualities(result, 0);
+		return result;
 	}
 
-	void setVideoQuality(int idx) {
-		loadUrl("javascript:\n" +
-				"function retrySetVideoQuality(idx, attempt, openMenu) {\n" +
-				"  if (attempt < 10) setTimeout(setVideoQuality, 100, idx, attempt + 1, openMenu);\n" +
-				"  return false;\n" +
-				"}\n" +
-				"function setVideoQuality(idx, attempt, openMenu) {\n" +
-				"  if (openMenu) {\n" +
-				"    var b = document.querySelector('.player-settings-icon');\n" +
-				"    if (b == null) return retrySetVideoQuality(idx, attempt, true);\n" +
-				"    b.click();\n" +
-				"  }\n" +
-				"  var settings = document.querySelector('.player-quality-settings');\n" +
-				"  if (settings == null) return retrySetVideoQuality(idx, attempt, false);\n" +
-				"  var select = settings.querySelector('.select');\n" +
-				"  if (select == null) return retrySetVideoQuality(idx, attempt, false);\n" +
-				"  var options = select.querySelectorAll('.option');\n" +
-				"  var evt = document.createEvent(\"HTMLEvents\");\n" +
-				"  evt.initEvent(\"change\", true, true);\n" +
-				"  select.selectedIndex = idx;\n" +
-				"  options[idx].selected = true;\n" +
-				"  select.dispatchEvent(evt);\n" +
-				"  setTimeout(()=> {settings.parentNode.parentNode.querySelector('" +
-				".c3-material-button-button').click();}, 100);\n" +
-				"  return true;\n" +
-				"}\n" +
-				"setVideoQuality(" + idx + ", 0, true);");
+	private void getVideoQualities(Promise<JSONArray> result, int attempt) {
+		evaluateJavascript("(function() {" + QUALITY_PLAYER_JS + """
+			  try {
+			    const p = qualityPlayer();
+			    if (!p || typeof p.getAvailableQualityLevels !== 'function' ||
+			        (typeof p.setPlaybackQualityRange !== 'function' &&
+			         typeof p.setPlaybackQuality !== 'function')) return null;
+			    const levels = p.getAvailableQualityLevels();
+			    if (!levels || !levels.some(q => q !== 'auto')) return null;
+			    return [qualityVideoKey(p), manualQuality(p), ...new Set(['auto', ...levels])];
+			  } catch (e) { return null; }
+			})()
+			""", json -> {
+			try {
+				result.complete(new JSONArray(json));
+			} catch (JSONException | NullPointerException ex) {
+				if (attempt < 4) postDelayed(() -> getVideoQualities(result, attempt + 1), 150);
+				else result.complete(null);
+			}
+		});
+	}
+
+	void setVideoQuality(String video, String quality) {
+		evaluateJavascript(String.format(java.util.Locale.ROOT, "(function() {" + QUALITY_PLAYER_JS + """
+			  try {
+			    const p = qualityPlayer();
+			    const video = %s, quality = %s;
+			    if (!p || qualityVideoKey(p) !== video) return false;
+			    const levels = p.getAvailableQualityLevels();
+			    if (quality !== 'auto' && (!levels || !levels.includes(quality))) return false;
+			    if (typeof p.setPlaybackQualityRange === 'function') {
+			      p.setPlaybackQualityRange(quality, quality);
+			    } else if (typeof p.setPlaybackQuality === 'function') {
+			      p.setPlaybackQuality(quality);
+			    } else return false;
+			    window.__fermataManualQuality = {player: p, video, quality};
+			    return true;
+			  } catch (e) { return false; }
+			})()
+			""", JSONObject.quote(video), JSONObject.quote(quality)), result -> {
+			if (!"true".equals(result)) {
+				Log.e("YouTube quality selection unavailable: ", quality);
+				qualityUnavailable();
+			}
+		});
+	}
+
+	private void qualityUnavailable() {
+		Context ctx = me.aap.fermata.util.Utils.dynCtx(getContext());
+		android.widget.Toast.makeText(ctx, me.aap.fermata.addon.web.R.string.video_quality_unavailable,
+				android.widget.Toast.LENGTH_SHORT).show();
+	}
+
+	// Only open the website's settings after the user chooses the fallback.
+	void openVideoSettings() {
+		FermataChromeClient chrome = getWebChromeClient();
+		if (chrome == null) return;
+		chrome.exitFullScreen().thenRun(() -> postDelayed(() -> evaluateJavascript("""
+				(function() {
+				  const button = document.querySelector('button.player-settings-icon, .player-settings-icon, .ytp-settings-button');
+				  if (!button) return false;
+				  button.click();
+				  return true;
+				})()
+				""", result -> {
+			if (!"true".equals(result)) qualityUnavailable();
+		}), 600));
 	}
 
 	void setHighestVideoQuality() {
@@ -482,11 +514,13 @@ public class YoutubeWebView extends FermataWebView {
 				CLEAR_HIGHEST_VIDEO_QUALITY_JS +
 				"  clearFermataQ();\n" +
 				"  var state = window.__fermataQ = { player: null, handler: null, timeout: null, attempts: 0 };\n" +
+				QUALITY_PLAYER_JS +
 				"  function getPlayer() {\n" +
 				"    return document.querySelector('#movie_player') || document.querySelector('.html5-video-player');\n" +
 				"  }\n" +
 				"  function applyHighest(p) {\n" +
 				"    if (!p || typeof p.getAvailableQualityLevels !== 'function') return false;\n" +
+				"    if (manualQuality(p) !== null) return true;\n" +
 				"    var levels = p.getAvailableQualityLevels();\n" +
 				"    if (!levels || levels.length === 0) return false;\n" +
 				"    var best = null;\n" +

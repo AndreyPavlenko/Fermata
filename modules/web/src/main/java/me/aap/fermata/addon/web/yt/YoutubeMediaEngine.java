@@ -42,7 +42,6 @@ import me.aap.utils.vfs.generic.GenericFileSystem;
  * @author Andrey Pavlenko
  */
 class YoutubeMediaEngine implements MediaEngine, OverlayMenu.SelectionHandler {
-	private static final int VIDEO_QUALITY_MASK = 1 << 31;
 	private static final String ID = "youtube";
 	private static final String CURRENT_ID = ID + ":current";
 	private static final String NEXT_ID = ID + ":next";
@@ -233,27 +232,42 @@ class YoutubeMediaEngine implements MediaEngine, OverlayMenu.SelectionHandler {
 				r.getString(me.aap.fermata.R.string.video_scaling)).setSubmenu(this::videoScalingMenu);
 	}
 
+	private record QualityChoice(String video, String quality) {}
+	private enum QualitySettings { OPEN }
+
 	private FutureSupplier<Void> videoQualityMenu(OverlayMenu.Builder b) {
 		b.setSelectionHandler(this);
-		return web.getVideoQualities().timeout(1100).main()
-				.onFailure(err -> Log.e(err, "Failed to load video qualities"))
-				.map(qualities -> {
-					if ((qualities == null) || (qualities.isEmpty())) {
-						b.addItem(me.aap.fermata.R.id.auto, null, me.aap.fermata.R.string.auto)
-								.setChecked(true, true);
-						return null;
-					}
-
-					String[] all = qualities.split(";");
-					for (int i = 0; i < all.length; i++) {
-						String q = all[i];
-						if (q.startsWith("*")) q = q.substring(1);
-						//noinspection StringEquality
-						b.addItem(UiUtils.getArrayItemId(i), null, q).setChecked(q != all[i], true)
-								.setData(i | VIDEO_QUALITY_MASK);
-					}
-					return null;
-				});
+		return web.getVideoQualities().main().map(qualities -> {
+			Context ctx = dynCtx(web.getContext());
+			int i = 0;
+			if (qualities != null) {
+				String video = qualities.optString(0);
+				String selected = qualities.optString(1, "");
+				for (int n = 2; n < qualities.length(); n++) {
+					String q = qualities.optString(n);
+					if (q.isEmpty()) continue;
+					String label = switch (q) {
+						case "auto" -> ctx.getString(me.aap.fermata.R.string.auto);
+						case "tiny" -> "144p";
+						case "small" -> "240p";
+						case "medium" -> "360p";
+						case "large" -> "480p";
+						case "hd720" -> "720p";
+						case "hd1080" -> "1080p";
+						case "hd1440" -> "1440p";
+						case "hd2160" -> "2160p";
+						case "hd2880" -> "2880p";
+						case "hd4320" -> "4320p";
+						default -> q;
+					};
+					b.addItem(UiUtils.getArrayItemId(i++), null, label).setChecked(q.equals(selected), true)
+							.setData(new QualityChoice(video, q));
+				}
+			}
+			b.addItem(UiUtils.getArrayItemId(i), null, ctx.getString(R.string.video_quality_open_settings))
+					.setData(QualitySettings.OPEN);
+			return null;
+		});
 	}
 
 	private void videoScalingMenu(OverlayMenu.Builder b) {
@@ -284,9 +298,12 @@ class YoutubeMediaEngine implements MediaEngine, OverlayMenu.SelectionHandler {
 		} else if (itemId == me.aap.fermata.R.id.video_scaling_orig) {
 			web.setScale(VideoScale.NONE);
 			return true;
-		} else if (item.getData() instanceof Integer) {
-			int d = item.getData();
-			if ((d & VIDEO_QUALITY_MASK) != 0) web.setVideoQuality(d & ~VIDEO_QUALITY_MASK);
+		} else if (item.getData() instanceof QualityChoice q) {
+			web.setVideoQuality(q.video(), q.quality());
+			return true;
+		} else if (item.getData() == QualitySettings.OPEN) {
+			web.openVideoSettings();
+			return true;
 		}
 		return false;
 	}
