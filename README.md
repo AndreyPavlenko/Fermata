@@ -61,6 +61,10 @@ To copy the built package to the host machine, open a new terminal and run:
 docker cp Fermata:/home/mobiledevops/Fermata/fermata/build/outputs/bundle/autoRelease/ .
 ```
 
+### Changing the GitHub Actions workflow
+The actions are locked in `.github/workflows/actions.lock`. After changing a `uses:` line, run `gh actions-lock` and commit
+both files. It is an extension of the GitHub CLI: `gh extension install github/gh-actions-lock`
+
 
 ## Donation
 If you like the application, please consider making a donation:
