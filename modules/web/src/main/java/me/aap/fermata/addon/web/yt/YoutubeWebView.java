@@ -277,7 +277,9 @@ public class YoutubeWebView extends FermataWebView {
 				"    e = " + JS_VIDEO_PAUSED + ";\n" +
 				"  }\n" +
 				"  v.fermataPlaying = (e === " + JS_VIDEO_PLAYING + ");\n" +
-				"  if (v.fermataPlaying && window.__fermataManualQuality) window.__fermataManualQuality.reapply();\n" +
+				"  if (v.fermataPlaying && !window.__fermataQ && window.__fermataManualQuality) {\n" +
+				"    window.__fermataManualQuality.reapply();\n" +
+				"  }\n" +
 				"  " + JS_EVENT + "(e, (e === " + JS_VIDEO_ENDED + ") ? fermataVideoUrl() : v.currentSrc);\n" +
 				"}\n" +
 				"function attachVideoListeners(v) {\n" +
@@ -483,7 +485,7 @@ public class YoutubeWebView extends FermataWebView {
 			  try {
 			    const p = getPlayer();
 			    if (!p || qualityVideoKey(p) !== video || !apply(p)) return false;
-			    // Keep the request for this page, but apply it only once per player and video.
+			    // Without auto-highest, carry the request over to the next video on this page.
 			    window.__fermataManualQuality = {
 			      player: p, video, quality,
 			      reapply() {
@@ -540,7 +542,8 @@ public class YoutubeWebView extends FermataWebView {
 				QUALITY_PLAYER_JS +
 				"  function applyHighest(p) {\n" +
 				"    if (!p || typeof p.getAvailableQualityLevels !== 'function') return false;\n" +
-				"    if (window.__fermataManualQuality) return true;\n" +
+				"    if (manualQuality(p) !== null) return true;\n" +
+				"    window.__fermataManualQuality = null;\n" +
 				"    var levels = p.getAvailableQualityLevels();\n" +
 				"    if (!levels || levels.length === 0) return false;\n" +
 				"    var best = null;\n" +
