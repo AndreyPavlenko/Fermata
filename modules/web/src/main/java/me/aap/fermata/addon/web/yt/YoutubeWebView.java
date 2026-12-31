@@ -50,7 +50,7 @@ public class YoutubeWebView extends FermataWebView {
 					"  window.__fermataQ = null;\n" +
 					"}\n";
 	private static final String QUALITY_PLAYER_JS = """
-			function qualityPlayer() {
+			function getPlayer() {
 			  return document.querySelector('#movie_player') || document.querySelector('.html5-video-player');
 			}
 			function qualityVideoKey(p) {
@@ -277,6 +277,7 @@ public class YoutubeWebView extends FermataWebView {
 				"    e = " + JS_VIDEO_PAUSED + ";\n" +
 				"  }\n" +
 				"  v.fermataPlaying = (e === " + JS_VIDEO_PLAYING + ");\n" +
+				"  if (v.fermataPlaying && window.__fermataManualQuality) window.__fermataManualQuality.reapply();\n" +
 				"  " + JS_EVENT + "(e, (e === " + JS_VIDEO_ENDED + ") ? fermataVideoUrl() : v.currentSrc);\n" +
 				"}\n" +
 				"function attachVideoListeners(v) {\n" +
@@ -435,14 +436,18 @@ public class YoutubeWebView extends FermataWebView {
 
 	FutureSupplier<JSONArray> getVideoQualities() {
 		Promise<JSONArray> result = new Promise<>();
+		postDelayed(() -> {
+			if (!result.isDone()) result.complete(null);
+		}, 1100);
 		getVideoQualities(result, 0);
 		return result;
 	}
 
 	private void getVideoQualities(Promise<JSONArray> result, int attempt) {
+		if (result.isDone()) return;
 		evaluateJavascript("(function() {" + QUALITY_PLAYER_JS + """
 			  try {
-			    const p = qualityPlayer();
+			    const p = getPlayer();
 			    if (!p || typeof p.getAvailableQualityLevels !== 'function' ||
 			        (typeof p.setPlaybackQualityRange !== 'function' &&
 			         typeof p.setPlaybackQuality !== 'function')) return null;
@@ -452,6 +457,7 @@ public class YoutubeWebView extends FermataWebView {
 			  } catch (e) { return null; }
 			})()
 			""", json -> {
+			if (result.isDone()) return;
 			try {
 				result.complete(new JSONArray(json));
 			} catch (JSONException | NullPointerException ex) {
@@ -463,10 +469,8 @@ public class YoutubeWebView extends FermataWebView {
 
 	void setVideoQuality(String video, String quality) {
 		evaluateJavascript(String.format(java.util.Locale.ROOT, "(function() {" + QUALITY_PLAYER_JS + """
-			  try {
-			    const p = qualityPlayer();
-			    const video = %s, quality = %s;
-			    if (!p || qualityVideoKey(p) !== video) return false;
+			  const video = %s, quality = %s;
+			  function apply(p) {
 			    const levels = p.getAvailableQualityLevels();
 			    if (quality !== 'auto' && (!levels || !levels.includes(quality))) return false;
 			    if (typeof p.setPlaybackQualityRange === 'function') {
@@ -474,7 +478,26 @@ public class YoutubeWebView extends FermataWebView {
 			    } else if (typeof p.setPlaybackQuality === 'function') {
 			      p.setPlaybackQuality(quality);
 			    } else return false;
-			    window.__fermataManualQuality = {player: p, video, quality};
+			    return true;
+			  }
+			  try {
+			    const p = getPlayer();
+			    if (!p || qualityVideoKey(p) !== video || !apply(p)) return false;
+			    // Keep the request for this page, but apply it only once per player and video.
+			    window.__fermataManualQuality = {
+			      player: p, video, quality,
+			      reapply() {
+			        try {
+			          const next = getPlayer();
+			          if (!next || manualQuality(next) !== null) return;
+			          this.video = null;
+			          if (apply(next)) {
+			            this.player = next;
+			            this.video = qualityVideoKey(next);
+			          }
+			        } catch (e) {}
+			      }
+			    };
 			    return true;
 			  } catch (e) { return false; }
 			})()
@@ -515,12 +538,9 @@ public class YoutubeWebView extends FermataWebView {
 				"  clearFermataQ();\n" +
 				"  var state = window.__fermataQ = { player: null, handler: null, timeout: null, attempts: 0 };\n" +
 				QUALITY_PLAYER_JS +
-				"  function getPlayer() {\n" +
-				"    return document.querySelector('#movie_player') || document.querySelector('.html5-video-player');\n" +
-				"  }\n" +
 				"  function applyHighest(p) {\n" +
 				"    if (!p || typeof p.getAvailableQualityLevels !== 'function') return false;\n" +
-				"    if (manualQuality(p) !== null) return true;\n" +
+				"    if (window.__fermataManualQuality) return true;\n" +
 				"    var levels = p.getAvailableQualityLevels();\n" +
 				"    if (!levels || levels.length === 0) return false;\n" +
 				"    var best = null;\n" +
