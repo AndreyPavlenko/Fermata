@@ -1,0 +1,5 @@
+<resources>
+    <string name="mirror_notification">Proiezione dello schermo del telefono sul display dell’auto in corso</string>
+    <string name="mirror_stop">Interrompi</string>
+    <string name="mirror_err_consent">Impossibile richiedere l’autorizzazione ad acquisire lo schermo.</string>
+</resources>

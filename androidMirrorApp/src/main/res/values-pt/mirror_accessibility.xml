@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_accessibility_description">Duplica o ecrã do telemóvel no ecrã do carro: reproduz no telemóvel os toques feitos no ecrã do carro e abre as aplicações escolhidas no carro. Este serviço não lê o conteúdo do ecrã.</string>
+</resources>

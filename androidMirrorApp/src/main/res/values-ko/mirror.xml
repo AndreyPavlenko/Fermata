@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_notification">휴대전화 화면을 차량 화면에 미러링 중</string>
+    <string name="mirror_stop">미러링 중지</string>
+    <string name="mirror_err_consent">화면 캡처 권한을 요청하지 못했습니다.</string>
+</resources>

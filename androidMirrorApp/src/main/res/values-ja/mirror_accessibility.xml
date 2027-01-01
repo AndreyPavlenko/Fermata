@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_accessibility_description">スマートフォンの画面を車載画面にミラーリングする際に、車載画面でのタッチ操作をスマートフォンに伝え、車載画面で選んだアプリをスマートフォンで起動します。このサービスは画面の内容を読み取りません。</string>
+</resources>

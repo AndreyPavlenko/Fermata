@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">Set up the accessibility service</string>
+	<string name="mirror_setup_step_enable">Turn on the service</string>
+	<string name="mirror_setup_step_allow">Allow restricted settings</string>
+	<string name="mirror_setup_step_retry">Turn on the service again</string>
+	<string name="mirror_setup_step_adb">Turn on the service with adb</string>
+	<string name="mirror_setup_step_ready">The service is on</string>
+	<string name="mirror_setup_state_done">Done</string>
+	<string name="mirror_setup_state_current">Current</string>
+	<string name="mirror_setup_state_pending">Pending</string>
+	<string name="mirror_setup_enable">In the accessibility settings, find \"%1$s\" and turn it on. On some phones it is under \"Downloaded apps\".\n\nIf Android blocks it, come back here.</string>
+	<string name="mirror_setup_stopped">The service is enabled, but the system stopped it, for example when all recent apps were cleared. In the accessibility settings, turn \"%1$s\" off and on again.</string>
+	<string name="mirror_setup_allow">Did Android block it? Open App info and tap the ⋮ menu in the top right corner of the screen. The entry is not in the list below. Tap \"Allow restricted settings\" and confirm with your PIN or fingerprint. The names may differ or be translated on your phone.\n\nIf Android has not shown a message that it blocked the service, the menu entry does not exist yet: go back to the previous step and try to turn on the service first.</string>
+	<string name="mirror_setup_retry">Now try again: in the accessibility settings, find \"%1$s\" and turn it on. Android should not block it this time.</string>
+	<string name="mirror_setup_adb">Enable USB debugging in Developer options, connect the phone to a computer with adb and run this command there:</string>
+	<string name="mirror_setup_adb_note">Xiaomi phones may first need \"USB debugging (Security settings)\" in Developer options.\n\nThe service then turns on by itself.</string>
+	<string name="mirror_setup_ready">Go to the car and tap Retry, or start %1$s from the Android Auto launcher.</string>
+	<string name="mirror_setup_open_accessibility">Open accessibility settings</string>
+	<string name="mirror_setup_open_info">Open App info</string>
+	<string name="mirror_setup_copy">Copy command</string>
+	<string name="mirror_setup_previous">Previous step</string>
+	<string name="mirror_setup_no_entry">There is no such menu entry</string>
+	<string name="mirror_setup_fails">It still doesn\'t work</string>
+	<string name="mirror_setup_ok">OK</string>
+</resources>

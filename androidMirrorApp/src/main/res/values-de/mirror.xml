@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_notification">Smartphone-Bildschirm wird auf das Fahrzeugdisplay gespiegelt</string>
+    <string name="mirror_stop">Stoppen</string>
+    <string name="mirror_err_consent">Die Berechtigung zur Bildschirmaufnahme konnte nicht angefordert werden.</string>
+</resources>

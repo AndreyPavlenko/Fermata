@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_accessibility_description">Để chiếu màn hình điện thoại lên màn hình xe, dịch vụ này chuyển thao tác chạm trên màn hình xe đến điện thoại và mở các ứng dụng bạn chọn trên xe. Dịch vụ này không đọc nội dung màn hình.</string>
+</resources>

@@ -1,0 +1,60 @@
+diff --git a/src/include/compat/endian.h b/src/include/compat/endian.h
+--- a/src/include/compat/endian.h
++++ b/src/include/compat/endian.h
+@@ -20,10 +20,15 @@
+ #define ENDIAN_H_COMPAT_SHIM
+ #pragma once
+ 
++#ifdef __has_include_next
+ #if __has_include_next(<endian.h>)
+ #	pragma GCC system_header // Silence "warning: #include_next is a GCC extension"
+ #	include_next <endian.h>
+-#elif __has_include(<sys/endian.h>)
++#	define ENDIAN_H_SYSTEM_INCLUDED
++#endif
++#endif
++#ifndef ENDIAN_H_SYSTEM_INCLUDED
++#if __has_include(<sys/endian.h>)
+ #	include <sys/endian.h>
+ #	if !defined(be16toh)
+ #		define be16toh(x) betoh16(x)
+@@ -125,4 +130,5 @@
+ #else
+ #	error platform not supported
+ #endif
++#endif
+ #endif
+diff --git a/src/include/compat/getopt.h b/src/include/compat/getopt.h
+--- a/src/include/compat/getopt.h
++++ b/src/include/compat/getopt.h
+@@ -21,10 +21,14 @@
+ #ifndef GETOPT_H_COMPAT_SHIM
+ #define GETOPT_H_COMPAT_SHIM
+ 
++#ifdef __has_include_next
+ #if __has_include_next(<getopt.h>)
+ #pragma GCC system_header // Silence "warning: #include_next is a GCC extension"
+ #include_next <getopt.h>
+-#else
++#define GETOPT_H_SYSTEM_INCLUDED
++#endif
++#endif
++#ifndef GETOPT_H_SYSTEM_INCLUDED
+ 
+ struct option {
+ 	char *name;
+diff --git a/src/include/compat/unistd.h b/src/include/compat/unistd.h
+--- a/src/include/compat/unistd.h
++++ b/src/include/compat/unistd.h
+@@ -19,9 +19,11 @@
+ #ifndef UNISTD_H_COMPAT_SHIM
+ #define UNISTD_H_COMPAT_SHIM
+ 
++#ifdef __has_include_next
+ #if __has_include_next(<unistd.h>)
+ #pragma GCC system_header // Silence "warning: #include_next is a GCC extension"
+ #include_next <unistd.h>
+ #endif
++#endif
+ 
+ #endif

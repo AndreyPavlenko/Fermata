@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_notification">A duplicar o ecrã do telemóvel no ecrã do carro</string>
+    <string name="mirror_stop">Parar</string>
+    <string name="mirror_err_consent">Não foi possível pedir permissão para capturar o ecrã</string>
+</resources>

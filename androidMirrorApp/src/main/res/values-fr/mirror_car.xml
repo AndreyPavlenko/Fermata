@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">Modifier</string>
+	<string name="mirror_car_settings">Paramètres</string>
+	<string name="mirror_car_stop">Arrêter</string>
+	<string name="mirror_car_phone_screen">Écran du téléphone</string>
+	<string name="mirror_car_add">Ajouter</string>
+	<string name="mirror_car_add_app">Ajouter une application</string>
+	<string name="mirror_car_remove">Retirer</string>
+	<string name="mirror_car_move_left">Déplacer vers la gauche</string>
+	<string name="mirror_car_move_right">Déplacer vers la droite</string>
+	<string name="mirror_car_cancel">Annuler</string>
+	<string name="mirror_car_back">Retour</string>
+	<string name="mirror_car_home">Accueil</string>
+	<string name="mirror_car_retry">Réessayer</string>
+	<string name="mirror_car_starting">Démarrage… Autorisez la capture d’écran sur le téléphone. Déverrouillez-le si nécessaire.</string>
+	<string name="mirror_car_no_accessibility">Ouvrez %1$s sur le téléphone et suivez les étapes de configuration, puis appuyez sur « Réessayer » dans la voiture.</string>
+	<string name="mirror_car_accessibility_stopped">Le système a arrêté le service %1$s. Dans les paramètres d’accessibilité du téléphone, désactivez ce service puis réactivez-le. Appuyez ensuite sur « Réessayer » dans la voiture.</string>
+	<string name="mirror_car_denied">Capture d’écran refusée</string>
+</resources>

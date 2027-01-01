@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">شاشة الهاتف</string>
+	<string name="mirror_settings_dim">تعتيم الشاشة</string>
+	<string name="mirror_settings_dim_level">مستوى السطوع أثناء التعتيم</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">مدة استعادة السطوع عند اللمس</string>
+	<string name="mirror_settings_never">أبدًا</string>
+	<string name="mirror_settings_sec">%d ث</string>
+	<string name="mirror_settings_min">%d د</string>
+	<string name="mirror_settings_keep_on">إبقاء الشاشة قيد التشغيل</string>
+	<string name="mirror_settings_rotation">تدوير الشاشة</string>
+	<string name="mirror_settings_rotation_auto">مطابقة اتجاه شاشة السيارة</string>
+	<string name="mirror_settings_rotation_landscape">أفقي</string>
+	<string name="mirror_settings_rotation_portrait">عمودي</string>
+	<string name="mirror_settings_off">بلا تغيير</string>
+	<string name="mirror_settings_resolution">الدقة</string>
+	<string name="mirror_settings_resolution_auto">تلقائية (ملء شاشة السيارة)</string>
+	<string name="mirror_settings_resolution_manual">يدوية</string>
+	<string name="mirror_settings_width">العرض</string>
+	<string name="mirror_settings_height">الارتفاع</string>
+	<string name="mirror_settings_resolution_note">يتطلب تنفيذ الأمر: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">الإعداد</string>
+	<string name="mirror_settings_accessibility_on">خدمة تسهيل الاستخدام مفعّلة</string>
+	<string name="mirror_settings_accessibility_off">خدمة تسهيل الاستخدام معطّلة. وهي ضرورية للتحكم باللمس وتشغيل التطبيقات</string>
+	<string name="mirror_settings_adb">أوامر adb اختيارية:\n\nلتغيير الدقة وتفعيل خدمة تسهيل الاستخدام تلقائيًا:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nلبدء عكس الشاشة دون طلب إذن الالتقاط، حتى عندما يكون الهاتف مقفلًا:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

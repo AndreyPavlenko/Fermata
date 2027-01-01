@@ -1,0 +1,20 @@
+[package]
+name = "fermata_adblock"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Without single-thread: WebView and CEF call the filter concurrently.
+adblock = { version = "=0.14.0", default-features = false, features = ["embedded-domain-resolver", "full-regex-handling"] }
+jni = { version = "=0.22.5", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_notification">Telefon ekranı araç ekranına yansıtılıyor</string>
+    <string name="mirror_stop">Durdur</string>
+    <string name="mirror_err_consent">Ekran yakalama izni istenemedi</string>
+</resources>

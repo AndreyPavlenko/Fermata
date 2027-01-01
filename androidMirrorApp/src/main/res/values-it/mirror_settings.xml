@@ -1,0 +1,26 @@
+<resources>
+    <string name="mirror_settings_screen">Schermo del telefono</string>
+    <string name="mirror_settings_dim">Riduci la luminosità dello schermo</string>
+    <string name="mirror_settings_dim_level">Livello di luminosità ridotta</string>
+    <string name="mirror_settings_percent">%d%%</string>
+    <string name="mirror_settings_wake">Ripristina la luminosità al tocco</string>
+    <string name="mirror_settings_never">Mai</string>
+    <string name="mirror_settings_sec">%d s</string>
+    <string name="mirror_settings_min">%d min</string>
+    <string name="mirror_settings_keep_on">Mantieni lo schermo acceso</string>
+    <string name="mirror_settings_rotation">Rotazione dello schermo</string>
+    <string name="mirror_settings_rotation_auto">Come il display dell’auto</string>
+    <string name="mirror_settings_rotation_landscape">Orizzontale</string>
+    <string name="mirror_settings_rotation_portrait">Verticale</string>
+    <string name="mirror_settings_off">Non modificare</string>
+    <string name="mirror_settings_resolution">Risoluzione</string>
+    <string name="mirror_settings_resolution_auto">Automatica (riempi il display dell’auto)</string>
+    <string name="mirror_settings_resolution_manual">Manuale</string>
+    <string name="mirror_settings_width">Larghezza</string>
+    <string name="mirror_settings_height">Altezza</string>
+    <string name="mirror_settings_resolution_note">Comando richiesto: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="mirror_settings_setup">Configurazione</string>
+    <string name="mirror_settings_accessibility_on">Servizio di accessibilità attivato</string>
+    <string name="mirror_settings_accessibility_off">Servizio di accessibilità disattivato: è necessario per trasmettere i tocchi al telefono e avviare le app.</string>
+    <string name="mirror_settings_adb">Comandi adb facoltativi:\n\nModifica della risoluzione e attivazione automatica del servizio di accessibilità:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nAvvio senza richiesta di autorizzazione ad acquisire lo schermo, anche con il telefono bloccato:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

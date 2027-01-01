@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">Ecrã do telemóvel</string>
+	<string name="mirror_settings_dim">Reduzir o brilho do ecrã</string>
+	<string name="mirror_settings_dim_level">Nível de brilho reduzido</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">Repor o brilho ao tocar no telemóvel</string>
+	<string name="mirror_settings_never">Nunca</string>
+	<string name="mirror_settings_sec">%d s</string>
+	<string name="mirror_settings_min">%d min</string>
+	<string name="mirror_settings_keep_on">Manter o ecrã ligado</string>
+	<string name="mirror_settings_rotation">Rotação do ecrã</string>
+	<string name="mirror_settings_rotation_auto">Seguir a orientação do ecrã do carro</string>
+	<string name="mirror_settings_rotation_landscape">Horizontal</string>
+	<string name="mirror_settings_rotation_portrait">Vertical</string>
+	<string name="mirror_settings_off">Não alterar</string>
+	<string name="mirror_settings_resolution">Resolução</string>
+	<string name="mirror_settings_resolution_auto">Automática (preencher o ecrã do carro)</string>
+	<string name="mirror_settings_resolution_manual">Manual</string>
+	<string name="mirror_settings_width">Largura</string>
+	<string name="mirror_settings_height">Altura</string>
+	<string name="mirror_settings_resolution_note">Requer: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">Configuração</string>
+	<string name="mirror_settings_accessibility_on">Serviço de acessibilidade ativado</string>
+	<string name="mirror_settings_accessibility_off">Serviço de acessibilidade desativado. É necessário para transmitir os toques e abrir aplicações.</string>
+	<string name="mirror_settings_adb">Comandos adb opcionais:\n\nAlterar a resolução e ativar automaticamente o serviço de acessibilidade:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nIniciar sem pedir autorização para capturar o ecrã, mesmo com o telemóvel bloqueado:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

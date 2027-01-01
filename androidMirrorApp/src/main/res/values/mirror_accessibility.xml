@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_accessibility_description">Mirrors the phone screen to the car display: injects the car screen touches into the phone and starts the apps chosen in the car. It does not read the screen content.</string>
+</resources>

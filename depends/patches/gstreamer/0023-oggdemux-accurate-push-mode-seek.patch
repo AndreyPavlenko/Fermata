@@ -1,0 +1,95 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Fri, 25 Dec 2026 04:00:00 +0000
+Subject: [PATCH] oggdemux: make accurate push mode seeks accurate
+
+An accurate seek started at the page the first bisection had found, seconds
+before the target, or at 0 if it was the first page: only the second bisection
+clipped to the target. An overshot page, with the target in it, was dropped.
+Pages and EOS that arrive before the seek thread sends its seek were taken for
+the result of that seek: it ended anywhere, or seeking was disabled for good.
+---
+diff --git a/subprojects/gst-plugins-base/ext/ogg/gstoggdemux.c b/subprojects/gst-plugins-base/ext/ogg/gstoggdemux.c
+index c5675d6..4b25d6a 100644
+--- a/subprojects/gst-plugins-base/ext/ogg/gstoggdemux.c
++++ b/subprojects/gst-plugins-base/ext/ogg/gstoggdemux.c
+@@ -1919,7 +1919,9 @@ gst_ogg_pad_handle_push_mode_state (GstOggPad * pad, ogg_page * page)
+             GST_INFO_OBJECT (ogg,
+                 "All non sparse streams now have a previous keyframe time, "
+                 "and we already decoded it, switching to playing");
+-            ogg->push_state = PUSH_PLAYING;
++            /* An accurate seek still has to clip up to the original target */
++            ogg->push_state = (ogg->push_seek_flags & GST_SEEK_FLAG_ACCURATE)
++                ? PUSH_LINEAR2 : PUSH_PLAYING;
+             gst_ogg_demux_update_bisection_stats (ogg);
+           } else {
+             GST_INFO_OBJECT (ogg,
+@@ -1969,6 +1971,8 @@ gst_ogg_pad_handle_push_mode_state (GstOggPad * pad, ogg_page * page)
+ 
+       gst_event_replace (&ogg->seek_event, sevent);
+       gst_event_unref (sevent);
++      /* The seek thread may be late: what arrives before is not its result */
++      ogg->seek_event_drop_till = ogg->seqnum;
+       GST_PUSH_UNLOCK (ogg);
+       g_mutex_lock (&ogg->seek_event_mutex);
+       g_cond_broadcast (&ogg->seek_event_cond);
+@@ -1976,8 +1980,17 @@ gst_ogg_pad_handle_push_mode_state (GstOggPad * pad, ogg_page * page)
+       return GST_FLOW_SKIP_PUSH;
+     }
+ 
+-    if (ogg->push_state != PUSH_PLAYING) {
++    if (ogg->push_state != PUSH_PLAYING && ogg->push_state != PUSH_LINEAR2) {
++      gboolean overshot = t >= ogg->push_seek_time_target;
++
+       GST_PUSH_UNLOCK (ogg);
++      /* The page has the target or follows it: keep it for playing */
++      if (overshot) {
++        if (ogg_stream_pagein (&pad->map.stream, page) != 0)
++          goto choked;
++        if (pad->current_granule == -1)
++          gst_ogg_demux_setup_first_granule (ogg, pad, page);
++      }
+       return GST_FLOW_SKIP_PUSH;
+     }
+   }
+@@ -2548,7 +2561,7 @@ gst_ogg_demux_sink_event (GstPad * pad, GstObject * parent, GstEvent * event)
+       gboolean drop = FALSE;
+       GST_DEBUG_OBJECT (ogg, "got an EOS event");
+       GST_PUSH_LOCK (ogg);
+-      if (ogg->push_state == PUSH_DURATION) {
++      if (ogg->push_state == PUSH_DURATION && ogg->seek_event_drop_till == 0) {
+         GST_DEBUG_OBJECT (ogg, "Got EOS while determining length");
+         res = gst_ogg_demux_seek_back_after_push_duration_check_unlock (ogg);
+         if (res != GST_FLOW_OK) {
+@@ -2572,7 +2585,7 @@ gst_ogg_demux_sink_event (GstPad * pad, GstObject * parent, GstEvent * event)
+         res = gst_ogg_demux_send_event (ogg, event);
+       else
+         gst_event_unref (event);
+-      if (ogg->current_chain == NULL) {
++      if (!drop && ogg->current_chain == NULL) {
+         GST_WARNING_OBJECT (ogg,
+             "EOS while trying to retrieve chain, seeking disabled");
+         ogg->push_disable_seeking = TRUE;
+@@ -3985,6 +3998,7 @@ gst_ogg_demux_perform_seek_push (GstOggDemux * ogg, GstEvent * event)
+ 
+   gst_event_replace (&ogg->seek_event, sevent);
+   gst_event_unref (sevent);
++  ogg->seek_event_drop_till = ogg->seqnum;
+   GST_PUSH_UNLOCK (ogg);
+   g_mutex_lock (&ogg->seek_event_mutex);
+   g_cond_broadcast (&ogg->seek_event_cond);
+@@ -4616,7 +4630,11 @@ gst_ogg_demux_handle_page (GstOggDemux * ogg, ogg_page * page, gboolean discont)
+     /* first page */
+     /* see if we know about the chain already */
+     chain = gst_ogg_demux_find_chain (ogg, serialno);
+-    if (chain) {
++    if (chain && chain == ogg->building_chain && ogg->resync) {
++      /* a push mode seek went back to the first page: the resync activates the
++       * chain, with the segment of the seek */
++      pad = gst_ogg_demux_find_pad (ogg, serialno);
++    } else if (chain) {
+       GstEvent *event;
+       gint64 start = 0;
+       GstSegment segment;
+-- 
+2.45.2

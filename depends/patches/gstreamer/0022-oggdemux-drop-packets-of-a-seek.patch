@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Thu, 24 Dec 2026 15:00:00 +0000
+Subject: [PATCH] oggdemux: drop the packets left from before a push mode seek
+
+Packets are not pushed while a seek is pending but stay queued in libogg. After
+the duration check these were the last ones of the file: they came first after
+the seek back and started the segment at the end, so all the audio was late and
+the playback ended at once.
+---
+diff --git a/subprojects/gst-plugins-base/ext/ogg/gstoggdemux.c b/subprojects/gst-plugins-base/ext/ogg/gstoggdemux.c
+index 97ee06b..c5675d6 100644
+--- a/subprojects/gst-plugins-base/ext/ogg/gstoggdemux.c
++++ b/subprojects/gst-plugins-base/ext/ogg/gstoggdemux.c
+@@ -2430,6 +2430,8 @@ gst_ogg_demux_reset_streams (GstOggDemux * ogg)
+   for (i = 0; i < chain->streams->len; i++) {
+     GstOggPad *stream = g_array_index (chain->streams, GstOggPad *, i);
+ 
++    /* Packets held back while the seek was pending */
++    ogg_stream_reset (&stream->map.stream);
+     stream->start_time = -1;
+     stream->map.accumulated_granule = 0;
+     stream->current_granule = -1;
+-- 
+2.45.2

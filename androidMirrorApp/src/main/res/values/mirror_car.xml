@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">Edit</string>
+	<string name="mirror_car_settings">Settings</string>
+	<string name="mirror_car_stop">Stop</string>
+	<string name="mirror_car_phone_screen">Phone screen</string>
+	<string name="mirror_car_add">Add</string>
+	<string name="mirror_car_add_app">Add app</string>
+	<string name="mirror_car_remove">Remove</string>
+	<string name="mirror_car_move_left">Move left</string>
+	<string name="mirror_car_move_right">Move right</string>
+	<string name="mirror_car_cancel">Cancel</string>
+	<string name="mirror_car_back">Back</string>
+	<string name="mirror_car_home">Home</string>
+	<string name="mirror_car_retry">Retry</string>
+	<string name="mirror_car_starting">Starting… allow screen capture on the phone; unlock it if asked</string>
+	<string name="mirror_car_no_accessibility">Open %1$s on the phone and follow the setup, then tap Retry</string>
+	<string name="mirror_car_accessibility_stopped">The system stopped the %1$s service. In the accessibility settings of the phone, turn it off and on again, then tap Retry</string>
+	<string name="mirror_car_denied">Screen capture denied</string>
+</resources>

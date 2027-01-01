@@ -1,0 +1,69 @@
+# <plugin> <module>[:<meson option>] [all|android|desktop|linux|windows] [output]
+# module: core|base|good|bad|ugly|libav|rs. Option defaults to plugin name. Platform defaults to all. Output defaults to plugin name.
+coreelements core
+app base
+typefindfunctions base:typefind
+playback base
+autodetect good
+matroska good
+isomp4 good
+avi good
+flv good
+ogg base
+mpegtsdemux bad
+mpegpsdemux bad:mpegdemux
+subparse base
+audioconvert base
+audioresample base
+volume base
+audioparsers good
+audiorate base
+audiofx good
+opus base
+opusparse bad:opus
+vorbis base
+theora base
+asfdemux ugly all asf
+dvdsub ugly
+flac good
+alaw good:law
+mulaw good:law
+wavparse good
+id3demux good
+icydemux good
+deinterlace good
+subenc bad
+closedcaption bad
+dvbsuboverlay bad
+videoconvertscale base
+videorate base
+jpeg good
+videoparsersbad bad:videoparsers
+openh264 bad
+vpx good
+dav1d rs
+isobmff rs
+hlssink3 rs
+pango base
+overlaycomposition base
+libav libav
+tcp base
+udp good
+rtp good
+rtpmanager good
+rtpmanagerbad bad:rtp
+rtsp good
+soup good
+hls bad
+dash bad
+adaptivedemux2 good
+smoothstreaming bad
+opengl base:gl
+va bad linux
+nvcodec bad desktop
+alsa base linux
+pulseaudio good:pulse linux
+d3d11 bad windows
+wasapi2 bad windows
+androidmedia bad android
+opensles bad android

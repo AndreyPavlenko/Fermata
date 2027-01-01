@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">Écran du téléphone</string>
+	<string name="mirror_settings_dim">Réduire la luminosité de l’écran</string>
+	<string name="mirror_settings_dim_level">Niveau de luminosité en mode atténué</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">Rétablir la luminosité au toucher</string>
+	<string name="mirror_settings_never">Jamais</string>
+	<string name="mirror_settings_sec">%d s</string>
+	<string name="mirror_settings_min">%d min</string>
+	<string name="mirror_settings_keep_on">Garder l’écran allumé</string>
+	<string name="mirror_settings_rotation">Rotation de l’écran</string>
+	<string name="mirror_settings_rotation_auto">Suivre l’orientation de l’écran de la voiture</string>
+	<string name="mirror_settings_rotation_landscape">Paysage</string>
+	<string name="mirror_settings_rotation_portrait">Portrait</string>
+	<string name="mirror_settings_off">Ne rien changer</string>
+	<string name="mirror_settings_resolution">Résolution</string>
+	<string name="mirror_settings_resolution_auto">Automatique (remplir l’écran de la voiture)</string>
+	<string name="mirror_settings_resolution_manual">Manuelle</string>
+	<string name="mirror_settings_width">Largeur</string>
+	<string name="mirror_settings_height">Hauteur</string>
+	<string name="mirror_settings_resolution_note">Commande requise : adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">Configuration</string>
+	<string name="mirror_settings_accessibility_on">Service d’accessibilité activé</string>
+	<string name="mirror_settings_accessibility_off">Service d’accessibilité désactivé : il est nécessaire pour les commandes tactiles et le lancement des applications</string>
+	<string name="mirror_settings_adb">Commandes adb facultatives :\n\nModifier la résolution et activer automatiquement le service d’accessibilité :\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nDémarrer sans demander l’autorisation de capturer l’écran, même si le téléphone est verrouillé :\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

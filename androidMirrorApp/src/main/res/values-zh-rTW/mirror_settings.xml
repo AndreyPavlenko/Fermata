@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">手機螢幕</string>
+	<string name="mirror_settings_dim">調暗螢幕</string>
+	<string name="mirror_settings_dim_level">調暗後的亮度</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">觸碰螢幕時恢復亮度</string>
+	<string name="mirror_settings_never">永不</string>
+	<string name="mirror_settings_sec">%d 秒</string>
+	<string name="mirror_settings_min">%d 分鐘</string>
+	<string name="mirror_settings_keep_on">保持螢幕開啟</string>
+	<string name="mirror_settings_rotation">螢幕旋轉</string>
+	<string name="mirror_settings_rotation_auto">與車機螢幕方向一致</string>
+	<string name="mirror_settings_rotation_landscape">橫向</string>
+	<string name="mirror_settings_rotation_portrait">直向</string>
+	<string name="mirror_settings_off">不變更</string>
+	<string name="mirror_settings_resolution">解析度</string>
+	<string name="mirror_settings_resolution_auto">自動（填滿車機螢幕）</string>
+	<string name="mirror_settings_resolution_manual">手動</string>
+	<string name="mirror_settings_width">寬度</string>
+	<string name="mirror_settings_height">高度</string>
+	<string name="mirror_settings_resolution_note">須先執行：adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">功能設定</string>
+	<string name="mirror_settings_accessibility_on">無障礙服務已啟用</string>
+	<string name="mirror_settings_accessibility_off">無障礙服務已停用。必須啟用這項服務，才能透過車機觸控操作手機及啟動應用程式。</string>
+	<string name="mirror_settings_adb">可選用的 adb 指令：\n\n允許變更解析度及自動啟用無障礙服務：\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\n啟動時不顯示螢幕擷取提示，即使手機已鎖定也能啟動：\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

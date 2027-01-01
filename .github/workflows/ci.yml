@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  pull_request:
+  # Keep main's caches warm: they are evicted after 7 idle days, and pull requests and tags only see main's.
+  push:
+    branches: [main]
+    paths:
+      - depends/**
+      - gradle/libs.versions.toml
+      - .github/**
+  schedule:
+    - cron: "0 3 * * 1,4"
+
+permissions:
+  actions: write # Called workflows prune older artifacts and caches. Read-only for forks.
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  android:
+    uses: ./.github/workflows/android.yml
+
+  linux:
+    uses: ./.github/workflows/linux.yml
+
+  windows:
+    uses: ./.github/workflows/windows.yml

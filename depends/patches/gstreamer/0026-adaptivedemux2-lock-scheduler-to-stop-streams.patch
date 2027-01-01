@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Sat, 26 Dec 2026 22:00:00 +0000
+Subject: [PATCH] adaptivedemux2: lock the scheduler to stop the streams
+
+The change to READY stopped the streams while the scheduler loop was still
+running: a stream dropped the download request which the loop was submitting,
+a use after free that crashed playbacks stopped soon after their start.
+---
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/gstadaptivedemux.c b/subprojects/gst-plugins-good/ext/adaptivedemux2/gstadaptivedemux.c
+index 6cbcb0d..ac4dc73 100644
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/gstadaptivedemux.c
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/gstadaptivedemux.c
+@@ -796,11 +796,16 @@ gst_adaptive_demux_change_state (GstElement * element,
+     case GST_STATE_CHANGE_PAUSED_TO_READY:
+       /* Stop the streams first. This wakes any thread waiting in
+        * gst_adaptive_demux2_stream_wait_prepared() so that it can release the
+-       * scheduler and manifest locks before we stop the loop and take them. */
+-      TRACKS_LOCK (demux);
+-      g_queue_foreach (demux->priv->periods,
+-          (GFunc) gst_adaptive_demux_period_stop_tasks, NULL);
+-      TRACKS_UNLOCK (demux);
++       * scheduler and manifest locks before we stop the loop and take them.
++       * The scheduler lock, which such a thread has dropped, keeps the loop
++       * from using a download request while its stream drops it. */
++      if (GST_ADAPTIVE_SCHEDULER_LOCK (demux)) {
++        TRACKS_LOCK (demux);
++        g_queue_foreach (demux->priv->periods,
++            (GFunc) gst_adaptive_demux_period_stop_tasks, NULL);
++        TRACKS_UNLOCK (demux);
++        GST_ADAPTIVE_SCHEDULER_UNLOCK (demux);
++      }
+ 
+       gst_adaptive_demux_loop_stop (demux->priv->scheduler_task, TRUE);
+       downloadhelper_stop (demux->download_helper);

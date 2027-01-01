@@ -1,0 +1,53 @@
+Subject: [PATCH] dav1d wrap: avoid __has_include_next evaluation on MSVC
+
+MSVC does not define __has_include_next and newer MSVC toolchains reject
+`#if defined(__clang__) && __has_include_next(<stdatomic.h>)` with error
+C7780 / C1017 because the entire #if expression is parsed before
+short-circuiting. Guard the __has_include_next check in a nested
+`#ifdef __clang__` block so MSVC skips it.
+---
+diff --git a/subprojects/dav1d.wrap b/subprojects/dav1d.wrap
+--- a/subprojects/dav1d.wrap
++++ b/subprojects/dav1d.wrap
+@@ -4,7 +4,7 @@ source_url = https://download.videolan.org/pub/videolan/dav1d/1.4.1/dav1d-1.4.1.tar.xz
+ source_filename = dav1d-1.4.1.tar.xz
+ source_fallback_url = https://gstreamer.freedesktop.org/src/mirror/dav1d-1.4.1.tar.xz
+ source_hash = 8d407dd5fe7986413c937b14e67f36aebd06e1fa5cfec679d10e548476f2d5f8
+-diff_files = dav1d-include-dirs.patch
++diff_files = dav1d-include-dirs.patch, dav1d-msvc-stdatomic.patch
+ 
+ [provide]
+ dav1d = dav1d_dep
+diff --git a/subprojects/packagefiles/dav1d-msvc-stdatomic.patch b/subprojects/packagefiles/dav1d-msvc-stdatomic.patch
+new file mode 100644
+--- /dev/null
++++ b/subprojects/packagefiles/dav1d-msvc-stdatomic.patch
+@@ -0,0 +1,28 @@
++--- a/include/compat/msvc/stdatomic.h
+++++ b/include/compat/msvc/stdatomic.h
++@@ -32,9 +32,13 @@
++ #pragma warning(push)
++ #pragma warning(disable:4067)    /* newline for __has_include_next */
++ 
++-#if defined(__clang__) && __has_include_next(<stdatomic.h>)
+++#ifdef __clang__
+++#  if __has_include_next(<stdatomic.h>)
++    /* use the clang stdatomic.h with clang-cl*/
++-#  include_next <stdatomic.h>
++-#else /* ! stdatomic.h */
+++#    include_next <stdatomic.h>
+++#    define MSCVER_STDATOMIC_CLANG_INCLUDED_
+++#  endif
+++#endif
+++#ifndef MSCVER_STDATOMIC_CLANG_INCLUDED_
++ 
++ #include <windows.h>
++@@ -73,6 +77,8 @@
++ #define atomic_fetch_or(p_a, v)       InterlockedOr(p_a, v)
++ #define atomic_fetch_add_explicit(p_a, inc, mo) atomic_fetch_add(p_a, inc)
++ 
+++#else
+++#undef MSCVER_STDATOMIC_CLANG_INCLUDED_
++ #endif /* ! stdatomic.h */
++ 
++ #pragma warning(pop)

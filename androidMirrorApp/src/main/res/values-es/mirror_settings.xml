@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">Pantalla del teléfono</string>
+	<string name="mirror_settings_dim">Atenuar pantalla</string>
+	<string name="mirror_settings_dim_level">Brillo de la pantalla atenuada</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">Restaurar el brillo al tocar la pantalla</string>
+	<string name="mirror_settings_never">Nunca</string>
+	<string name="mirror_settings_sec">%d s</string>
+	<string name="mirror_settings_min">%d min</string>
+	<string name="mirror_settings_keep_on">Mantener la pantalla encendida</string>
+	<string name="mirror_settings_rotation">Rotación de pantalla</string>
+	<string name="mirror_settings_rotation_auto">Usar la orientación de la pantalla del vehículo</string>
+	<string name="mirror_settings_rotation_landscape">Horizontal</string>
+	<string name="mirror_settings_rotation_portrait">Vertical</string>
+	<string name="mirror_settings_off">Sin cambios</string>
+	<string name="mirror_settings_resolution">Resolución</string>
+	<string name="mirror_settings_resolution_auto">Automática (llenar la pantalla del vehículo)</string>
+	<string name="mirror_settings_resolution_manual">Manual</string>
+	<string name="mirror_settings_width">Ancho</string>
+	<string name="mirror_settings_height">Alto</string>
+	<string name="mirror_settings_resolution_note">Requiere: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">Configuración inicial</string>
+	<string name="mirror_settings_accessibility_on">Servicio de accesibilidad activado</string>
+	<string name="mirror_settings_accessibility_off">Servicio de accesibilidad desactivado: se necesita para transmitir los toques y abrir aplicaciones</string>
+	<string name="mirror_settings_adb">Comandos adb opcionales:\n\nCambiar la resolución y activar automáticamente el servicio de accesibilidad:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nIniciar sin pedir permiso para capturar la pantalla, incluso con el teléfono bloqueado:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

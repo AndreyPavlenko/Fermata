@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Sat, 24 Oct 2026 21:50:00 +0000
+Subject: [PATCH] adaptivedemux2: wake output loop on stream selection
+
+The output loop could wait forever for data on a track that was
+deselected meanwhile (e.g. audio rendition switch during preroll).
+---
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/gstadaptivedemux.c b/subprojects/gst-plugins-good/ext/adaptivedemux2/gstadaptivedemux.c
+index 72a7c9455..f9120a7b2 100644
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/gstadaptivedemux.c
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/gstadaptivedemux.c
+@@ -2664,6 +2664,8 @@ handle_stream_selection (GstAdaptiveDemux * demux, GList * streams,
+   }
+ 
+   g_atomic_int_set (&demux->priv->requested_selection_seqnum, seqnum);
++  /* Wake the output loop if it waits for a now deselected track */
++  g_cond_signal (&demux->priv->tracks_add);
+ 
+ select_streams_done:
+   demux_update_buffering_locked (demux);
+@@ -3575,6 +3577,8 @@ restart:
+       goto pause;
+     }
+     wait_for_data = FALSE;
++    /* The track we waited for may have been deselected meanwhile */
++    check_and_handle_selection_update_locked (demux);
+   }
+ 
+   /* Grab/Recalculate current global output position

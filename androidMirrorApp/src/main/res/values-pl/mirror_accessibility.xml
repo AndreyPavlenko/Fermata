@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_accessibility_description">Usługa umożliwia wyświetlanie ekranu telefonu na wyświetlaczu samochodu. Przekazuje do telefonu dotknięcia ekranu samochodu i uruchamia na telefonie aplikacje wybrane w samochodzie. Usługa nie odczytuje zawartości ekranu.</string>
+</resources>

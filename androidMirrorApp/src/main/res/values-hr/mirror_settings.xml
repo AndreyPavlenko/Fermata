@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">Zaslon telefona</string>
+	<string name="mirror_settings_dim">Zatamni zaslon</string>
+	<string name="mirror_settings_dim_level">Svjetlina zatamnjenog zaslona</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">Vrati svjetlinu na dodir</string>
+	<string name="mirror_settings_never">Nikad</string>
+	<string name="mirror_settings_sec">%d s</string>
+	<string name="mirror_settings_min">%d min</string>
+	<string name="mirror_settings_keep_on">Neka zaslon ostane uključen</string>
+	<string name="mirror_settings_rotation">Zakretanje zaslona</string>
+	<string name="mirror_settings_rotation_auto">Uskladi sa zaslonom automobila</string>
+	<string name="mirror_settings_rotation_landscape">Vodoravno</string>
+	<string name="mirror_settings_rotation_portrait">Okomito</string>
+	<string name="mirror_settings_off">Ne mijenjaj</string>
+	<string name="mirror_settings_resolution">Razlučivost</string>
+	<string name="mirror_settings_resolution_auto">Automatski (ispuni zaslon automobila)</string>
+	<string name="mirror_settings_resolution_manual">Ručno</string>
+	<string name="mirror_settings_width">Širina</string>
+	<string name="mirror_settings_height">Visina</string>
+	<string name="mirror_settings_resolution_note">Potrebna je naredba: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">Postavljanje</string>
+	<string name="mirror_settings_accessibility_on">Usluga pristupačnosti je uključena</string>
+	<string name="mirror_settings_accessibility_off">Usluga pristupačnosti je isključena. Potrebna je za upravljanje dodirom i pokretanje aplikacija.</string>
+	<string name="mirror_settings_adb">Neobavezne naredbe za adb:\n\nPromjena razlučivosti i automatsko uključivanje usluge pristupačnosti:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nPokretanje bez upita za dopuštenje za snimanje zaslona, čak i kad je telefon zaključan:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

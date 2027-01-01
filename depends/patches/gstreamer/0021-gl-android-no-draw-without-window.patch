@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Thu, 24 Dec 2026 15:00:00 +0000
+Subject: [PATCH] gl/android: do not draw without a native window
+
+The window handle is 0 while the surface is detached: every frame was drawn to
+an incomplete framebuffer and swapped on EGL_NO_SURFACE (EGL_BAD_SURFACE).
+A new handle creates the surface, the next frame or expose draws again.
+---
+diff --git a/subprojects/gst-plugins-base/gst-libs/gst/gl/android/gstglwindow_android_egl.c b/subprojects/gst-plugins-base/gst-libs/gst/gl/android/gstglwindow_android_egl.c
+index 00b612e..8a5152b 100644
+--- a/subprojects/gst-plugins-base/gst-libs/gst/gl/android/gstglwindow_android_egl.c
++++ b/subprojects/gst-plugins-base/gst-libs/gst/gl/android/gstglwindow_android_egl.c
+@@ -123,6 +123,10 @@ draw_cb (gpointer data)
+             || height != window_egl->window_height)) {
+       gst_gl_window_resize (window, width, height);
+     }
++  } else {
++    /* No native window: nothing to draw to */
++    gst_object_unref (context);
++    return;
+   }
+ 
+   if (window->draw)
+-- 
+2.45.2

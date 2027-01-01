@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">Налаштування служби спеціальних можливостей</string>
+	<string name="mirror_setup_step_enable">Увімкніть службу</string>
+	<string name="mirror_setup_step_allow">Дозволити обмежені налаштування</string>
+	<string name="mirror_setup_step_retry">Увімкніть службу ще раз</string>
+	<string name="mirror_setup_step_adb">Увімкніть службу через adb</string>
+	<string name="mirror_setup_step_ready">Службу ввімкнено</string>
+	<string name="mirror_setup_state_done">Виконано</string>
+	<string name="mirror_setup_state_current">Поточний крок</string>
+	<string name="mirror_setup_state_pending">Ще не розпочато</string>
+	<string name="mirror_setup_enable">У налаштуваннях спеціальних можливостей знайдіть «%1$s» і ввімкніть цю службу. На деяких телефонах вона розташована в розділі «Завантажені додатки».\n\nЯкщо Android заблокує її, поверніться сюди.</string>
+	<string name="mirror_setup_stopped">Службу ввімкнено, але система зупинила її, наприклад, після очищення списку нещодавніх застосунків. У налаштуваннях спеціальних можливостей вимкніть «%1$s» і ввімкніть знову.</string>
+	<string name="mirror_setup_allow">Android заблокував службу? Відкрийте екран «Про додаток» і торкніться меню ⋮ у верхньому правому куті екрана. У списку нижче цього пункту немає. Натисніть «Дозволити обмежені налаштування» та підтвердьте дію PIN-кодом або відбитком пальця. На вашому телефоні назви можуть відрізнятися або бути іншою мовою.\n\nЯкщо Android ще не показував повідомлення про блокування служби, цього пункту меню поки немає: поверніться до попереднього кроку й спершу спробуйте ввімкнути службу.</string>
+	<string name="mirror_setup_retry">Тепер спробуйте ще раз: у налаштуваннях спеціальних можливостей знайдіть «%1$s» і ввімкніть цю службу. Цього разу Android не має її заблокувати.</string>
+	<string name="mirror_setup_adb">Увімкніть налагодження USB в параметрах розробника, підключіть телефон до комп’ютера з adb і виконайте на комп’ютері цю команду:</string>
+	<string name="mirror_setup_adb_note">На телефонах Xiaomi спершу може знадобитися ввімкнути «Налагодження USB (налаштування безпеки)» в параметрах розробника.\n\nПісля цього служба ввімкнеться сама.</string>
+	<string name="mirror_setup_ready">Перейдіть до автомобіля й натисніть «Повторити» або запустіть %1$s із панелі запуску Android Auto.</string>
+	<string name="mirror_setup_open_accessibility">Відкрити налаштування спеціальних можливостей</string>
+	<string name="mirror_setup_open_info">Відкрити «Про додаток»</string>
+	<string name="mirror_setup_copy">Копіювати команду</string>
+	<string name="mirror_setup_previous">Попередній крок</string>
+	<string name="mirror_setup_no_entry">Такого пункту меню немає</string>
+	<string name="mirror_setup_fails">Усе одно не працює</string>
+	<string name="mirror_setup_ok">OK</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">Postavljanje usluge pristupačnosti</string>
+	<string name="mirror_setup_step_enable">Uključite uslugu</string>
+	<string name="mirror_setup_step_allow">Dopusti ograničene postavke</string>
+	<string name="mirror_setup_step_retry">Ponovno uključite uslugu</string>
+	<string name="mirror_setup_step_adb">Uključite uslugu pomoću alata adb</string>
+	<string name="mirror_setup_step_ready">Usluga je uključena</string>
+	<string name="mirror_setup_state_done">Dovršeno</string>
+	<string name="mirror_setup_state_current">Trenutačni korak</string>
+	<string name="mirror_setup_state_pending">Još nije na redu</string>
+	<string name="mirror_setup_enable">U postavkama pristupačnosti pronađite uslugu „%1$s” i uključite je. Na nekim se telefonima nalazi u odjeljku „Preuzete aplikacije”.\n\nAko je Android blokira, vratite se ovamo.</string>
+	<string name="mirror_setup_stopped">Usluga je uključena, ali ju je sustav zaustavio. To se može dogoditi, primjerice, nakon uklanjanja svih nedavnih aplikacija s popisa. U postavkama pristupačnosti isključite uslugu „%1$s” pa je ponovno uključite.</string>
+	<string name="mirror_setup_allow">Je li Android blokirao uslugu? Otvorite „Informacije o aplikaciji” i dodirnite izbornik ⋮ u gornjem desnom kutu zaslona. Tražena stavka nije na popisu u nastavku. Dodirnite „Dopusti ograničene postavke” i potvrdite PIN-om ili otiskom prsta. Nazivi na vašem telefonu mogu se razlikovati ili biti na drugom jeziku.\n\nAko Android nije prikazao poruku da je blokirao uslugu, te stavke još nema u izborniku. Vratite se na prethodni korak i najprije pokušajte uključiti uslugu.</string>
+	<string name="mirror_setup_retry">Sada pokušajte ponovno: u postavkama pristupačnosti pronađite uslugu „%1$s” i uključite je. Android je ovaj put ne bi trebao blokirati.</string>
+	<string name="mirror_setup_adb">U odjeljku „Opcije za razvojne programere” uključite otklanjanje pogrešaka putem USB-a, povežite telefon s računalom na kojem je instaliran alat adb i na računalu izvršite ovu naredbu:</string>
+	<string name="mirror_setup_adb_note">Na telefonima Xiaomi možda ćete prvo morati uključiti „Otklanjanje pogrešaka putem USB-a (sigurnosne postavke)” u odjeljku „Opcije za razvojne programere”.\n\nUsluga se zatim automatski uključuje.</string>
+	<string name="mirror_setup_ready">U automobilu dodirnite „Pokušaj ponovno” ili pokrenite aplikaciju %1$s iz pokretača aplikacija sustava Android Auto.</string>
+	<string name="mirror_setup_open_accessibility">Otvori postavke pristupačnosti</string>
+	<string name="mirror_setup_open_info">Otvori „Informacije o aplikaciji”</string>
+	<string name="mirror_setup_copy">Kopiraj naredbu</string>
+	<string name="mirror_setup_previous">Prethodni korak</string>
+	<string name="mirror_setup_no_entry">U izborniku nema te stavke</string>
+	<string name="mirror_setup_fails">I dalje ne radi</string>
+	<string name="mirror_setup_ok">U redu</string>
+</resources>

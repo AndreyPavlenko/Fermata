@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">Phone screen</string>
+	<string name="mirror_settings_dim">Dim screen</string>
+	<string name="mirror_settings_dim_level">Dim brightness</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">Restore brightness on touch</string>
+	<string name="mirror_settings_never">Never</string>
+	<string name="mirror_settings_sec">%d s</string>
+	<string name="mirror_settings_min">%d min</string>
+	<string name="mirror_settings_keep_on">Keep screen on</string>
+	<string name="mirror_settings_rotation">Screen rotation</string>
+	<string name="mirror_settings_rotation_auto">Match car</string>
+	<string name="mirror_settings_rotation_landscape">Landscape</string>
+	<string name="mirror_settings_rotation_portrait">Portrait</string>
+	<string name="mirror_settings_off">Don\'t change</string>
+	<string name="mirror_settings_resolution">Resolution</string>
+	<string name="mirror_settings_resolution_auto">Auto (fill the car screen)</string>
+	<string name="mirror_settings_resolution_manual">Manual</string>
+	<string name="mirror_settings_width">Width</string>
+	<string name="mirror_settings_height">Height</string>
+	<string name="mirror_settings_resolution_note">Requires: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">Setup</string>
+	<string name="mirror_settings_accessibility_on">Accessibility service enabled</string>
+	<string name="mirror_settings_accessibility_off">Accessibility service disabled: required for touch input and starting apps</string>
+	<string name="mirror_settings_adb">Optional adb commands:\n\nResolution change, auto-enabling the accessibility service:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nStart without the capture prompt, also on a locked phone:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

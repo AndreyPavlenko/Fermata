@@ -1,0 +1,27 @@
+Subject: [PATCH] Add OpenSSL wrap for glib-networking TLS backend
+
+WrapDB openssl 3.0.10-1 with explicit [provide] variables: meson does not
+resolve the override_dependency() fallback from glib-networking.
+---
+diff --git a/subprojects/openssl.wrap b/subprojects/openssl.wrap
+new file mode 100644
+index 0000000..5f92b97
+--- /dev/null
++++ b/subprojects/openssl.wrap
+@@ -0,0 +1,16 @@
++[wrap-file]
++directory = openssl-3.0.10
++source_url = https://www.openssl.org/source/openssl-3.0.10.tar.gz
++source_filename = openssl-3.0.10.tar.gz
++source_hash = 1761d4f5b13a1028b9b6f3d4b8e17feb0cedc9370f6afe61d7193d2cdce83323
++source_fallback_url = https://wrapdb.mesonbuild.com/v2/openssl_3.0.10-1/get_source/openssl-3.0.10.tar.gz
++patch_filename = openssl_3.0.10-1_patch.zip
++patch_url = https://wrapdb.mesonbuild.com/v2/openssl_3.0.10-1/get_patch
++patch_fallback_url = https://github.com/mesonbuild/wrapdb/releases/download/openssl_3.0.10-1/openssl_3.0.10-1_patch.zip
++patch_hash = 2d142b7e3b1ac092cf67cb4891594c4a2d044aa92624c617a8dcbfe4f056d907
++wrapdb_version = 3.0.10-1
++
++[provide]
++libcrypto = libcrypto_dep
++libssl = libssl_dep
++openssl = openssl_dep

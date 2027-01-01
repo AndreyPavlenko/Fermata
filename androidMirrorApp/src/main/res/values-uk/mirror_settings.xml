@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">Екран телефона</string>
+	<string name="mirror_settings_dim">Затемнювати екран</string>
+	<string name="mirror_settings_dim_level">Яскравість затемненого екрана</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">Відновлювати яскравість після дотику</string>
+	<string name="mirror_settings_never">Ніколи</string>
+	<string name="mirror_settings_sec">%d с</string>
+	<string name="mirror_settings_min">%d хв</string>
+	<string name="mirror_settings_keep_on">Не вимикати екран</string>
+	<string name="mirror_settings_rotation">Орієнтація екрана</string>
+	<string name="mirror_settings_rotation_auto">Як в автомобілі</string>
+	<string name="mirror_settings_rotation_landscape">Альбомна</string>
+	<string name="mirror_settings_rotation_portrait">Книжкова</string>
+	<string name="mirror_settings_off">Не змінювати</string>
+	<string name="mirror_settings_resolution">Роздільна здатність</string>
+	<string name="mirror_settings_resolution_auto">Автоматично (на весь екран автомобіля)</string>
+	<string name="mirror_settings_resolution_manual">Вручну</string>
+	<string name="mirror_settings_width">Ширина</string>
+	<string name="mirror_settings_height">Висота</string>
+	<string name="mirror_settings_resolution_note">Потрібно виконати: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">Початкове налаштування</string>
+	<string name="mirror_settings_accessibility_on">Службу спеціальних можливостей увімкнено</string>
+	<string name="mirror_settings_accessibility_off">Службу спеціальних можливостей вимкнено: вона потрібна для сенсорного керування та запуску застосунків</string>
+	<string name="mirror_settings_adb">Необов’язкові команди adb:\n\nЗміна роздільної здатності, автоматичне ввімкнення служби спеціальних можливостей:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nЗапуск без запиту на захоплення екрана, зокрема на заблокованому телефоні:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

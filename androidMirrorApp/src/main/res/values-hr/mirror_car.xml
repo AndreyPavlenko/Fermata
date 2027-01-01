@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">Uredi</string>
+	<string name="mirror_car_settings">Postavke</string>
+	<string name="mirror_car_stop">Zaustavi</string>
+	<string name="mirror_car_phone_screen">Zaslon telefona</string>
+	<string name="mirror_car_add">Dodaj</string>
+	<string name="mirror_car_add_app">Dodaj aplikaciju</string>
+	<string name="mirror_car_remove">Ukloni prečac</string>
+	<string name="mirror_car_move_left">Pomakni ulijevo</string>
+	<string name="mirror_car_move_right">Pomakni udesno</string>
+	<string name="mirror_car_cancel">Odustani</string>
+	<string name="mirror_car_back">Natrag</string>
+	<string name="mirror_car_home">Početna</string>
+	<string name="mirror_car_retry">Pokušaj ponovno</string>
+	<string name="mirror_car_starting">Pokretanje… Na telefonu dopustite snimanje zaslona. Ako se to zatraži, otključajte telefon.</string>
+	<string name="mirror_car_no_accessibility">Na telefonu otvorite aplikaciju %1$s i slijedite upute za postavljanje. Zatim na zaslonu automobila dodirnite „Pokušaj ponovno”.</string>
+	<string name="mirror_car_accessibility_stopped">Sustav je zaustavio uslugu %1$s. U postavkama pristupačnosti telefona isključite je pa ponovno uključite. Zatim na zaslonu automobila dodirnite „Pokušaj ponovno”.</string>
+	<string name="mirror_car_denied">Zahtjev za snimanje zaslona je odbijen</string>
+</resources>

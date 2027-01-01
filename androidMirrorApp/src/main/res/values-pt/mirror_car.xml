@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">Editar atalhos</string>
+	<string name="mirror_car_settings">Definições</string>
+	<string name="mirror_car_stop">Parar</string>
+	<string name="mirror_car_phone_screen">Ecrã do telemóvel</string>
+	<string name="mirror_car_add">Adicionar</string>
+	<string name="mirror_car_add_app">Adicionar aplicação</string>
+	<string name="mirror_car_remove">Remover atalho</string>
+	<string name="mirror_car_move_left">Mover para a esquerda</string>
+	<string name="mirror_car_move_right">Mover para a direita</string>
+	<string name="mirror_car_cancel">Cancelar</string>
+	<string name="mirror_car_back">Voltar</string>
+	<string name="mirror_car_home">Início do Mirror</string>
+	<string name="mirror_car_retry">Tentar novamente</string>
+	<string name="mirror_car_starting">A iniciar… Permita a captura de ecrã no telemóvel. Desbloqueie-o se lhe for pedido.</string>
+	<string name="mirror_car_no_accessibility">Abra «%1$s» no telemóvel e siga os passos de configuração. Depois, toque em «Tentar novamente» no ecrã do carro.</string>
+	<string name="mirror_car_accessibility_stopped">O sistema parou o serviço «%1$s». Nas definições de acessibilidade do telemóvel, desative o serviço e volte a ativá-lo. Depois, toque em «Tentar novamente» no ecrã do carro.</string>
+	<string name="mirror_car_denied">Permissão para capturar o ecrã recusada</string>
+</resources>

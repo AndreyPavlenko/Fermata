@@ -1,0 +1,80 @@
+name: Build dependencies
+description: Restores the pinned dependencies from the cache, or builds them and saves them straight away
+inputs:
+  cache-name:
+    description: Identifies this set of targets, e.g. android or linux
+    required: true
+  install-paths:
+    description: Newline-separated depends/install directories to cache
+    required: true
+  tasks:
+    description: Space-separated Gradle tasks that fetch and build the dependencies
+    required: true
+runs:
+  using: composite
+  steps:
+    # Only the NDK and minSdk versions of the catalog affect the Android dependencies; other bumps must not rebuild them.
+    - name: Compute cache key
+      id: key
+      shell: bash
+      env:
+        NAME: ${{ inputs.cache-name }}
+        PINS: ${{ hashFiles('depends/deps.txt', 'depends/gst-plugins.txt', 'depends/patches/**', 'depends/build.gradle.kts') }}
+      run: |
+        android=
+        if [ "$NAME" = android ]; then
+          android=$(grep -E '^android-(ndk|minSdk) ' gradle/libs.versions.toml | sha256sum | cut -c1-16)
+        fi
+        prefix=depends-$ImageOS-$NAME-
+        echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
+        echo "key=$prefix$RUSTUP_TOOLCHAIN-$android-$PINS" >> "$GITHUB_OUTPUT"
+
+    - id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          depends/src
+          depends/work/venv
+          ${{ inputs.install-paths }}
+        key: ${{ steps.key.outputs.key }}
+        restore-keys: ${{ steps.key.outputs.key }}-
+
+    - name: Build dependencies
+      shell: bash
+      env:
+        TASKS: ${{ inputs.tasks }}
+      run: ./gradlew $TASKS -Prelease
+
+    # The tasks may build only some of the targets, so the saved key lists the installed ones.
+    # Restored dependencies skip compilation, so only a rebuild of all shows which ccache entries are stale.
+    - name: List installed dependencies
+      id: installed
+      shell: bash
+      env:
+        KEY: ${{ steps.key.outputs.key }}
+        MATCHED: ${{ steps.restore.outputs.cache-matched-key }}
+        PATHS: ${{ inputs.install-paths }}
+      run: |
+        evict=true
+        [ -z "$MATCHED" ] || evict=false
+        for path in $PATHS; do
+          if [ -d "$path" ]; then KEY+=-${path##*/}; else evict=false; fi
+        done
+        echo "key=$KEY" >> "$GITHUB_OUTPUT"
+        echo "EVICT_CCACHE=$evict" >> "$GITHUB_ENV"
+
+    # Pull request caches are of no use to other refs, and would evict main's from the shared repository limit.
+    - if: github.event_name != 'pull_request' && steps.installed.outputs.key != steps.restore.outputs.cache-matched-key
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          depends/src
+          depends/work/venv
+          ${{ inputs.install-paths }}
+        key: ${{ steps.installed.outputs.key }}
+
+    - if: github.event_name != 'pull_request' && steps.installed.outputs.key != steps.restore.outputs.cache-matched-key
+      uses: ./.github/actions/prune
+      with:
+        cache-key: ${{ steps.key.outputs.prefix }}
+        keep: ${{ steps.installed.outputs.key }}

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">Configurer le service d’accessibilité</string>
+	<string name="mirror_setup_step_enable">Activer le service</string>
+	<string name="mirror_setup_step_allow">Autoriser les paramètres restreints</string>
+	<string name="mirror_setup_step_retry">Réessayer d’activer le service</string>
+	<string name="mirror_setup_step_adb">Activer le service avec adb</string>
+	<string name="mirror_setup_step_ready">Le service est activé</string>
+	<string name="mirror_setup_state_done">Étape terminée</string>
+	<string name="mirror_setup_state_current">Étape en cours</string>
+	<string name="mirror_setup_state_pending">Étape à venir</string>
+	<string name="mirror_setup_enable">Dans les paramètres d’accessibilité, recherchez « %1$s » et activez ce service. Sur certains téléphones, il se trouve dans « Applications téléchargées ».\n\nSi Android bloque l’activation, revenez ici.</string>
+	<string name="mirror_setup_stopped">Le service est activé, mais le système l’a arrêté. Cela peut arriver, par exemple, après la fermeture de toutes les applications récentes. Dans les paramètres d’accessibilité, désactivez « %1$s », puis réactivez-le.</string>
+	<string name="mirror_setup_allow">Android a bloqué l’activation ? Ouvrez « Infos sur l’appli » et appuyez sur le menu ⋮ en haut à droite de l’écran. L’option ne figure pas dans la liste en dessous. Appuyez sur « Autoriser les paramètres restreints » et confirmez avec votre code PIN ou votre empreinte digitale. Les intitulés peuvent varier ou apparaître dans une autre langue sur votre téléphone.\n\nSi Android n’a pas affiché de message indiquant qu’il a bloqué le service, l’option n’apparaît pas encore dans le menu : revenez à l’étape précédente et essayez d’abord d’activer le service.</string>
+	<string name="mirror_setup_retry">Réessayez maintenant : dans les paramètres d’accessibilité, recherchez « %1$s » et activez ce service. Android ne devrait pas en bloquer l’activation cette fois-ci.</string>
+	<string name="mirror_setup_adb">Activez le débogage USB dans les options pour les développeurs, connectez le téléphone à un ordinateur équipé d’adb et exécutez cette commande sur l’ordinateur :</string>
+	<string name="mirror_setup_adb_note">Sur les téléphones Xiaomi, vous devrez peut-être d’abord activer « Débogage USB (paramètres de sécurité) » dans les options pour les développeurs.\n\nLe service s’active ensuite automatiquement.</string>
+	<string name="mirror_setup_ready">Dans la voiture, appuyez sur « Réessayer » ou lancez %1$s depuis le lanceur d’applications d’Android Auto.</string>
+	<string name="mirror_setup_open_accessibility">Ouvrir les paramètres d’accessibilité</string>
+	<string name="mirror_setup_open_info">Ouvrir « Infos sur l’appli »</string>
+	<string name="mirror_setup_copy">Copier la commande</string>
+	<string name="mirror_setup_previous">Étape précédente</string>
+	<string name="mirror_setup_no_entry">Cette option ne figure pas dans le menu</string>
+	<string name="mirror_setup_fails">Cela ne fonctionne toujours pas</string>
+	<string name="mirror_setup_ok">OK</string>
+</resources>

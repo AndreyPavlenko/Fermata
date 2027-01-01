@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">スマートフォンの画面</string>
+	<string name="mirror_settings_dim">画面を暗くする</string>
+	<string name="mirror_settings_dim_level">暗くしたときの明るさ</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">タッチ後に元の明るさを保つ時間</string>
+	<string name="mirror_settings_never">元に戻さない</string>
+	<string name="mirror_settings_sec">%d秒</string>
+	<string name="mirror_settings_min">%d分</string>
+	<string name="mirror_settings_keep_on">画面を常時点灯</string>
+	<string name="mirror_settings_rotation">画面の向き</string>
+	<string name="mirror_settings_rotation_auto">車載画面に合わせる</string>
+	<string name="mirror_settings_rotation_landscape">横向き</string>
+	<string name="mirror_settings_rotation_portrait">縦向き</string>
+	<string name="mirror_settings_off">変更しない</string>
+	<string name="mirror_settings_resolution">解像度</string>
+	<string name="mirror_settings_resolution_auto">自動（車載画面いっぱいに表示）</string>
+	<string name="mirror_settings_resolution_manual">手動</string>
+	<string name="mirror_settings_width">幅</string>
+	<string name="mirror_settings_height">高さ</string>
+	<string name="mirror_settings_resolution_note">次のコマンドの実行が必要です：adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">初期設定</string>
+	<string name="mirror_settings_accessibility_on">ユーザー補助サービスは有効です。</string>
+	<string name="mirror_settings_accessibility_off">ユーザー補助サービスが無効です。タッチ操作とアプリの起動に必要です。</string>
+	<string name="mirror_settings_adb">任意のadbコマンド：\n\n解像度の変更とユーザー補助サービスの自動有効化を許可：\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nスマートフォンのロック中も含め、画面キャプチャの許可を毎回求めずに開始：\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

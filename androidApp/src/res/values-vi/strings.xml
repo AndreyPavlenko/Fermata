@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Fermata</string>
+    <string name="media_service_name">Dịch vụ đa phương tiện Fermata</string>
+    <string name="mediastore_folders">Thư mục</string>
+    <string name="mediastore_albums">Album</string>
+    <string name="mediastore_artists">Nghệ sĩ</string>
+    <string name="mediastore_tracks">Bản nhạc</string>
+    <string name="mediastore_videos">Video</string>
+    <string name="mediastore_unknown">Không rõ</string>
+    <string name="mediastore_empty">Không tìm thấy nội dung đa phương tiện</string>
+    <string name="mediastore_no_permission">Ứng dụng cần quyền truy cập các tệp đa phương tiện</string>
+    <string name="mediastore_grant">Cấp quyền truy cập</string>
+    <string name="downloads">Nội dung tải xuống</string>
+    <string name="download_cancel">Hủy</string>
+    <plurals name="downloads_active">
+        <item quantity="other">%d mục tải xuống</item>
+    </plurals>
+</resources>

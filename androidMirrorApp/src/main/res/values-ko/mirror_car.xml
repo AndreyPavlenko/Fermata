@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">수정</string>
+	<string name="mirror_car_settings">설정</string>
+	<string name="mirror_car_stop">미러링 중지</string>
+	<string name="mirror_car_phone_screen">휴대전화 화면</string>
+	<string name="mirror_car_add">추가</string>
+	<string name="mirror_car_add_app">앱 추가</string>
+	<string name="mirror_car_remove">바로가기 제거</string>
+	<string name="mirror_car_move_left">왼쪽으로 이동</string>
+	<string name="mirror_car_move_right">오른쪽으로 이동</string>
+	<string name="mirror_car_cancel">취소</string>
+	<string name="mirror_car_back">뒤로</string>
+	<string name="mirror_car_home">홈</string>
+	<string name="mirror_car_retry">다시 시도</string>
+	<string name="mirror_car_starting">시작 중… 휴대전화에서 화면 캡처를 허용하세요. 잠금 해제를 요청하면 잠금을 해제하세요.</string>
+	<string name="mirror_car_no_accessibility">휴대전화에서 ‘%1$s’ 앱을 열고 안내에 따라 설정한 다음 차량 화면에서 ‘다시 시도’를 탭하세요.</string>
+	<string name="mirror_car_accessibility_stopped">시스템이 ‘%1$s’ 서비스를 중지했습니다. 휴대전화의 접근성 설정에서 서비스를 껐다가 다시 켠 다음 차량 화면에서 ‘다시 시도’를 탭하세요.</string>
+	<string name="mirror_car_denied">화면 캡처 요청이 거부되었습니다.</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">Configurați serviciul de accesibilitate</string>
+	<string name="mirror_setup_step_enable">Activați serviciul</string>
+	<string name="mirror_setup_step_allow">Permiteți setările restricționate</string>
+	<string name="mirror_setup_step_retry">Activați din nou serviciul</string>
+	<string name="mirror_setup_step_adb">Activați serviciul cu adb</string>
+	<string name="mirror_setup_step_ready">Serviciul este activat</string>
+	<string name="mirror_setup_state_done">Pas finalizat</string>
+	<string name="mirror_setup_state_current">Pas curent</string>
+	<string name="mirror_setup_state_pending">Pas în așteptare</string>
+	<string name="mirror_setup_enable">În setările de accesibilitate, găsiți serviciul „%1$s” și activați-l. Pe unele telefoane se află în secțiunea „Aplicații descărcate”.\n\nDacă Android îl blochează, reveniți aici.</string>
+	<string name="mirror_setup_stopped">Serviciul este activat, dar sistemul l-a oprit. Acest lucru se poate întâmpla, de exemplu, la închiderea tuturor aplicațiilor recente. În setările de accesibilitate, dezactivați serviciul „%1$s” și activați-l din nou.</string>
+	<string name="mirror_setup_allow">Android a blocat serviciul? Deschideți „Informații despre aplicație” și atingeți meniul ⋮ din colțul din dreapta sus al ecranului. Opțiunea nu se află în lista de mai jos. Atingeți „Permiteți setările restricționate” și confirmați cu codul PIN sau cu amprenta. Pe telefonul dvs., denumirile pot fi diferite sau în altă limbă.\n\nDacă Android nu a afișat un mesaj că a blocat serviciul, opțiunea nu apare încă în meniu. Reveniți la pasul anterior și încercați mai întâi să activați serviciul.</string>
+	<string name="mirror_setup_retry">Încercați din nou: în setările de accesibilitate, găsiți serviciul „%1$s” și activați-l. De data aceasta, Android nu ar trebui să îl blocheze.</string>
+	<string name="mirror_setup_adb">Activați „Depanare USB” în „Opțiuni pentru dezvoltatori”, conectați telefonul la un computer pe care este instalat adb și rulați pe computer comanda următoare:</string>
+	<string name="mirror_setup_adb_note">Pe telefoanele Xiaomi poate fi necesar să activați mai întâi „Depanare USB (Setări de securitate)” în „Opțiuni pentru dezvoltatori”.\n\nServiciul se activează apoi automat.</string>
+	<string name="mirror_setup_ready">Mergeți la mașină și atingeți „Reîncercați” sau porniți %1$s din lansatorul de aplicații Android Auto.</string>
+	<string name="mirror_setup_open_accessibility">Deschideți setările de accesibilitate</string>
+	<string name="mirror_setup_open_info">Deschideți „Informații despre aplicație”</string>
+	<string name="mirror_setup_copy">Copiați comanda</string>
+	<string name="mirror_setup_previous">Pasul anterior</string>
+	<string name="mirror_setup_no_entry">Opțiunea nu apare în meniu</string>
+	<string name="mirror_setup_fails">Tot nu funcționează</string>
+	<string name="mirror_setup_ok">OK</string>
+</resources>

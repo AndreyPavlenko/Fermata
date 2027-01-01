@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">កែសម្រួល</string>
+	<string name="mirror_car_settings">ការកំណត់</string>
+	<string name="mirror_car_stop">បញ្ឈប់</string>
+	<string name="mirror_car_phone_screen">អេក្រង់ទូរសព្ទ</string>
+	<string name="mirror_car_add">បន្ថែម</string>
+	<string name="mirror_car_add_app">បន្ថែមកម្មវិធី</string>
+	<string name="mirror_car_remove">ដកផ្លូវកាត់ចេញ</string>
+	<string name="mirror_car_move_left">ផ្លាស់ទីទៅឆ្វេង</string>
+	<string name="mirror_car_move_right">ផ្លាស់ទីទៅស្ដាំ</string>
+	<string name="mirror_car_cancel">បោះបង់</string>
+	<string name="mirror_car_back">ថយក្រោយ</string>
+	<string name="mirror_car_home">អេក្រង់ដើម</string>
+	<string name="mirror_car_retry">ព្យាយាមម្ដងទៀត</string>
+	<string name="mirror_car_starting">កំពុងចាប់ផ្ដើម… សូមអនុញ្ញាតឱ្យថតអេក្រង់លើទូរសព្ទ ហើយដោះសោទូរសព្ទបើមានសំណើ</string>
+	<string name="mirror_car_no_accessibility">សូមបើក %1$s លើទូរសព្ទ ហើយធ្វើតាមការណែនាំ រួចប៉ះ «ព្យាយាមម្ដងទៀត» លើអេក្រង់រថយន្ត</string>
+	<string name="mirror_car_accessibility_stopped">ប្រព័ន្ធបានបញ្ឈប់សេវា %1$s។ ក្នុងការកំណត់មធ្យោបាយងាយស្រួលលើទូរសព្ទ សូមបិទសេវានេះ ហើយបើកវិញ រួចប៉ះ «ព្យាយាមម្ដងទៀត» លើអេក្រង់រថយន្ត</string>
+	<string name="mirror_car_denied">សំណើសុំសិទ្ធិថតអេក្រង់ត្រូវបានបដិសេធ</string>
+</resources>

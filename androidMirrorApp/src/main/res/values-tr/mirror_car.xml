@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">Kısayolları düzenle</string>
+	<string name="mirror_car_settings">Ayarlar</string>
+	<string name="mirror_car_stop">Durdur</string>
+	<string name="mirror_car_phone_screen">Telefon ekranı</string>
+	<string name="mirror_car_add">Ekle</string>
+	<string name="mirror_car_add_app">Uygulama ekle</string>
+	<string name="mirror_car_remove">Kısayolu kaldır</string>
+	<string name="mirror_car_move_left">Sola taşı</string>
+	<string name="mirror_car_move_right">Sağa taşı</string>
+	<string name="mirror_car_cancel">İptal</string>
+	<string name="mirror_car_back">Geri</string>
+	<string name="mirror_car_home">Ana ekran</string>
+	<string name="mirror_car_retry">Tekrar dene</string>
+	<string name="mirror_car_starting">Başlatılıyor… Telefonda ekran yakalamaya izin verin. İstenirse telefonun kilidini açın.</string>
+	<string name="mirror_car_no_accessibility">Telefonda %1$s uygulamasını açıp kurulum adımlarını izleyin. Ardından araç ekranında “Tekrar dene” düğmesine dokunun.</string>
+	<string name="mirror_car_accessibility_stopped">Sistem %1$s hizmetini durdurdu. Telefonun erişilebilirlik ayarlarında hizmeti kapatıp tekrar açın. Ardından araç ekranında “Tekrar dene” düğmesine dokunun.</string>
+	<string name="mirror_car_denied">Ekran yakalama izni reddedildi</string>
+</resources>

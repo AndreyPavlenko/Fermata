@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Wed, 11 Nov 2026 19:20:00 +0000
+Subject: [PATCH] adaptivedemux2: release requests on downloadhelper stop
+
+Stopping during a download left in_use set until a completion callback
+that runs only on the restarted loop. A playlist reload in between
+hit the in_use assertion in download_request_set_uri().
+---
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/downloadhelper.c b/subprojects/gst-plugins-good/ext/adaptivedemux2/downloadhelper.c
+index 6dd53abac..eb285dc84 100644
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/downloadhelper.c
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/downloadhelper.c
+@@ -59,6 +59,9 @@ struct DownloadHelperTransfer
+   gboolean blocking;
+   gboolean complete;
+   gboolean progress_pending;
++  /* Released by downloadhelper_stop(); the late completion must not touch
++   * the request, which may already be resubmitted */
++  gboolean stopped;
+ 
+   GCond cond;
+ 
+@@ -106,7 +109,7 @@ transfer_completion_cb (gpointer src_object, GAsyncResult * res,
+   DownloadHelperTransfer *transfer = g_task_get_task_data ((GTask *) res);
+   DownloadRequest *request = transfer->request;
+ 
+-  if (transfer->blocking)
++  if (transfer->blocking || transfer->stopped)
+     return;
+ 
+   download_request_lock (request);
+@@ -1106,6 +1109,7 @@ downloadhelper_stop (DownloadHelper * dh)
+     request->in_use = FALSE;
+     download_request_unlock (request);
+ 
++    transfer->stopped = TRUE;
+     g_cancellable_cancel (g_task_get_cancellable (transfer_task));
+     g_task_return_error_if_cancelled (transfer_task);
+     g_object_unref (transfer_task);
+@@ -1118,8 +1122,11 @@ downloadhelper_stop (DownloadHelper * dh)
+ 
+     download_request_lock (request);
+     request->state = DOWNLOAD_REQUEST_STATE_CANCELLED;
++    /* The completion callback that clears it never runs on the stopped loop */
++    request->in_use = FALSE;
+     download_request_unlock (request);
+ 
++    transfer->stopped = TRUE;
+     transfer->complete = TRUE;
+     if (transfer->blocking)
+       g_cond_broadcast (&transfer->cond);

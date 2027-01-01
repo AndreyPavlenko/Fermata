@@ -1,0 +1,42 @@
+name: Lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pre-commit:
+    # clang-format's output depends on its version, which this release pins to 18.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install tools
+        env:
+          KTLINT_VERSION: 1.8.0
+          KTLINT_SHA256: a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-format cmake-format libxml2-utils pre-commit
+          ktlint="$RUNNER_TEMP/ktlint"
+          curl -fsSL --retry 3 -o "$ktlint" "https://github.com/pinterest/ktlint/releases/download/$KTLINT_VERSION/ktlint"
+          sha256sum -c <<< "$KTLINT_SHA256  $ktlint"
+          sudo install -m 755 "$ktlint" /usr/local/bin/ktlint
+
+      # Distribution tools, not the runner image's own versions.
+      - name: Run pre-commit hooks
+        run: |
+          export PATH="/usr/bin:$PATH"
+          clang-format --version
+          pre-commit run --all-files --show-diff-on-failure

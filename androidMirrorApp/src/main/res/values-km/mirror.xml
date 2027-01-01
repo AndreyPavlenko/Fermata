@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_notification">កំពុងបង្ហាញអេក្រង់ទូរសព្ទលើអេក្រង់រថយន្ត</string>
+    <string name="mirror_stop">បញ្ឈប់</string>
+    <string name="mirror_err_consent">មិនអាចបើកសំណើសុំសិទ្ធិថតអេក្រង់បានទេ</string>
+</resources>

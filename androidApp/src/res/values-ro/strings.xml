@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Fermata</string>
+    <string name="media_service_name">Serviciul media Fermata</string>
+    <string name="mediastore_folders">Dosare</string>
+    <string name="mediastore_albums">Albume</string>
+    <string name="mediastore_artists">Artiști</string>
+    <string name="mediastore_tracks">Piese</string>
+    <string name="mediastore_videos">Videoclipuri</string>
+    <string name="mediastore_unknown">Necunoscut</string>
+    <string name="mediastore_empty">Nu s-au găsit fișiere media</string>
+    <string name="mediastore_no_permission">Este necesar accesul la fișierele media</string>
+    <string name="mediastore_grant">Acordați acces</string>
+    <string name="downloads">Descărcări</string>
+    <string name="download_cancel">Anulați</string>
+    <plurals name="downloads_active">
+        <item quantity="one">%d descărcare</item>
+        <item quantity="few">%d descărcări</item>
+        <item quantity="other">%d de descărcări</item>
+    </plurals>
+</resources>

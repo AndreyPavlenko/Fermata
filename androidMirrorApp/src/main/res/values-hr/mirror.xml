@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_notification">Zaslon telefona zrcali se na zaslonu automobila</string>
+    <string name="mirror_stop">Zaustavi</string>
+    <string name="mirror_err_consent">Nije bilo moguće zatražiti dopuštenje za snimanje zaslona</string>
+</resources>

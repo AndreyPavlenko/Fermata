@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Fri, 25 Dec 2026 19:00:00 +0000
+Subject: [PATCH] matroskademux: keep the target of a push mode seek
+
+A seek comes once per source pad, e.g. through the video and the text input of
+a subtitle overlay. The copies were dropped only between the arrival of
+upstream's segment and the first block. An earlier copy seeked upstream again,
+but the first segment had consumed the requested time: the second one started
+at the keyframe, however accurate the seek. The same happened to another seek
+that came before the segment of the previous one.
+---
+diff --git a/subprojects/gst-plugins-good/gst/matroska/matroska-demux.c b/subprojects/gst-plugins-good/gst/matroska/matroska-demux.c
+index e6253a3..3eb044f 100644
+--- a/subprojects/gst-plugins-good/gst/matroska/matroska-demux.c
++++ b/subprojects/gst-plugins-good/gst/matroska/matroska-demux.c
+@@ -3287,12 +3287,19 @@ finish:
+     if (GST_CLOCK_TIME_IS_VALID (stop))
+       demux->requested_seek_duration = stop - cur;
+     demux->seek_offset = entry->pos + demux->common.ebml_segment_start;
++    /* not only once upstream's segment arrives: another source pad's copy of
++     * the seek may come first */
++    demux->segment_seqnum = seqnum;
+     GST_OBJECT_UNLOCK (demux);
+     /* need to seek to cluster start to pick up cluster time */
+     /* upstream takes care of flushing and all that
+      * ... and newsegment event handling takes care of the rest */
+-    return perform_seek_to_offset (demux, rate,
+-        entry->pos + demux->common.ebml_segment_start, seqnum, flags);
++    if (perform_seek_to_offset (demux, rate,
++            entry->pos + demux->common.ebml_segment_start, seqnum, flags))
++      return TRUE;
++    /* the copies fail as well */
++    demux->segment_seqnum = 0;
++    return FALSE;
+   }
+ 
+ exit:
+@@ -5354,7 +5361,6 @@ gst_matroska_demux_parse_blockgroup_or_simpleblock (GstMatroskaDemux *
+         gst_event_set_seqnum (segment_event, demux->segment_seqnum);
+       gst_matroska_demux_send_event (demux, segment_event);
+       demux->need_segment = FALSE;
+-      demux->segment_seqnum = 0;
+     }
+ 
+     /* send pending codec data headers for all streams,
+@@ -7049,8 +7055,7 @@ gst_matroska_demux_handle_sink_event (GstPad * pad, GstObject * parent,
+       } else {
+         GST_DEBUG_OBJECT (demux, "unexpected segment position");
+       }
+-      demux->requested_seek_time = GST_CLOCK_TIME_NONE;
+-      demux->seek_offset = -1;
++      /* keep both: this may be the segment of the previous seek */
+       demux->current_seek_range = NULL; /* We need to re-check the seek index ranges after restarting */
+       GST_OBJECT_UNLOCK (demux);
+     exit:
+-- 
+2.45.2

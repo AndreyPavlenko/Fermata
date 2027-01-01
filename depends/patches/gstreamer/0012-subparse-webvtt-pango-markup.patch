@@ -1,0 +1,87 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Fri, 27 Nov 2026 00:30:00 +0000
+Subject: [PATCH] subparse: emit valid Pango markup for WebVTT
+
+WebVTT c, v, ruby and rt tags and class annotations were passed through
+as pango-markup. Pango rejects the whole cue, so no subtitle is shown.
+Keep only i, b and u without annotations, as for SubRip.
+---
+diff --git a/subprojects/gst-plugins-base/gst/subparse/gstsubparse.c b/subprojects/gst-plugins-base/gst/subparse/gstsubparse.c
+index 9453bae59..7014d9ebd 100644
+--- a/subprojects/gst-plugins-base/gst/subparse/gstsubparse.c
++++ b/subprojects/gst-plugins-base/gst/subparse/gstsubparse.c
+@@ -42,8 +42,6 @@
+ 
+ #define DEFAULT_ENCODING   NULL
+ static const gchar *allowed_srt_tags[] = { "i", "b", "u", NULL };
+-static const gchar *allowed_vtt_tags[] =
+-    { "i", "b", "c", "u", "v", "ruby", "rt", NULL };
+ 
+ enum
+ {
+@@ -1551,8 +1549,10 @@ gst_sub_parse_format_autodetect (GstSubParse * self)
+       return gst_caps_new_simple ("text/x-raw",
+           "format", G_TYPE_STRING, "utf8", NULL);
+     case GST_SUB_PARSE_FORMAT_VTT:
+-      self->state.allowed_tags = (gpointer) allowed_vtt_tags;
+-      self->state.allows_tag_attributes = TRUE;
++      /* The WebVTT c, v, ruby and rt tags and class annotations are not valid
++       * Pango markup, so only keep the SubRip tags and drop the others */
++      self->state.allowed_tags = (gpointer) allowed_srt_tags;
++      self->state.allows_tag_attributes = FALSE;
+       self->parse_line = parse_webvtt;
+       return gst_caps_new_simple ("text/x-raw",
+           "format", G_TYPE_STRING, "pango-markup", NULL);
+diff --git a/subprojects/gst-plugins-base/tests/check/elements/subparse.c b/subprojects/gst-plugins-base/tests/check/elements/subparse.c
+index 8b7f08a86..04b4d8ed2 100644
+--- a/subprojects/gst-plugins-base/tests/check/elements/subparse.c
++++ b/subprojects/gst-plugins-base/tests/check/elements/subparse.c
+@@ -491,24 +491,24 @@ GST_START_TEST (test_webvtt)
+     ,
+     {
+           "1\n00:00:01.000 --> 00:00:02.000\n<v Spoke>Live long and prosper\n\n",
+-        1 * GST_SECOND, 2 * GST_SECOND, "<v Spoke>Live long and prosper</v>"}
++        1 * GST_SECOND, 2 * GST_SECOND, "Live long and prosper"}
+     ,
+     {
+           "1\n00:00:01.000 --> 00:00:02.000\n<v The Joker>HAHAHA\n\n",
+-        1 * GST_SECOND, 2 * GST_SECOND, "<v The Joker>HAHAHA</v>"}
++        1 * GST_SECOND, 2 * GST_SECOND, "HAHAHA"}
+     ,
+     {
+           "1\n00:00:01.000 --> 00:00:02.000\n<c.someclass>some text\n\n",
+-        1 * GST_SECOND, 2 * GST_SECOND, "<c.someclass>some text</c>"}
++        1 * GST_SECOND, 2 * GST_SECOND, "some text"}
+     ,
+     {
+           "1\n00:00:01.000 --> 00:00:02.000\n<b.loud>some text\n\n",
+-        1 * GST_SECOND, 2 * GST_SECOND, "<b.loud>some text</b>"}
++        1 * GST_SECOND, 2 * GST_SECOND, "<b>some text</b>"}
+     ,
+     {
+           "1\n00:00:01.000 --> 00:00:02.000\n<ruby>base text<rt>annotation</rt></ruby>\n\n",
+           1 * GST_SECOND, 2 * GST_SECOND,
+-        "<ruby>base text<rt>annotation</rt></ruby>"}
++        "base textannotation"}
+     ,
+     {
+           "1\n00:00:01.000 --> 00:00:03.000\nOne... <00:00:00,200>Two... <00:00:00,500>Three...\n\n",
+@@ -535,14 +535,14 @@ GST_START_TEST (test_webvtt)
+     ,
+   };
+ 
+-  /* Tests with a wrong multi-character closing tags before the end of the line */
++  /* Tests with unsupported and wrong closing tags before the end of the line */
+   SubParseInputChunk webvtt_input3[] = {
+     {
+           "1\n00:00:00,000 --> 00:00:01,000\n<ruby>Hello!</ruby>World!\n\n",
+-        0 * GST_SECOND, 1 * GST_SECOND, "<ruby>Hello!</ruby>World!"},
++        0 * GST_SECOND, 1 * GST_SECOND, "Hello!World!"},
+     {
+           "1\n00:00:01,000 --> 00:00:02,000\n<ruby>Hello!</i></ruby>World!\n\n",
+-        1 * GST_SECOND, 2 * GST_SECOND, "<ruby>Hello!</ruby>World!"}
++        1 * GST_SECOND, 2 * GST_SECOND, "Hello!World!"}
+     ,
+     {
+           "1\n00:00:02,000 --> 00:00:03,000\n<i>World!</ruby></i>Hello!\n\n",

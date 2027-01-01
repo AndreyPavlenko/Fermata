@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_notification">Wyświetlanie ekranu telefonu w samochodzie</string>
+    <string name="mirror_stop">Zatrzymaj</string>
+    <string name="mirror_err_consent">Nie udało się wyświetlić prośby o zgodę na przechwytywanie ekranu</string>
+</resources>

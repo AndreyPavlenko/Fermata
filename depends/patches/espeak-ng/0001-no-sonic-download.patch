@@ -1,0 +1,14 @@
+Do not download sonic at configure time when it is disabled.
+
+diff --git a/cmake/deps.cmake b/cmake/deps.cmake
+--- a/cmake/deps.cmake
++++ b/cmake/deps.cmake
+@@ -15,7 +15,7 @@
+ endif(MBROLA_BIN)
+ if (SONIC_LIB AND SONIC_INC)
+   set(HAVE_LIBSONIC ON)
+-else()
++elseif(NOT DEFINED USE_LIBSONIC OR USE_LIBSONIC)
+   FetchContent_Declare(sonic-git
+     GIT_REPOSITORY https://github.com/waywardgeek/sonic.git
+     GIT_TAG fbf75c3d6d846bad3bb3d456cbc5d07d9fd8c104

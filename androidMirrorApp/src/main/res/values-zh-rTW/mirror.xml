@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_notification">正在將手機畫面鏡像顯示於車機螢幕</string>
+    <string name="mirror_stop">停止鏡像顯示</string>
+    <string name="mirror_err_consent">無法提出螢幕擷取權限要求</string>
+</resources>

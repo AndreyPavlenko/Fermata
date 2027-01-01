@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">إعداد خدمة تسهيل الاستخدام</string>
+	<string name="mirror_setup_step_enable">تفعيل الخدمة</string>
+	<string name="mirror_setup_step_allow">السماح بالإعدادات المحظورة</string>
+	<string name="mirror_setup_step_retry">محاولة تفعيل الخدمة مجددًا</string>
+	<string name="mirror_setup_step_adb">تفعيل الخدمة باستخدام adb</string>
+	<string name="mirror_setup_step_ready">الخدمة مفعّلة</string>
+	<string name="mirror_setup_state_done">مكتملة</string>
+	<string name="mirror_setup_state_current">الخطوة الحالية</string>
+	<string name="mirror_setup_state_pending">لم تبدأ بعد</string>
+	<string name="mirror_setup_enable">في إعدادات تسهيل الاستخدام، ابحث عن خدمة «%1$s» وفعّلها. في بعض الهواتف، ستجدها ضمن «التطبيقات التي تم تنزيلها».\n\nإذا منع Android تفعيلها، فعُد إلى هنا.</string>
+	<string name="mirror_setup_stopped">الخدمة مفعّلة لكن النظام أوقفها. قد يحدث ذلك مثلًا عند إغلاق جميع التطبيقات الأخيرة. في إعدادات تسهيل الاستخدام، عطّل خدمة «%1$s» ثم أعد تفعيلها.</string>
+	<string name="mirror_setup_allow">هل منع Android تفعيل الخدمة؟ افتح «معلومات التطبيق» وانقر على قائمة ⋮ في الزاوية العلوية من الشاشة. لن تجد الخيار في القائمة أدناه. انقر على «السماح بالإعدادات المحظورة» وأكّد هويتك برقم التعريف الشخصي أو بصمة إصبعك. قد تختلف التسميات على هاتفك أو تظهر بلغة أخرى.\n\nإذا لم يعرض Android رسالة تفيد بأنه منع تفعيل الخدمة، فلن يظهر هذا الخيار في القائمة بعد. عُد إلى الخطوة السابقة وحاول تفعيل الخدمة أولًا.</string>
+	<string name="mirror_setup_retry">حاول مجددًا الآن: في إعدادات تسهيل الاستخدام، ابحث عن خدمة «%1$s» وفعّلها. من المفترض ألّا يمنع Android تفعيلها هذه المرة.</string>
+	<string name="mirror_setup_adb">فعّل «تصحيح أخطاء USB» في «خيارات المطوّرين»، ثم وصّل الهاتف بجهاز كمبيوتر مثبّت عليه adb ونفّذ الأمر التالي على الكمبيوتر:</string>
+	<string name="mirror_setup_adb_note">قد تحتاج على هواتف Xiaomi إلى تفعيل «تصحيح أخطاء USB (إعدادات الأمان)» أولًا في «خيارات المطوّرين».\n\nبعد ذلك تُفعّل الخدمة تلقائيًا.</string>
+	<string name="mirror_setup_ready">انتقل إلى السيارة وانقر على «إعادة المحاولة» على شاشتها، أو شغّل %1$s من مشغّل تطبيقات Android Auto.</string>
+	<string name="mirror_setup_open_accessibility">فتح إعدادات تسهيل الاستخدام</string>
+	<string name="mirror_setup_open_info">فتح معلومات التطبيق</string>
+	<string name="mirror_setup_copy">نسخ الأمر</string>
+	<string name="mirror_setup_previous">الخطوة السابقة</string>
+	<string name="mirror_setup_no_entry">لا أجد هذا الخيار في القائمة</string>
+	<string name="mirror_setup_fails">ما زالت الخدمة لا تعمل</string>
+	<string name="mirror_setup_ok">موافق</string>
+</resources>

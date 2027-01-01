@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Mon, 14 Dec 2026 01:00:00 +0000
+Subject: [PATCH] hlsdemux2: post the variant list of the master playlist
+
+hlsdemux2 exposes only the current variant as a stream. Post element
+message "fermata-hls-variants" with a "variants" list of "variant"
+structures (bandwidth, width, height, codecs, name), so the application
+can list them and pin one through min-bitrate and max-bitrate.
+---
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.c b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.c
+index 4f0d4e21c..8cbd979d9 100644
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.c
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.c
+@@ -712,6 +712,35 @@ gst_hls_demux_process_initial_manifest (GstAdaptiveDemux * demux,
+     return FALSE;
+   }
+ 
++  /* Only the current variant is exposed as a stream: post them all, so the
++   * application can list them and pin one through min/max-bitrate */
++  if (!hlsdemux->master->is_simple && hlsdemux->master->variants != NULL) {
++    GValue variants = G_VALUE_INIT;
++    GstStructure *s;
++    GList *l;
++
++    g_value_init (&variants, GST_TYPE_LIST);
++    for (l = hlsdemux->master->variants; l != NULL; l = l->next) {
++      GstHLSVariantStream *v = l->data;
++      GValue item = G_VALUE_INIT;
++
++      if (v->iframe)
++        continue;
++      g_value_init (&item, GST_TYPE_STRUCTURE);
++      g_value_take_boxed (&item, gst_structure_new ("variant",
++              "bandwidth", G_TYPE_INT, v->bandwidth,
++              "width", G_TYPE_INT, v->width,
++              "height", G_TYPE_INT, v->height,
++              "codecs", G_TYPE_STRING, v->codecs ? v->codecs : "",
++              "name", G_TYPE_STRING, v->name ? v->name : "", NULL));
++      gst_value_list_append_and_take_value (&variants, &item);
++    }
++    s = gst_structure_new_empty ("fermata-hls-variants");
++    gst_structure_take_value (s, "variants", &variants);
++    gst_element_post_message (GST_ELEMENT_CAST (hlsdemux),
++        gst_message_new_element (GST_OBJECT_CAST (hlsdemux), s));
++  }
++
+   if (hlsdemux->master->is_simple) {
+     simple_media_playlist =
+         gst_hls_media_playlist_parse (playlist, GST_CLOCK_TIME_NONE,

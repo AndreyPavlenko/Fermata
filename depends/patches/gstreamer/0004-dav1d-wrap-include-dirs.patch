@@ -1,0 +1,30 @@
+Subject: [PATCH] dav1d wrap: export include root for <dav1d/dav1d.h> users
+
+dav1d_dep only exposes include/dav1d, so FFmpeg's libdav1d decoder
+(#include <dav1d/dav1d.h>) fails to build against the subproject.
+---
+diff --git a/subprojects/dav1d.wrap b/subprojects/dav1d.wrap
+--- a/subprojects/dav1d.wrap
++++ b/subprojects/dav1d.wrap
+@@ -4,6 +4,7 @@ source_url = https://download.videolan.org/pub/videolan/dav1d/1.4.1/dav1d-1.4.1.tar.xz
+ source_filename = dav1d-1.4.1.tar.xz
+ source_fallback_url = https://gstreamer.freedesktop.org/src/mirror/dav1d-1.4.1.tar.xz
+ source_hash = 8d407dd5fe7986413c937b14e67f36aebd06e1fa5cfec679d10e548476f2d5f8
++diff_files = dav1d-include-dirs.patch
+ 
+ [provide]
+ dav1d = dav1d_dep
+diff --git a/subprojects/packagefiles/dav1d-include-dirs.patch b/subprojects/packagefiles/dav1d-include-dirs.patch
+new file mode 100644
+--- /dev/null
++++ b/subprojects/packagefiles/dav1d-include-dirs.patch
+@@ -0,0 +1,9 @@
++--- a/src/meson.build
+++++ b/src/meson.build
++@@ -364,3 +364,3 @@
++ dav1d_dep = declare_dependency(link_with: libdav1d,
++-    include_directories : include_directories('../include/dav1d')
+++    include_directories : include_directories('../include', '../include/dav1d')
++ )
++ 
++ #

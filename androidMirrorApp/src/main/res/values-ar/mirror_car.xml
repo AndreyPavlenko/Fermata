@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">تعديل الاختصارات</string>
+	<string name="mirror_car_settings">الإعدادات</string>
+	<string name="mirror_car_stop">إيقاف</string>
+	<string name="mirror_car_phone_screen">شاشة الهاتف</string>
+	<string name="mirror_car_add">إضافة</string>
+	<string name="mirror_car_add_app">إضافة تطبيق</string>
+	<string name="mirror_car_remove">إزالة الاختصار</string>
+	<string name="mirror_car_move_left">نقل إلى اليسار</string>
+	<string name="mirror_car_move_right">نقل إلى اليمين</string>
+	<string name="mirror_car_cancel">إلغاء</string>
+	<string name="mirror_car_back">رجوع</string>
+	<string name="mirror_car_home">الرئيسية</string>
+	<string name="mirror_car_retry">إعادة المحاولة</string>
+	<string name="mirror_car_starting">جارٍ البدء… اسمح بالتقاط الشاشة على الهاتف وافتح قفله إذا طُلب منك ذلك</string>
+	<string name="mirror_car_no_accessibility">افتح %1$s على الهاتف واتّبع خطوات الإعداد، ثم انقر على «إعادة المحاولة» على شاشة السيارة</string>
+	<string name="mirror_car_accessibility_stopped">أوقف النظام خدمة %1$s. عطّل الخدمة ثم أعد تفعيلها في إعدادات تسهيل الاستخدام على الهاتف، ثم انقر على «إعادة المحاولة» على شاشة السيارة</string>
+	<string name="mirror_car_denied">رُفض الإذن بالتقاط الشاشة</string>
+</resources>

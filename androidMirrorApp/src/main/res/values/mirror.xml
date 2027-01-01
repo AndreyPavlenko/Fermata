@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_notification">Mirroring the screen to the car</string>
+    <string name="mirror_stop">Stop</string>
+    <string name="mirror_err_consent">Failed to request the screen capture</string>
+</resources>

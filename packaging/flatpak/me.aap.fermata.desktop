@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Fermata
+Comment=Media player
+Exec=fermata %u
+Icon=me.aap.fermata
+Terminal=false
+MimeType=x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/rtsp;x-scheme-handler/rtsps;
+Categories=AudioVideo;Video;Player;
+StartupWMClass=me-aap-fermata-MainKt

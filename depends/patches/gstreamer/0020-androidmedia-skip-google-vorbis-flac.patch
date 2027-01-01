@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Thu, 24 Dec 2026 15:00:00 +0000
+Subject: [PATCH] androidmedia: skip Google's Vorbis and FLAC decoders
+
+c2.android.vorbis.decoder is the renamed OMX.google.vorbis.decoder, which is
+skipped as broken. The FLAC decoder, under both names, expects csd-0 to start
+with "fLaC", but gets the Ogg mapping header of flacparse and fails at once.
+vorbisdec and flacdec decode both.
+---
+diff --git a/subprojects/gst-plugins-bad/sys/androidmedia/gstamc.c b/subprojects/gst-plugins-bad/sys/androidmedia/gstamc.c
+index 949f662..66f8920 100644
+--- a/subprojects/gst-plugins-bad/sys/androidmedia/gstamc.c
++++ b/subprojects/gst-plugins-bad/sys/androidmedia/gstamc.c
+@@ -318,9 +318,13 @@ scan_codecs (GstPlugin * plugin)
+ 
+     /* FIXME:
+      *   - Vorbis: Generates clicks for multi-channel streams
++     *   - FLAC: Fails on the Ogg mapping header that flacparse puts first
+      *   - *Law: Generates output with too low frequencies
+      */
+     if (strcmp (name_str, "OMX.google.vorbis.decoder") == 0 ||
++        strcmp (name_str, "c2.android.vorbis.decoder") == 0 ||
++        strcmp (name_str, "OMX.google.flac.decoder") == 0 ||
++        strcmp (name_str, "c2.android.flac.decoder") == 0 ||
+         strcmp (name_str, "OMX.google.g711.alaw.decoder") == 0 ||
+         strcmp (name_str, "OMX.google.g711.mlaw.decoder") == 0) {
+       GST_LOG ("Skipping known broken codec '%s'", name_str);
+-- 
+2.45.2

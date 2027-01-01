@@ -1,0 +1,273 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Sat, 26 Sep 2026 17:20:00 +0000
+Subject: [PATCH] playsink: unblock synchronizer EOS before pad release
+
+An EOS handler holds a stream lock while waiting for the other streams in
+streamsynchronizer. A STREAMS_SELECTED message can release a different
+playsink pad and wait for that lock, leaving the EOS handler stranded. Wake
+the synchronizer's EOS waiters before unblocking or deactivating any pad.
+---
+ subprojects/gst-plugins-base/gst/playback/gstplaysink.c         | 16 ++++++++++++++++
+ subprojects/gst-plugins-base/gst/playback/gststreamsynchronizer.c | 16 +++++++++++++++++
+ subprojects/gst-plugins-base/tests/check/elements/streamsynchronizer.c | 176 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 208 insertions(+)
+
+diff --git a/subprojects/gst-plugins-base/gst/playback/gstplaysink.c b/subprojects/gst-plugins-base/gst/playback/gstplaysink.c
+--- a/subprojects/gst-plugins-base/gst/playback/gstplaysink.c
++++ b/subprojects/gst-plugins-base/gst/playback/gstplaysink.c
+@@ -4934,9 +4934,25 @@ gst_play_sink_release_pad (GstPlaySink * playsink, GstPad * pad)
+   GstPad *res = NULL;
+   gboolean untarget = TRUE;
++  GstPad *syncpad = NULL;
+ 
+   GST_DEBUG_OBJECT (playsink, "release pad %" GST_PTR_FORMAT, pad);
+ 
+   GST_PLAY_SINK_LOCK (playsink);
++  if (playsink->video_sinkpad_stream_synchronizer)
++    syncpad = gst_object_ref (playsink->video_sinkpad_stream_synchronizer);
++  else if (playsink->audio_sinkpad_stream_synchronizer)
++    syncpad = gst_object_ref (playsink->audio_sinkpad_stream_synchronizer);
++  else if (playsink->text_sinkpad_stream_synchronizer)
++    syncpad = gst_object_ref (playsink->text_sinkpad_stream_synchronizer);
++  GST_PLAY_SINK_UNLOCK (playsink);
++  if (syncpad) {
++    gst_pad_send_event (syncpad, gst_event_new_custom (
++            GST_EVENT_CUSTOM_DOWNSTREAM_OOB,
++            gst_structure_new_empty ("playsink-custom-release-flush")));
++    gst_object_unref (syncpad);
++  }
++
++  GST_PLAY_SINK_LOCK (playsink);
+   if (pad == playsink->video_pad) {
+     res_ptr = &playsink->video_pad;
+     g_signal_handler_disconnect (playsink->video_pad,
+diff --git a/subprojects/gst-plugins-base/gst/playback/gststreamsynchronizer.c b/subprojects/gst-plugins-base/gst/playback/gststreamsynchronizer.c
+--- a/subprojects/gst-plugins-base/gst/playback/gststreamsynchronizer.c
++++ b/subprojects/gst-plugins-base/gst/playback/gststreamsynchronizer.c
+@@ -892,19 +892,35 @@ gst_stream_synchronizer_sink_event (GstPad * pad, GstObject * parent,
+       /* unblocking EOS wait when track switch. */
+     case GST_EVENT_CUSTOM_DOWNSTREAM_OOB:{
++      if (gst_event_has_name (event, "playsink-custom-release-flush")) {
++        GList *l;
++
++        GST_STREAM_SYNCHRONIZER_LOCK (self);
++        for (l = self->streams; l; l = l->next) {
++          GstSyncStream *stream = l->data;
++          if (stream->wait && stream->is_eos) {
++            stream->wait = FALSE;
++            g_cond_broadcast (&stream->stream_finish_cond);
++          }
++        }
++        GST_STREAM_SYNCHRONIZER_UNLOCK (self);
++        gst_event_unref (event);
++        return TRUE;
++      }
++
+       if (gst_event_has_name (event, "playsink-custom-video-flush")
+           || gst_event_has_name (event, "playsink-custom-audio-flush")
+           || gst_event_has_name (event, "playsink-custom-subtitle-flush")) {
+         GstSyncStream *stream;
+ 
+         GST_STREAM_SYNCHRONIZER_LOCK (self);
+         stream = gst_streamsync_pad_get_stream (pad);
+         stream->is_eos = FALSE;
+         stream->eos_sent = FALSE;
+         stream->wait = FALSE;
+         g_cond_broadcast (&stream->stream_finish_cond);
+         gst_syncstream_unref (stream);
+         GST_STREAM_SYNCHRONIZER_UNLOCK (self);
+       }
+       break;
+     }
+     case GST_EVENT_EOS:{
+diff --git a/subprojects/gst-plugins-base/tests/check/elements/streamsynchronizer.c b/subprojects/gst-plugins-base/tests/check/elements/streamsynchronizer.c
+--- a/subprojects/gst-plugins-base/tests/check/elements/streamsynchronizer.c
++++ b/subprojects/gst-plugins-base/tests/check/elements/streamsynchronizer.c
+@@ -292,4 +292,179 @@ GST_END_TEST;
+ 
++typedef struct
++{
++  GMutex lock;
++  GCond cond;
++  gboolean gap;
++  gboolean done;
++  gboolean release_done;
++  gboolean event_ok;
++  GstPad *srcpad;
++  GstElement *sync;
++  GstPad *sinkpad;
++} EosWaitTest;
++
++typedef struct
++{
++  GstPad *pad;
++} EosWaitStart;
++
++static GstFlowReturn
++eos_wait_sink_chain (GstPad * pad, GstObject * parent, GstBuffer * buffer)
++{
++  gst_buffer_unref (buffer);
++  return GST_FLOW_OK;
++}
++
++static gboolean
++eos_wait_sink_event (GstPad * pad, GstObject * parent, GstEvent * event)
++{
++  EosWaitTest *test = GST_PAD_ELEMENT_PRIVATE (pad);
++
++  if (GST_EVENT_TYPE (event) == GST_EVENT_GAP) {
++    g_mutex_lock (&test->lock);
++    test->gap = TRUE;
++    g_cond_broadcast (&test->cond);
++    g_mutex_unlock (&test->lock);
++  }
++  gst_event_unref (event);
++  return TRUE;
++}
++
++static gpointer
++eos_wait_push_eos (EosWaitTest * test)
++{
++  gst_pad_push_event (test->srcpad, gst_event_new_eos ());
++  g_mutex_lock (&test->lock);
++  test->done = TRUE;
++  g_cond_broadcast (&test->cond);
++  g_mutex_unlock (&test->lock);
++  return NULL;
++}
++
++static gpointer
++eos_wait_start_stream (EosWaitStart * start)
++{
++  GstSegment segment;
++  GstBuffer *buffer;
++
++  gst_segment_init (&segment, GST_FORMAT_TIME);
++  gst_pad_push_event (start->pad, gst_event_new_segment (&segment));
++  buffer = gst_buffer_new ();
++  gst_pad_push (start->pad, buffer);
++  return NULL;
++}
++
++static gpointer
++eos_wait_release_pad (EosWaitTest * test)
++{
++  test->event_ok = gst_pad_send_event (test->sinkpad, gst_event_new_custom (
++          GST_EVENT_CUSTOM_DOWNSTREAM_OOB,
++          gst_structure_new_empty ("playsink-custom-release-flush")));
++  gst_element_release_request_pad (test->sync, test->sinkpad);
++  g_mutex_lock (&test->lock);
++  test->release_done = TRUE;
++  g_cond_broadcast (&test->cond);
++  g_mutex_unlock (&test->lock);
++  return NULL;
++}
++
++GST_START_TEST (test_eos_wait_unblocked_by_other_pad_release)
++{
++  GstElement *sync;
++  GstPad *sinkpad[2], *srcpad[2], *mysrcpad[2], *mysinkpad[2];
++  EosWaitTest test = { 0, };
++  GThread *thread;
++  GThread *start_threads[2];
++  EosWaitStart starts[2];
++  gint64 deadline;
++  gboolean saw_gap, done, release_done, event_ok;
++  GThread *release_thread;
++  guint i;
++
++  g_mutex_init (&test.lock);
++  g_cond_init (&test.cond);
++  sync = gst_element_factory_make ("streamsynchronizer", NULL);
++  fail_unless (sync != NULL);
++  for (i = 0; i < 2; i++) {
++    sinkpad[i] = gst_element_request_pad_simple (sync, "sink_%u");
++    fail_unless (sinkpad[i] != NULL);
++    srcpad[i] = get_other_pad (sinkpad[i]);
++    mysrcpad[i] = gst_pad_new_from_static_template (&mysrctemplate, "src");
++    mysinkpad[i] = gst_pad_new_from_static_template (&mysinktemplate, "sink");
++    gst_pad_set_chain_function (mysinkpad[i], eos_wait_sink_chain);
++    gst_pad_set_event_function (mysinkpad[i], eos_wait_sink_event);
++    GST_PAD_ELEMENT_PRIVATE (mysinkpad[i]) = &test;
++    fail_unless (gst_pad_link (mysrcpad[i], sinkpad[i]) == GST_PAD_LINK_OK);
++    fail_unless (gst_pad_link (srcpad[i], mysinkpad[i]) == GST_PAD_LINK_OK);
++    fail_unless (gst_pad_set_active (mysrcpad[i], TRUE));
++    fail_unless (gst_pad_set_active (mysinkpad[i], TRUE));
++  }
++  fail_unless (gst_element_set_state (sync, GST_STATE_PLAYING) !=
++      GST_STATE_CHANGE_FAILURE);
++  for (i = 0; i < 2; i++) {
++    GstEvent *event = gst_event_new_stream_start (i ? "release" : "eos");
++    gst_event_set_group_id (event, 1);
++    fail_unless (gst_pad_push_event (mysrcpad[i], event));
++  }
++  for (i = 0; i < 2; i++) {
++    starts[i].pad = mysrcpad[i];
++    start_threads[i] = g_thread_new ("start-stream",
++        (GThreadFunc) eos_wait_start_stream, &starts[i]);
++    fail_unless (start_threads[i] != NULL);
++  }
++  for (i = 0; i < 2; i++)
++    g_thread_join (start_threads[i]);
++
++  test.srcpad = mysrcpad[0];
++  thread = g_thread_new ("eos-wait", (GThreadFunc) eos_wait_push_eos, &test);
++  fail_unless (thread != NULL);
++  deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
++  g_mutex_lock (&test.lock);
++  while (!test.gap && g_cond_wait_until (&test.cond, &test.lock, deadline));
++  saw_gap = test.gap;
++  g_mutex_unlock (&test.lock);
++
++  test.sync = sync;
++  test.sinkpad = sinkpad[1];
++  release_thread = g_thread_new ("release-pad",
++      (GThreadFunc) eos_wait_release_pad, &test);
++  fail_unless (release_thread != NULL);
++  deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
++  g_mutex_lock (&test.lock);
++  while (!test.done && g_cond_wait_until (&test.cond, &test.lock, deadline));
++  done = test.done;
++  while (!test.release_done &&
++      g_cond_wait_until (&test.cond, &test.lock, deadline));
++  release_done = test.release_done;
++  event_ok = test.event_ok;
++  g_mutex_unlock (&test.lock);
++
++  /* State change wakes a stuck waiter before the thread is joined. */
++  gst_element_set_state (sync, GST_STATE_NULL);
++  g_thread_join (thread);
++  g_thread_join (release_thread);
++  fail_unless (saw_gap, "EOS did not enter the synchronizer wait");
++  fail_unless (event_ok, "release flush event was rejected");
++  fail_unless (done, "EOS wait did not finish after releasing the other pad");
++  fail_unless (release_done, "other pad release did not finish");
++
++  gst_object_unref (srcpad[1]);
++  gst_object_unref (sinkpad[1]);
++  gst_object_unref (srcpad[0]);
++  gst_element_release_request_pad (sync, sinkpad[0]);
++  gst_object_unref (sinkpad[0]);
++  for (i = 0; i < 2; i++) {
++    gst_pad_set_active (mysrcpad[i], FALSE);
++    gst_pad_set_active (mysinkpad[i], FALSE);
++    gst_object_unref (mysrcpad[i]);
++    gst_object_unref (mysinkpad[i]);
++  }
++  gst_object_unref (sync);
++  g_cond_clear (&test.cond);
++  g_mutex_clear (&test.lock);
++}
++GST_END_TEST;
++
+ static Suite *
+ streamsynchronizer_suite (void)
+ {
+@@ -300,5 +475,6 @@ streamsynchronizer_suite (void)
+   suite_add_tcase (s, tc_chain);
+   tcase_add_test (tc_chain, test_basic);
++  tcase_add_test (tc_chain, test_eos_wait_unblocked_by_other_pad_release);
+ 
+   return s;
+ }

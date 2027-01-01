@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">Chỉnh sửa</string>
+	<string name="mirror_car_settings">Cài đặt</string>
+	<string name="mirror_car_stop">Dừng chiếu</string>
+	<string name="mirror_car_phone_screen">Màn hình điện thoại</string>
+	<string name="mirror_car_add">Thêm</string>
+	<string name="mirror_car_add_app">Thêm ứng dụng</string>
+	<string name="mirror_car_remove">Gỡ lối tắt</string>
+	<string name="mirror_car_move_left">Chuyển sang trái</string>
+	<string name="mirror_car_move_right">Chuyển sang phải</string>
+	<string name="mirror_car_cancel">Hủy</string>
+	<string name="mirror_car_back">Quay lại</string>
+	<string name="mirror_car_home">Trang chủ</string>
+	<string name="mirror_car_retry">Thử lại</string>
+	<string name="mirror_car_starting">Đang khởi động… Hãy cho phép ghi màn hình trên điện thoại và mở khóa nếu được yêu cầu</string>
+	<string name="mirror_car_no_accessibility">Mở %1$s trên điện thoại và làm theo hướng dẫn thiết lập, rồi nhấn “Thử lại” trên màn hình xe</string>
+	<string name="mirror_car_accessibility_stopped">Hệ thống đã dừng dịch vụ %1$s. Vào phần cài đặt trợ năng trên điện thoại, tắt rồi bật lại dịch vụ, sau đó nhấn “Thử lại” trên màn hình xe</string>
+	<string name="mirror_car_denied">Quyền ghi màn hình đã bị từ chối</string>
+</resources>

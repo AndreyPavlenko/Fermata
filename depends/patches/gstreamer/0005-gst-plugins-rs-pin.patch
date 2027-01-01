@@ -1,0 +1,13 @@
+Subject: [PATCH] subprojects: pin gst-plugins-rs
+
+Reproducible builds: the wrap tracks main otherwise.
+---
+diff --git a/subprojects/gst-plugins-rs.wrap b/subprojects/gst-plugins-rs.wrap
+--- a/subprojects/gst-plugins-rs.wrap
++++ b/subprojects/gst-plugins-rs.wrap
+@@ -2,4 +2,4 @@
+ directory=gst-plugins-rs
+ url=https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs.git
+ push-url=git@gitlab.freedesktop.org:gstreamer/gst-plugins-rs.git
+-revision=main
++revision=a18e4843bf472ffd4f84a86c709866d2813a522c

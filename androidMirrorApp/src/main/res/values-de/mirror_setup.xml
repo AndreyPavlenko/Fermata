@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">Bedienungshilfedienst einrichten</string>
+	<string name="mirror_setup_step_enable">Dienst aktivieren</string>
+	<string name="mirror_setup_step_allow">Eingeschränkte Einstellungen zulassen</string>
+	<string name="mirror_setup_step_retry">Dienst erneut aktivieren</string>
+	<string name="mirror_setup_step_adb">Dienst mit adb aktivieren</string>
+	<string name="mirror_setup_step_ready">Dienst ist aktiviert</string>
+	<string name="mirror_setup_state_done">Abgeschlossen</string>
+	<string name="mirror_setup_state_current">Aktueller Schritt</string>
+	<string name="mirror_setup_state_pending">Ausstehend</string>
+	<string name="mirror_setup_enable">Suchen Sie unter „Bedienungshilfen“ nach „%1$s“ und aktivieren Sie den Dienst. Auf manchen Smartphones finden Sie ihn unter „Heruntergeladene Apps“.\n\nFalls Android den Dienst blockiert, kehren Sie hierher zurück.</string>
+	<string name="mirror_setup_stopped">Der Dienst ist aktiviert, wurde aber vom System gestoppt. Das kann beispielsweise passieren, wenn alle zuletzt verwendeten Apps geschlossen werden. Schalten Sie „%1$s“ unter „Bedienungshilfen“ aus und wieder ein.</string>
+	<string name="mirror_setup_allow">Hat Android den Dienst blockiert? Öffnen Sie die App-Info und tippen Sie oben rechts auf das Menü ⋮. Der Eintrag befindet sich nicht in der Liste darunter. Tippen Sie auf „Eingeschränkte Einstellungen zulassen“ und bestätigen Sie mit Ihrer PIN oder Ihrem Fingerabdruck. Auf Ihrem Smartphone können die Bezeichnungen abweichen oder in einer anderen Sprache erscheinen.\n\nWenn Android noch nicht gemeldet hat, dass der Dienst blockiert wurde, gibt es den Menüeintrag noch nicht. Gehen Sie zum vorherigen Schritt zurück und versuchen Sie zuerst, den Dienst zu aktivieren.</string>
+	<string name="mirror_setup_retry">Versuchen Sie es jetzt erneut: Suchen Sie unter „Bedienungshilfen“ nach „%1$s“ und aktivieren Sie den Dienst. Diesmal sollte Android ihn nicht blockieren.</string>
+	<string name="mirror_setup_adb">Aktivieren Sie in den Entwickleroptionen das USB-Debugging. Verbinden Sie das Smartphone mit einem Computer, auf dem adb installiert ist, und führen Sie dort diesen Befehl aus:</string>
+	<string name="mirror_setup_adb_note">Auf Xiaomi-Smartphones müssen Sie möglicherweise zuerst in den Entwickleroptionen „USB-Debugging (Sicherheitseinstellungen)“ aktivieren.\n\nDer Dienst wird anschließend automatisch aktiviert.</string>
+	<string name="mirror_setup_ready">Gehen Sie zum Auto und tippen Sie auf „Erneut versuchen“ oder starten Sie %1$s über den App-Launcher von Android Auto.</string>
+	<string name="mirror_setup_open_accessibility">Bedienungshilfen öffnen</string>
+	<string name="mirror_setup_open_info">App-Info öffnen</string>
+	<string name="mirror_setup_copy">Befehl kopieren</string>
+	<string name="mirror_setup_previous">Vorheriger Schritt</string>
+	<string name="mirror_setup_no_entry">Diesen Menüeintrag gibt es nicht</string>
+	<string name="mirror_setup_fails">Es funktioniert immer noch nicht</string>
+	<string name="mirror_setup_ok">OK</string>
+</resources>

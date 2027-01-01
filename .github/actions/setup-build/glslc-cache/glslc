@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Found through CMAKE_PROGRAM_PATH in CI, see setup-build. Sources and compiler version are covered by the
+# actions/cache key, so an entry is keyed by arguments alone, without the output paths that differ per ABI.
+set -euo pipefail
+
+argv=("$@") rest=() out= dep=
+while (($#)); do
+	case $1 in
+		-o) out=${2-}; shift $(($# > 1)) ;;
+		-MF) dep=${2-}; shift $(($# > 1)) ;;
+		*) rest+=("$1") ;;
+	esac
+	shift
+done
+
+[[ $out && $out != - ]] || exec "$GLSLC_REAL" "${argv[@]}"
+
+hash=$(printf '%s\0' "${rest[@]}" | sha256sum)
+entry=$GLSLC_CACHE/${hash%% *}
+
+if [[ -d $entry ]]; then
+	cp "$entry/spv" "$out"
+	if [[ $dep ]]; then
+		text=$(<"$entry/dep")
+		printf '%s\n' "${text//@OUT@/"$out"}" > "$dep"
+	fi
+	exit
+fi
+
+"$GLSLC_REAL" "${argv[@]}"
+
+# Not in setup-build: a build without shaders would save an empty cache under the immutable key.
+mkdir -p "$GLSLC_CACHE"
+tmp=$(mktemp -d "$GLSLC_CACHE/tmp.XXXXXX")
+cp "$out" "$tmp/spv"
+if [[ $dep ]]; then
+	text=$(<"$dep")
+	printf '%s\n' "${text//"$out"/@OUT@}" > "$tmp/dep"
+fi
+mv -T "$tmp" "$entry" 2>/dev/null || rm -rf "$tmp"

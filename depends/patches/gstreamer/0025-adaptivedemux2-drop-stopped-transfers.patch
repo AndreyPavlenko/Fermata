@@ -1,0 +1,209 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Sat, 26 Dec 2026 20:00:00 +0000
+Subject: [PATCH] adaptivedemux2: drop the callbacks of stopped transfers
+
+The scheduler loop stops before the download helper, so the completions
+returned meanwhile were never dispatched. Each kept its task, the main
+context of the scheduler and the eventfd of the context alive: a
+descriptor leaked by almost every playback.
+
+That leak also kept the tasks of the still running soup and GIO operations
+alive: let the operations own a reference.
+---
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/downloadhelper.c b/subprojects/gst-plugins-good/ext/adaptivedemux2/downloadhelper.c
+index eb285dc..8a7f211 100644
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/downloadhelper.c
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/downloadhelper.c
+@@ -47,6 +47,9 @@ struct DownloadHelper
+   GAsyncQueue *transfer_requests;
+   GSource *transfer_requests_source;
+ 
++  /* Non-blocking transfers whose completion callback may not have run yet */
++  GPtrArray *callback_tasks;
++
+   gchar *referer;
+   gchar *user_agent;
+   SoupCookieJar *cookie_jar;
+@@ -126,11 +129,12 @@ transfer_report_progress_cb (gpointer task)
+   DownloadHelperTransfer *transfer;
+   DownloadRequest *request;
+ 
++  transfer = g_task_get_task_data (task);
++
+   /* Already completed - late callback */
+-  if (g_task_get_completed (task))
++  if (g_task_get_completed (task) || transfer->stopped)
+     return FALSE;
+ 
+-  transfer = g_task_get_task_data (task);
+   request = transfer->request;
+ 
+   download_request_lock (request);
+@@ -316,6 +320,7 @@ on_read_ready (GObject * source, GAsyncResult * result, gpointer user_data)
+       finish_transfer_task (dh, transfer_task, NULL);
+     }
+     download_request_unlock (request);
++    g_object_unref (transfer_task);
+ 
+     return;
+   }
+@@ -414,6 +419,7 @@ finish_transfer:
+   download_request_unlock (request);
+ 
+   finish_transfer_task (dh, transfer_task, NULL);
++  g_object_unref (transfer_task);
+ }
+ 
+ static void
+@@ -589,6 +595,7 @@ on_file_ready (GObject * source, GAsyncResult * result, gpointer user_data)
+ 
+     /* No async callback queued - the transfer is done */
+     finish_transfer_task (dh, transfer_task, error);
++    g_object_unref (transfer_task);
+     return;
+   }
+ 
+@@ -655,6 +662,7 @@ finish_transfer_error:
+ 
+   download_request_unlock (request);
+   finish_transfer_task (dh, transfer_task, NULL);
++  g_object_unref (transfer_task);
+   g_object_unref (in);
+ }
+ 
+@@ -694,6 +702,7 @@ on_request_sent (GObject * source, GAsyncResult * result, gpointer user_data)
+ 
+     /* No async callback queued - the transfer is done */
+     finish_transfer_task (dh, transfer_task, error);
++    g_object_unref (transfer_task);
+     return;
+   }
+ 
+@@ -750,6 +759,7 @@ finish_transfer_error:
+ 
+   download_request_unlock (request);
+   finish_transfer_task (dh, transfer_task, NULL);
++  g_object_unref (transfer_task);
+   g_object_unref (in);
+ }
+ 
+@@ -810,6 +820,7 @@ downloadhelper_new (GstAdaptiveDemuxClock * clock)
+   dh->transfer_requests =
+       g_async_queue_new_full ((GDestroyNotify) g_object_unref);
+   dh->transfer_requests_source = NULL;
++  dh->callback_tasks = g_ptr_array_new_with_free_func (g_object_unref);
+ 
+   /* libsoup 3.0 (not 2.74 or 3.1) dispatches using a single source attached
+    * when the session is created, so we need to ensure it matches here. */
+@@ -854,6 +865,7 @@ downloadhelper_free (DownloadHelper * dh)
+     gst_adaptive_demux_clock_unref (dh->clock);
+ 
+   g_array_free (dh->active_transfers, TRUE);
++  g_ptr_array_unref (dh->callback_tasks);
+   g_async_queue_unref (dh->transfer_requests);
+ 
+   g_free (dh->referer);
+@@ -963,6 +975,9 @@ submit_transfer (DownloadHelper * dh, GTask * transfer_task)
+     download_request_unlock (request);
+ 
+     GST_DEBUG ("Don't submit already cancelled transfer");
++    g_cancellable_cancel (transfer->cancellable);
++    g_task_return_error_if_cancelled (transfer_task);
++    g_object_unref (transfer_task);
+     return;
+   }
+ 
+@@ -976,6 +991,9 @@ submit_transfer (DownloadHelper * dh, GTask * transfer_task)
+   transfer_task_report_progress (transfer_task);
+   download_request_unlock (request);
+ 
++  /* The operation keeps the task until its last callback, which may run after
++   * downloadhelper_stop() */
++  g_object_ref (transfer_task);
+   if (transfer->is_file_transfer) {
+     g_file_read_async (transfer->file, G_PRIORITY_DEFAULT,
+         transfer->cancellable, on_file_ready, transfer_task);
+@@ -993,12 +1011,11 @@ submit_transfers_cb (DownloadHelper * dh)
+   GTask *transfer;
+ 
+   g_mutex_lock (&dh->transfer_lock);
+-  do {
+-    transfer = g_async_queue_try_pop (dh->transfer_requests);
+-    if (transfer) {
+-      submit_transfer (dh, transfer);
+-    }
+-  } while (transfer != NULL);
++  /* downloadhelper_stop() has cancelled the active transfers and drops the
++   * queued ones */
++  while (dh->running
++      && (transfer = g_async_queue_try_pop (dh->transfer_requests)))
++    submit_transfer (dh, transfer);
+ 
+   /* FIXME: Use a PollFD like GWakeup instead? */
+   g_source_destroy (dh->transfer_requests_source);
+@@ -1047,6 +1064,7 @@ downloadhelper_stop (DownloadHelper * dh)
+ {
+   int i;
+   GThread *transfer_thread = NULL;
++  GPtrArray *callback_tasks;
+ 
+   GST_DEBUG ("Stopping DownloadHelper loop");
+ 
+@@ -1110,6 +1128,9 @@ downloadhelper_stop (DownloadHelper * dh)
+     download_request_unlock (request);
+ 
+     transfer->stopped = TRUE;
++    transfer->complete = TRUE;
++    if (transfer->blocking)
++      g_cond_broadcast (&transfer->cond);
+     g_cancellable_cancel (g_task_get_cancellable (transfer_task));
+     g_task_return_error_if_cancelled (transfer_task);
+     g_object_unref (transfer_task);
+@@ -1135,7 +1156,30 @@ downloadhelper_stop (DownloadHelper * dh)
+   }
+ 
+   g_array_set_size (dh->active_transfers, 0);
++
++  callback_tasks = dh->callback_tasks;
++  dh->callback_tasks = g_ptr_array_new_with_free_func (g_object_unref);
+   g_mutex_unlock (&dh->transfer_lock);
++
++  /* The scheduler loop is stopped and never dispatches the remaining sources
++   * of these tasks. Such a source holds its task, which holds the main context,
++   * which holds the source. Dispatch them, and only them: the top priority goes
++   * first, and the callbacks of a stopped transfer do nothing */
++  for (i = 0; i < callback_tasks->len; i++) {
++    GTask *transfer_task = g_ptr_array_index (callback_tasks, i);
++    DownloadHelperTransfer *transfer = g_task_get_task_data (transfer_task);
++    GMainContext *context = g_task_get_context (transfer_task);
++    GSource *source;
++
++    transfer->stopped = TRUE;
++    while ((source =
++            g_main_context_find_source_by_user_data (context, transfer_task))) {
++      g_source_set_priority (source, G_MININT);
++      if (!g_main_context_iteration (context, FALSE))
++        break;
++    }
++  }
++  g_ptr_array_unref (callback_tasks);
+ }
+ 
+ gboolean
+@@ -1255,6 +1299,15 @@ downloadhelper_submit_request (DownloadHelper * dh,
+ 
+   /* Now send the request over to the main loop for actual submission */
+   GST_LOG ("Submitting transfer task %p", transfer_task);
++  if (!blocking) {
++    int i;
++
++    for (i = dh->callback_tasks->len - 1; i >= 0; i--) {
++      if (g_task_get_completed (g_ptr_array_index (dh->callback_tasks, i)))
++        g_ptr_array_remove_index_fast (dh->callback_tasks, i);
++    }
++    g_ptr_array_add (dh->callback_tasks, g_object_ref (transfer_task));
++  }
+   g_async_queue_push (dh->transfer_requests, transfer_task);
+ 
+   /* No pending idle source to wake the transfer loop - so create one */

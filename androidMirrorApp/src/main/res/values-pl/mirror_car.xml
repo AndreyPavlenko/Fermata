@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">Edytuj skróty</string>
+	<string name="mirror_car_settings">Ustawienia</string>
+	<string name="mirror_car_stop">Zatrzymaj</string>
+	<string name="mirror_car_phone_screen">Ekran telefonu</string>
+	<string name="mirror_car_add">Dodaj</string>
+	<string name="mirror_car_add_app">Dodaj aplikację</string>
+	<string name="mirror_car_remove">Usuń skrót</string>
+	<string name="mirror_car_move_left">Przesuń w lewo</string>
+	<string name="mirror_car_move_right">Przesuń w prawo</string>
+	<string name="mirror_car_cancel">Anuluj</string>
+	<string name="mirror_car_back">Wstecz</string>
+	<string name="mirror_car_home">Ekran główny Mirror</string>
+	<string name="mirror_car_retry">Spróbuj ponownie</string>
+	<string name="mirror_car_starting">Uruchamianie… Zezwól na przechwytywanie ekranu na telefonie. Jeśli pojawi się prośba o odblokowanie telefonu, odblokuj go</string>
+	<string name="mirror_car_no_accessibility">Otwórz aplikację %1$s na telefonie i wykonaj kroki konfiguracji. Następnie na ekranie samochodu kliknij „Spróbuj ponownie”</string>
+	<string name="mirror_car_accessibility_stopped">System zatrzymał usługę %1$s. W ustawieniach ułatwień dostępu na telefonie wyłącz ją i włącz ponownie. Następnie na ekranie samochodu kliknij „Spróbuj ponownie”</string>
+	<string name="mirror_car_denied">Odmówiono zgody na przechwytywanie ekranu</string>
+</resources>

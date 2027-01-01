@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_accessibility_description">Zur Spiegelung des Smartphone-Bildschirms auf das Fahrzeugdisplay überträgt dieser Dienst Berührungen des Fahrzeugdisplays auf das Smartphone und startet die im Auto ausgewählten Apps. Der Dienst liest den Bildschirminhalt nicht aus.</string>
+</resources>

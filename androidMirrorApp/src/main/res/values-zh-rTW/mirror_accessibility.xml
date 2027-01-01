@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_accessibility_description">將手機畫面鏡像顯示於車機螢幕。這項無障礙服務會將車機螢幕上的觸控操作傳送到手機，並在手機上啟動您透過車機選取的應用程式。這項服務不會讀取螢幕內容。</string>
+</resources>

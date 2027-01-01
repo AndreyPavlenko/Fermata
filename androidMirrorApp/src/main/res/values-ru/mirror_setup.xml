@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">Настройка службы специальных возможностей</string>
+	<string name="mirror_setup_step_enable">Включите службу</string>
+	<string name="mirror_setup_step_allow">Разрешите ограниченные настройки</string>
+	<string name="mirror_setup_step_retry">Включите службу ещё раз</string>
+	<string name="mirror_setup_step_adb">Включите службу через adb</string>
+	<string name="mirror_setup_step_ready">Служба включена</string>
+	<string name="mirror_setup_state_done">Выполнено</string>
+	<string name="mirror_setup_state_current">Текущий шаг</string>
+	<string name="mirror_setup_state_pending">Ещё не выполнено</string>
+	<string name="mirror_setup_enable">В настройках специальных возможностей найдите «%1$s» и включите службу. На некоторых телефонах она находится в разделе «Скачанные приложения».\n\nЕсли Android заблокирует включение, вернитесь сюда.</string>
+	<string name="mirror_setup_stopped">Служба включена, но система её остановила, например при очистке списка недавних приложений. В настройках специальных возможностей выключите «%1$s» и включите снова.</string>
+	<string name="mirror_setup_allow">Android заблокировал службу? Откройте экран «О приложении» и нажмите меню ⋮ в правом верхнем углу экрана. В списке ниже этого пункта нет. Нажмите «Разрешить ограниченные настройки» и подтвердите действие PIN-кодом или отпечатком пальца. На вашем телефоне названия могут отличаться или быть переведены иначе.\n\nЕсли Android ещё не показывал сообщение о блокировке службы, этого пункта меню пока нет: вернитесь к предыдущему шагу и сначала попробуйте включить службу.</string>
+	<string name="mirror_setup_retry">Теперь попробуйте снова: в настройках специальных возможностей найдите «%1$s» и включите службу. На этот раз Android не должен её заблокировать.</string>
+	<string name="mirror_setup_adb">Включите отладку по USB в разделе «Для разработчиков», подключите телефон к компьютеру с adb и выполните на компьютере эту команду:</string>
+	<string name="mirror_setup_adb_note">На телефонах Xiaomi может потребоваться сначала включить «Отладка по USB (Настройки безопасности)» в разделе «Для разработчиков».\n\nПосле этого служба включится сама.</string>
+	<string name="mirror_setup_ready">Перейдите к экрану автомобиля и нажмите «Повторить» или запустите %1$s из меню приложений Android Auto.</string>
+	<string name="mirror_setup_open_accessibility">Открыть специальные возможности</string>
+	<string name="mirror_setup_open_info">Открыть «О приложении»</string>
+	<string name="mirror_setup_copy">Копировать команду</string>
+	<string name="mirror_setup_previous">Предыдущий шаг</string>
+	<string name="mirror_setup_no_entry">Такого пункта меню нет</string>
+	<string name="mirror_setup_fails">Всё равно не работает</string>
+	<string name="mirror_setup_ok">ОК</string>
+</resources>

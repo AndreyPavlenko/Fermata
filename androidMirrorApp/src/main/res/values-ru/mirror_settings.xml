@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">Экран телефона</string>
+	<string name="mirror_settings_dim">Затемнять экран</string>
+	<string name="mirror_settings_dim_level">Яркость при затемнении</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">Восстанавливать яркость при касании</string>
+	<string name="mirror_settings_never">Никогда</string>
+	<string name="mirror_settings_sec">%d с</string>
+	<string name="mirror_settings_min">%d мин</string>
+	<string name="mirror_settings_keep_on">Не выключать экран</string>
+	<string name="mirror_settings_rotation">Ориентация экрана</string>
+	<string name="mirror_settings_rotation_auto">Как в автомобиле</string>
+	<string name="mirror_settings_rotation_landscape">Альбомная</string>
+	<string name="mirror_settings_rotation_portrait">Книжная</string>
+	<string name="mirror_settings_off">Не менять</string>
+	<string name="mirror_settings_resolution">Разрешение</string>
+	<string name="mirror_settings_resolution_auto">Автоматически (на весь экран автомобиля)</string>
+	<string name="mirror_settings_resolution_manual">Вручную</string>
+	<string name="mirror_settings_width">Ширина</string>
+	<string name="mirror_settings_height">Высота</string>
+	<string name="mirror_settings_resolution_note">Требуется: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">Подготовка к работе</string>
+	<string name="mirror_settings_accessibility_on">Служба специальных возможностей включена</string>
+	<string name="mirror_settings_accessibility_off">Служба специальных возможностей выключена: она нужна для сенсорного управления и запуска приложений</string>
+	<string name="mirror_settings_adb">Необязательные команды adb:\n\nИзменение разрешения экрана, автоматическое включение службы специальных возможностей:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nЗапуск без запроса на захват экрана, в том числе на заблокированном телефоне:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

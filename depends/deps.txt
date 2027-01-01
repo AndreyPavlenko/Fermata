@@ -1,0 +1,30 @@
+# <name> <git url> <tracked branch, or - to pin> <commit>
+# Bump with ./gradlew :depends:update
+gstreamer https://gitlab.freedesktop.org/gstreamer/gstreamer.git main 6b9d2be329c31cad1f47d91d3e85c03380272afa
+whisper.cpp https://github.com/ggml-org/whisper.cpp.git master b1535f5fb163f4443804888f7be980621226cb15
+llama.cpp https://github.com/ggml-org/llama.cpp.git master aa75ff3239f9cc675b081697deda9e1b112345c6
+SPIRV-Headers https://github.com/KhronosGroup/SPIRV-Headers.git main 6efe5ae6b7c6ad29da3f2cc3f164b9c3d72b78b1
+# Subtitle translation. CTranslate2's submodules are pinned as in its tree, ruy's cpuinfo as in ruy's.
+CTranslate2 https://github.com/OpenNMT/CTranslate2.git - 7f59ae114cba0f7d5fb1fe6099142e4c3b0037c8
+spdlog https://github.com/gabime/spdlog.git - 76fb40d95455f249bd70824ecfcae7a8f0930fa3
+cpu_features https://github.com/google/cpu_features.git - 8a494eb1e158ec2050e5f699a504fbc9b896a43b
+ruy https://github.com/google/ruy.git - 363f252289fb7a1fba1703d99196524698cb884d
+cpuinfo https://github.com/pytorch/cpuinfo.git - 082deffc80ce517f81dc2f3aebe6ba671fcd09c9
+# v0.2.1: the last release bundling protobuf-lite and absl.
+sentencepiece https://github.com/google/sentencepiece.git - 31646a467d2051eb904e0b45de3a73e91fe1c1e3
+# Must match the NDK's Vulkan header version (VK_HEADER_VERSION 335).
+Vulkan-Hpp https://github.com/KhronosGroup/Vulkan-Hpp.git - 9d55db6621613adf9ccea21dbc853fbd27ea2924
+# Scriptlets for the browser ad blocker; regenerate with ./gradlew :depends:adblockResources after a bump.
+uBlock https://github.com/gorhill/uBlock.git - 7cdf1375509050e6474509825c95bca79df06081
+# Piper TTS v1.8.0 (libpiper only). espeak-ng is the revision libpiper pins; its data is bundled from the same build.
+piper1-gpl https://github.com/OHF-Voice/piper1-gpl.git - 639388b6317fc4731e91d53da42aea68fd4166ff
+espeak-ng https://github.com/espeak-ng/espeak-ng.git - 212928b394a96e8fd2096616bfd54e17845c48f6
+# SMB2/3 client of the SMB virtual file system (SmbFs.cpp).
+libsmb2 https://github.com/sahlberg/libsmb2.git master d6a364f0b17d7d7b1451cfab23dcebdd384afd3c
+# Binary, not cloned: <name> <git url> <tracked major> <release> <archive sha512>
+# Desktop runtime. JCEF ships in it: keep current for browser security fixes.
+jbr-linux-x64 https://github.com/JetBrains/JetBrainsRuntime.git 25 25.0.4.1b635.79 bd828d009f11c14fe85fbe2ad74169a21692f3e0bdb2124c74f0a9f98b5d16e878fa806974a62186e52096a3c7ea1556eabd9481fe8f2ad384b7cb980357be5e
+jbr-windows-x64 https://github.com/JetBrains/JetBrainsRuntime.git 25 25.0.4.1b635.79 50c2f0dd1a9a85bc997d086ccbf231bd53e300605ea82b6d0bdc1f8d817d5df2fdf5818757e4250a5830abf745de3ce0613178383655f24fa243a970d0d8eccb
+# Piper inference. Bumped by hand: both must have the same release.
+onnxruntime https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime - 1.31.1 42f13cf89ca111c71f38bececf59be7125d919877840aeff06db1da026a7d1e685daaaa039254357f1fb84de43e492467ac279bc83420cb0d57472e73b4c6327
+onnxruntime-android https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android - 1.31.1 ba41c94765d2162d9f60504defd5ee4c92ac189a0cb771de4af61b2ad91322549dc01795130fef55e2973474b7cd6ad6a0b49fc096d36660c79429d2519d51a1

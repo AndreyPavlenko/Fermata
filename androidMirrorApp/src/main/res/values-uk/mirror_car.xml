@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">Редагувати</string>
+	<string name="mirror_car_settings">Налаштування</string>
+	<string name="mirror_car_stop">Зупинити</string>
+	<string name="mirror_car_phone_screen">Екран телефона</string>
+	<string name="mirror_car_add">Додати</string>
+	<string name="mirror_car_add_app">Додати застосунок</string>
+	<string name="mirror_car_remove">Вилучити</string>
+	<string name="mirror_car_move_left">Перемістити ліворуч</string>
+	<string name="mirror_car_move_right">Перемістити праворуч</string>
+	<string name="mirror_car_cancel">Скасувати</string>
+	<string name="mirror_car_back">Назад</string>
+	<string name="mirror_car_home">Головна</string>
+	<string name="mirror_car_retry">Повторити</string>
+	<string name="mirror_car_starting">Запуск… дозвольте захоплення екрана на телефоні; розблокуйте його, якщо буде потрібно</string>
+	<string name="mirror_car_no_accessibility">Відкрийте %1$s на телефоні й виконайте вказівки з налаштування, а потім натисніть «Повторити»</string>
+	<string name="mirror_car_accessibility_stopped">Система зупинила службу %1$s. У налаштуваннях спеціальних можливостей телефона вимкніть її та ввімкніть знову, а потім натисніть «Повторити»</string>
+	<string name="mirror_car_denied">Захоплення екрана не дозволено</string>
+</resources>

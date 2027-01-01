@@ -1,0 +1,131 @@
+name: Linux
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  actions: write # Prunes older artifacts and caches.
+  contents: read
+
+jobs:
+  flatpak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      DIST: build/release/desktopApp/compose/binaries/main-release/app/Fermata
+      NATIVE_LIB: lib/app/resources/libFermata.so
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: setup
+        uses: ./.github/actions/setup-build
+        with:
+          cache-name: linux
+          rust-targets: x86_64-unknown-linux-gnu
+
+      - uses: ./.github/actions/build-depends
+        with:
+          cache-name: linux
+          install-paths: |
+            depends/install/release/linux-x64
+            depends/install/jbr
+            depends/install/onnxruntime
+          tasks: ":depends:gstLinuxX64 :depends:jbr :depends:onnxruntime"
+
+      - name: Build distributable
+        run: |
+          ./gradlew :desktopApp:verifyReleaseJars :desktopApp:createReleaseDistributable -Prelease
+          test -s "$DIST/$NATIVE_LIB" || { find build/release/desktopApp/compose -maxdepth 7 | grep -v '/lib/runtime/'; exit 1; }
+
+      - name: Install Flatpak
+        run: |
+          sudo apt-get install -y dbus flatpak flatpak-builder xvfb
+          # Ubuntu's AppArmor policy otherwise stops bubblewrap from creating its sandbox.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Run tests
+        run: xvfb-run -a ./gradlew :shared:jvmTest :desktopApp:test -Prelease
+
+      - name: Build Flatpak
+        run: |
+          test -s "$DIST/$NATIVE_LIB"
+          flatpak-builder --user --force-clean --disable-rofiles-fuse --install-deps-from=flathub \
+            --repo="$RUNNER_TEMP/repo" "$RUNNER_TEMP/build" packaging/flatpak/me.aap.fermata.yml
+          test -s "$RUNNER_TEMP/build/files/fermata/$NATIVE_LIB"
+
+      - name: Build bundle
+        run: |
+          flatpak build-bundle "$RUNNER_TEMP/repo" "Fermata-$VERSION.flatpak" me.aap.fermata \
+            --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive --bundle "Fermata-$VERSION.flatpak"
+
+      - name: Smoke test
+        run: |
+          dbus-run-session -- flatpak run --command=ls me.aap.fermata -la /app/fermata/lib/app/resources
+          log="$RUNNER_TEMP/smoke.log"
+          status=0
+          # Left by the JNI tests: if it exists, Flatpak mounts it over the app's own cache checked below.
+          rm -rf "$HOME/.cache/Fermata"
+          dbus-run-session -- xvfb-run -a timeout -k 10 30 flatpak run --env=GST_DEBUG=GST_PLUGIN_LOADING:2 me.aap.fermata > "$log" 2>&1 || status=$?
+          # The app redirects stderr and GStreamer's log to its own file.
+          cache="$HOME/.var/app/me.aap.fermata/cache/Fermata"
+          [ ! -f "$cache/Fermata.log" ] || cat "$cache/Fermata.log" >> "$log"
+          cat "$log"
+          if [ "$status" != 124 ]; then
+            echo "::error::App exited early or ignored SIGTERM, status $status"
+            exit 1
+          fi
+          # Written at the end of gst_init, so a clean log below means the plugins were really scanned.
+          registry="$cache/registry.bin"
+          if [ ! -s "$registry" ]; then
+            echo "::error::App did not initialise GStreamer"
+            exit 1
+          fi
+          if [ ! -f "$cache/Fermata.log" ]; then
+            echo "::error::App did not write its log"
+            exit 1
+          fi
+          if grep -E 'UnsatisfiedLinkError|Failed to load plugin|plugin ".*" (failed to initialise|has incompatible version)' "$log"; then
+            echo "::error::App reported missing native components"
+            exit 1
+          fi
+          # A plugin whose dependencies fail to load at runtime still registers, but without features.
+          for feature in souphttpsrc hlsdemux2; do
+            if ! grep -aq "$feature" "$registry"; then
+              echo "::error::GStreamer feature $feature is not registered"
+              exit 1
+            fi
+          done
+          # JBR provides libjawt.so outside this directory.
+          libs=$(dbus-run-session -- flatpak run --command=sh me.aap.fermata -c \
+            'cd /app/fermata/lib/app/resources && find . -type f -name "*.so*" -exec env LD_LIBRARY_PATH="$PWD" ldd {} + 2>&1') ||
+            { echo "$libs"; echo "::error::Failed to list library dependencies"; exit 1; }
+          unresolved=$(grep 'not found' <<< "$libs" | grep -v 'libjawt\.so' || true)
+          if [ -n "$unresolved" ]; then
+            echo "$unresolved"
+            echo "::error::Bundled libraries have unresolved dependencies"
+            exit 1
+          fi
+
+      - uses: ./.github/actions/upload
+        with:
+          name: linux
+          path: Fermata-${{ env.VERSION }}.flatpak
+
+      - if: failure()
+        uses: ./.github/actions/upload
+        with:
+          name: linux-failed
+          path: Fermata-${{ env.VERSION }}.flatpak
+          archive: true
+          if-no-files-found: ignore
+
+      - if: always() && steps.setup.outcome == 'success'
+        uses: ./.github/actions/save-ccache
+        with:
+          cache-name: linux
+          job-status: ${{ job.status }}

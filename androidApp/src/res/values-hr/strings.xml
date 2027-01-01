@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Fermata</string>
+    <string name="media_service_name">Medijska usluga aplikacije Fermata</string>
+    <string name="mediastore_folders">Mape</string>
+    <string name="mediastore_albums">Albumi</string>
+    <string name="mediastore_artists">Izvođači</string>
+    <string name="mediastore_tracks">Zvučni zapisi</string>
+    <string name="mediastore_videos">Videozapisi</string>
+    <string name="mediastore_unknown">Nepoznato</string>
+    <string name="mediastore_empty">Nisu pronađeni mediji</string>
+    <string name="mediastore_no_permission">Potreban je pristup medijskim datotekama</string>
+    <string name="mediastore_grant">Dopusti pristup</string>
+    <string name="downloads">Preuzimanja</string>
+    <string name="download_cancel">Otkaži</string>
+    <plurals name="downloads_active">
+        <item quantity="one">%d preuzimanje</item>
+        <item quantity="few">%d preuzimanja</item>
+        <item quantity="other">%d preuzimanja</item>
+    </plurals>
+</resources>

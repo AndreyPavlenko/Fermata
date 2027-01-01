@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">Màn hình điện thoại</string>
+	<string name="mirror_settings_dim">Làm tối màn hình</string>
+	<string name="mirror_settings_dim_level">Độ sáng khi làm tối</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">Khôi phục độ sáng khi chạm</string>
+	<string name="mirror_settings_never">Không bao giờ</string>
+	<string name="mirror_settings_sec">%d giây</string>
+	<string name="mirror_settings_min">%d phút</string>
+	<string name="mirror_settings_keep_on">Giữ màn hình luôn bật</string>
+	<string name="mirror_settings_rotation">Xoay màn hình</string>
+	<string name="mirror_settings_rotation_auto">Theo hướng màn hình xe</string>
+	<string name="mirror_settings_rotation_landscape">Ngang</string>
+	<string name="mirror_settings_rotation_portrait">Dọc</string>
+	<string name="mirror_settings_off">Giữ nguyên</string>
+	<string name="mirror_settings_resolution">Độ phân giải</string>
+	<string name="mirror_settings_resolution_auto">Tự động (lấp đầy màn hình xe)</string>
+	<string name="mirror_settings_resolution_manual">Thủ công</string>
+	<string name="mirror_settings_width">Chiều rộng</string>
+	<string name="mirror_settings_height">Chiều cao</string>
+	<string name="mirror_settings_resolution_note">Cần chạy lệnh: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">Thiết lập</string>
+	<string name="mirror_settings_accessibility_on">Đã bật dịch vụ trợ năng</string>
+	<string name="mirror_settings_accessibility_off">Dịch vụ trợ năng đang tắt. Cần bật dịch vụ này để nhận thao tác chạm và mở ứng dụng</string>
+	<string name="mirror_settings_adb">Các lệnh adb không bắt buộc:\n\nThay đổi độ phân giải và tự động bật dịch vụ trợ năng:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nBắt đầu chiếu mà không hỏi quyền ghi màn hình, kể cả khi điện thoại đang khóa:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

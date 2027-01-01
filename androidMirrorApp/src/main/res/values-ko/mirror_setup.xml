@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">접근성 서비스 설정</string>
+	<string name="mirror_setup_step_enable">서비스 켜기</string>
+	<string name="mirror_setup_step_allow">제한된 설정 허용</string>
+	<string name="mirror_setup_step_retry">서비스 다시 켜기</string>
+	<string name="mirror_setup_step_adb">adb로 서비스 켜기</string>
+	<string name="mirror_setup_step_ready">서비스 켜짐</string>
+	<string name="mirror_setup_state_done">완료됨</string>
+	<string name="mirror_setup_state_current">현재 단계</string>
+	<string name="mirror_setup_state_pending">시작 전</string>
+	<string name="mirror_setup_enable">휴대전화의 접근성 설정에서 ‘%1$s’ 서비스를 찾아 켜세요. 일부 휴대전화에서는 ‘다운로드한 앱’에 있습니다.\n\nAndroid에서 서비스를 차단하면 여기로 돌아오세요.</string>
+	<string name="mirror_setup_stopped">서비스 설정은 켜져 있지만 시스템이 서비스를 중지했습니다. 최근 앱을 모두 닫았을 때 이런 일이 생길 수 있습니다. 접근성 설정에서 ‘%1$s’ 서비스를 껐다가 다시 켜세요.</string>
+	<string name="mirror_setup_allow">Android에서 서비스를 차단했습니까? ‘앱 정보 열기’를 탭한 다음 화면 오른쪽 상단의 ⋮ 메뉴를 탭하세요. 찾는 항목은 아래 목록이 아니라 이 메뉴에 있습니다. ‘제한된 설정 허용’을 탭하고 PIN 또는 지문으로 인증하세요. 휴대전화에 따라 항목 이름이나 표시 언어가 다를 수 있습니다.\n\nAndroid에서 서비스를 차단했다는 메시지가 표시되지 않았다면 이 메뉴 항목은 아직 없습니다. 이전 단계로 돌아가 먼저 서비스를 켜 보세요.</string>
+	<string name="mirror_setup_retry">다시 시도하세요. 접근성 설정에서 ‘%1$s’ 서비스를 찾아 켜세요. 이번에는 Android에서 차단하지 않을 것입니다.</string>
+	<string name="mirror_setup_adb">개발자 옵션에서 USB 디버깅을 켜고 adb가 설치된 컴퓨터에 휴대전화를 연결한 다음 컴퓨터에서 다음 명령어를 실행하세요:</string>
+	<string name="mirror_setup_adb_note">Xiaomi 휴대전화에서는 먼저 개발자 옵션에서 ‘USB 디버깅(보안 설정)’을 켜야 할 수 있습니다.\n\n명령어를 실행하면 서비스가 자동으로 켜집니다.</string>
+	<string name="mirror_setup_ready">차량 화면에서 ‘다시 시도’를 탭하거나 Android Auto 런처에서 ‘%1$s’ 앱을 실행하세요.</string>
+	<string name="mirror_setup_open_accessibility">접근성 설정 열기</string>
+	<string name="mirror_setup_open_info">앱 정보 열기</string>
+	<string name="mirror_setup_copy">명령어 복사</string>
+	<string name="mirror_setup_previous">이전 단계</string>
+	<string name="mirror_setup_no_entry">해당 메뉴 항목이 없습니다</string>
+	<string name="mirror_setup_fails">여전히 작동하지 않습니다</string>
+	<string name="mirror_setup_ok">확인</string>
+</resources>

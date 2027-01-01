@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">Editar</string>
+	<string name="mirror_car_settings">Ajustes</string>
+	<string name="mirror_car_stop">Detener</string>
+	<string name="mirror_car_phone_screen">Pantalla del teléfono</string>
+	<string name="mirror_car_add">Añadir</string>
+	<string name="mirror_car_add_app">Añadir aplicación</string>
+	<string name="mirror_car_remove">Quitar acceso directo</string>
+	<string name="mirror_car_move_left">Mover a la izquierda</string>
+	<string name="mirror_car_move_right">Mover a la derecha</string>
+	<string name="mirror_car_cancel">Cancelar</string>
+	<string name="mirror_car_back">Atrás</string>
+	<string name="mirror_car_home">Inicio</string>
+	<string name="mirror_car_retry">Reintentar</string>
+	<string name="mirror_car_starting">Iniciando… Permite la captura de pantalla en el teléfono. Desbloquéalo si se te solicita.</string>
+	<string name="mirror_car_no_accessibility">Abre %1$s en el teléfono y sigue los pasos de configuración. Luego toca «Reintentar» en la pantalla del vehículo.</string>
+	<string name="mirror_car_accessibility_stopped">El sistema detuvo el servicio de %1$s. En los ajustes de accesibilidad del teléfono, desactívalo y vuelve a activarlo. Luego toca «Reintentar» en la pantalla del vehículo.</string>
+	<string name="mirror_car_denied">Se denegó el permiso para capturar la pantalla</string>
+</resources>

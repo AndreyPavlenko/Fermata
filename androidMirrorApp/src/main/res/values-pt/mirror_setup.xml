@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">Configurar o serviço de acessibilidade</string>
+	<string name="mirror_setup_step_enable">Ativar o serviço</string>
+	<string name="mirror_setup_step_allow">Permitir definições restritas</string>
+	<string name="mirror_setup_step_retry">Voltar a ativar o serviço</string>
+	<string name="mirror_setup_step_adb">Ativar o serviço com adb</string>
+	<string name="mirror_setup_step_ready">O serviço está ativado</string>
+	<string name="mirror_setup_state_done">Passo concluído</string>
+	<string name="mirror_setup_state_current">Passo atual</string>
+	<string name="mirror_setup_state_pending">Passo por iniciar</string>
+	<string name="mirror_setup_enable">Nas definições de acessibilidade, procure «%1$s» e ative o serviço. Em alguns telemóveis, encontra-se em «Aplicações transferidas».\n\nSe o Android bloquear o serviço, volte aqui.</string>
+	<string name="mirror_setup_stopped">O serviço está ativado, mas o sistema parou-o. Isto pode acontecer, por exemplo, ao limpar a lista de aplicações recentes. Nas definições de acessibilidade, desative «%1$s» e volte a ativá-lo.</string>
+	<string name="mirror_setup_allow">O Android bloqueou o serviço? Abra «Informações da aplicação» e toque no menu ⋮ no canto superior direito do ecrã. A opção não está na lista abaixo. Toque em «Permitir definições restritas» e confirme com o PIN ou a impressão digital. Os nomes podem variar ou estar noutro idioma no seu telemóvel.\n\nSe o Android ainda não apresentou uma mensagem a indicar que bloqueou o serviço, a opção ainda não aparece no menu. Volte ao passo anterior e tente primeiro ativar o serviço.</string>
+	<string name="mirror_setup_retry">Tente agora de novo: nas definições de acessibilidade, procure «%1$s» e ative o serviço. Desta vez, o Android não deverá bloqueá-lo.</string>
+	<string name="mirror_setup_adb">Ative «Depuração USB» em «Opções de programador», ligue o telemóvel a um computador com adb e execute este comando no computador:</string>
+	<string name="mirror_setup_adb_note">Nos telemóveis Xiaomi, poderá ter de ativar primeiro «Depuração USB (Definições de segurança)» em «Opções de programador».\n\nO serviço é depois ativado automaticamente.</string>
+	<string name="mirror_setup_ready">No ecrã do carro, toque em «Tentar novamente» ou abra «%1$s» a partir do iniciador de aplicações do Android Auto.</string>
+	<string name="mirror_setup_open_accessibility">Abrir definições de acessibilidade</string>
+	<string name="mirror_setup_open_info">Abrir «Informações da aplicação»</string>
+	<string name="mirror_setup_copy">Copiar comando</string>
+	<string name="mirror_setup_previous">Passo anterior</string>
+	<string name="mirror_setup_no_entry">Essa opção não aparece no menu</string>
+	<string name="mirror_setup_fails">Continua a não funcionar</string>
+	<string name="mirror_setup_ok">OK</string>
+</resources>

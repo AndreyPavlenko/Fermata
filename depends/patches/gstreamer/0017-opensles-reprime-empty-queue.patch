@@ -1,0 +1,467 @@
+diff --git a/subprojects/gst-plugins-bad/sys/opensles/openslesringbuffer.c b/subprojects/gst-plugins-bad/sys/opensles/openslesringbuffer.c
+index 77937fed7..116ec2d3c 100644
+--- a/subprojects/gst-plugins-bad/sys/opensles/openslesringbuffer.c
++++ b/subprojects/gst-plugins-bad/sys/opensles/openslesringbuffer.c
+@@ -371,9 +371,30 @@ _opensles_player_event_cb (SLPlayItf caller, void *context, SLuint32 event)
+   }
+ }
+ 
++static void
++_opensles_player_destroy_unlocked (GstOpenSLESRingBuffer * thiz)
++{
++  if (thiz->playerObject) {
++    if (thiz->playerPlay) {
++      (*thiz->playerPlay)->SetPlayState (thiz->playerPlay,
++          SL_PLAYSTATE_STOPPED);
++    }
++    if (thiz->bufferQueue) {
++      (*thiz->bufferQueue)->RegisterCallback (thiz->bufferQueue, NULL, NULL);
++      (*thiz->bufferQueue)->Clear (thiz->bufferQueue);
++    }
++    thiz->is_queue_callback_registered = FALSE;
++    (*thiz->playerObject)->Destroy (thiz->playerObject);
++    thiz->playerObject = NULL;
++    thiz->playerPlay = NULL;
++    thiz->playerVolume = NULL;
++    thiz->bufferQueue = NULL;
++  }
++}
++
+ static gboolean
+-_opensles_player_acquire (GstAudioRingBuffer * rb,
+-    GstAudioRingBufferSpec * spec)
++_opensles_player_create_unlocked (GstAudioRingBuffer * rb,
++    GstAudioRingBufferSpec * spec, guint * num_buffers)
+ {
+   GstOpenSLESRingBuffer *thiz = GST_OPENSLES_RING_BUFFER_CAST (rb);
+   SLresult result;
+@@ -505,8 +526,34 @@ _opensles_player_acquire (GstAudioRingBuffer * rb,
+   _opensles_player_change_volume (rb);
+   _opensles_player_change_mute (rb);
+ 
++  thiz->is_queue_callback_registered = FALSE;
++  thiz->needs_recreate = FALSE;
++  if (num_buffers)
++    *num_buffers = loc_bufq.numBuffers;
++
++  return TRUE;
++
++failed:
++  _opensles_player_destroy_unlocked (thiz);
++  return FALSE;
++}
++
++static gboolean
++_opensles_player_acquire (GstAudioRingBuffer * rb,
++    GstAudioRingBufferSpec * spec)
++{
++  GstOpenSLESRingBuffer *thiz = GST_OPENSLES_RING_BUFFER_CAST (rb);
++  guint num_buffers = 0;
++
++  g_mutex_lock (&thiz->player_lock);
++  if (!_opensles_player_create_unlocked (rb, spec, &num_buffers)) {
++    g_mutex_unlock (&thiz->player_lock);
++    return FALSE;
++  }
++  g_mutex_unlock (&thiz->player_lock);
++
+   /* Allocate the queue associated ringbuffer memory */
+-  thiz->data_segtotal = loc_bufq.numBuffers;
++  thiz->data_segtotal = num_buffers;
+   thiz->data_size = spec->segsize * thiz->data_segtotal;
+   thiz->data = g_malloc0 (thiz->data_size);
+   g_atomic_int_set (&thiz->segqueued, 0);
+@@ -514,9 +561,6 @@ _opensles_player_acquire (GstAudioRingBuffer * rb,
+   thiz->cursor = 0;
+ 
+   return TRUE;
+-
+-failed:
+-  return FALSE;
+ }
+ 
+ /* This callback function is executed when the ringbuffer is started to preroll
+@@ -529,67 +573,129 @@ failed:
+  * being processed in the queue. The memory region is used whit a ringbuffer
+  * behaviour.
+  */
+-static void
+-_opensles_player_cb (SLAndroidSimpleBufferQueueItf bufferQueue, void *context)
++static gboolean
++_opensles_player_enqueue (GstAudioRingBuffer * rb,
++    SLAndroidSimpleBufferQueueItf bq)
+ {
+-  GstAudioRingBuffer *rb = GST_AUDIO_RING_BUFFER_CAST (context);
+   GstOpenSLESRingBuffer *thiz = GST_OPENSLES_RING_BUFFER_CAST (rb);
+   SLresult result;
+   guint8 *ptr, *cur;
++  guint prev_cursor;
+   gint seg;
+   gint len;
+ 
+   /* Get a segment form the GStreamer ringbuffer to read some samples */
+   if (!gst_audio_ring_buffer_prepare_read (rb, &seg, &ptr, &len)) {
+     GST_WARNING_OBJECT (rb, "No segment available");
+-    return;
++    g_atomic_int_set (&thiz->is_prerolled, 0);
++    return FALSE;
+   }
+ 
+   /* copy the segment data to our queue associated ringbuffer memory */
+-  cur = thiz->data + (thiz->cursor * rb->spec.segsize);
++  prev_cursor = thiz->cursor;
++  cur = thiz->data + (prev_cursor * rb->spec.segsize);
+   memcpy (cur, ptr, len);
+   g_atomic_int_inc (&thiz->segqueued);
+ 
+   GST_LOG_OBJECT (thiz, "enqueue: %p size %d segment: %d in queue[%d]",
+-      cur, len, seg, thiz->cursor);
++      cur, len, seg, prev_cursor);
+   /* advance the cursor in our queue associated ringbuffer */
+-  thiz->cursor = (thiz->cursor + 1) % thiz->data_segtotal;
++  thiz->cursor = (prev_cursor + 1) % thiz->data_segtotal;
+ 
+   /* Enqueue the buffer to be rendered */
+-  result = (*thiz->bufferQueue)->Enqueue (thiz->bufferQueue, cur, len);
++  result = (*bq)->Enqueue (bq, cur, len);
+   if (result != SL_RESULT_SUCCESS) {
++    g_atomic_int_add (&thiz->segqueued, -1);
++    thiz->cursor = prev_cursor;
++    g_atomic_int_set (&thiz->is_prerolled, 0);
+     GST_ERROR_OBJECT (thiz, "bufferQueue.Enqueue failed(0x%08x)",
+         (guint32) result);
+-    return;
++    return FALSE;
+   }
+ 
+   /* Fill with silence samples the segment of the GStreamer ringbuffer */
+   gst_audio_ring_buffer_clear (rb, seg);
+   /* Make the segment reusable */
+   gst_audio_ring_buffer_advance (rb, 1);
++  return TRUE;
++}
++
++static void
++_opensles_player_cb (SLAndroidSimpleBufferQueueItf bufferQueue, void *context)
++{
++  _opensles_player_enqueue (GST_AUDIO_RING_BUFFER_CAST (context), bufferQueue);
+ }
+ 
+ static gboolean
+ _opensles_player_start (GstAudioRingBuffer * rb)
+ {
+   GstOpenSLESRingBuffer *thiz = GST_OPENSLES_RING_BUFFER_CAST (rb);
++  SLAndroidSimpleBufferQueueState bq_state = { 0, 0 };
+   SLresult result;
++  gboolean need_prime;
+ 
+-  /* Register callback on the buffer queue */
+-  if (!thiz->is_queue_callback_registered) {
+-    result = (*thiz->bufferQueue)->RegisterCallback (thiz->bufferQueue,
+-        _opensles_player_cb, rb);
+-    if (result != SL_RESULT_SUCCESS) {
+-      GST_ERROR_OBJECT (thiz, "bufferQueue.RegisterCallback failed(0x%08x)",
+-          (guint32) result);
++  g_mutex_lock (&thiz->player_lock);
++
++  /* Recreate the OpenSL ES player after pause so an AudioTrack invalidated
++   * during a phone call or route change does not stay silently stopped. */
++  if (thiz->needs_recreate || !thiz->playerObject) {
++    _opensles_player_destroy_unlocked (thiz);
++    if (!_opensles_player_create_unlocked (rb, &rb->spec, NULL)) {
++      g_mutex_unlock (&thiz->player_lock);
+       return FALSE;
+     }
+-    thiz->is_queue_callback_registered = TRUE;
++    if (thiz->data)
++      memset (thiz->data, 0, thiz->data_size);
++    g_atomic_int_set (&thiz->segqueued, 0);
++    g_atomic_int_set (&thiz->is_prerolled, 0);
++    thiz->cursor = 0;
+   }
+ 
+-  /* Fill the queue by enqueing a buffer */
+-  if (!g_atomic_int_get (&thiz->is_prerolled)) {
+-    _opensles_player_cb (NULL, rb);
++  need_prime = !g_atomic_int_get (&thiz->is_prerolled) ||
++      !thiz->is_queue_callback_registered;
++  if (!need_prime &&
++      (*thiz->bufferQueue)->GetState (thiz->bufferQueue,
++          &bq_state) == SL_RESULT_SUCCESS && bq_state.count == 0) {
++    need_prime = TRUE;
++  }
++
++  if (need_prime) {
++    /* Stop so wilhelm and AudioTrack reset GetPosition() to 0 in sync with segqueued. */
++    result = (*thiz->playerPlay)->SetPlayState (thiz->playerPlay,
++        SL_PLAYSTATE_STOPPED);
++    if (result != SL_RESULT_SUCCESS) {
++      GST_WARNING_OBJECT (thiz, "player.SetPlayState(STOPPED) failed(0x%08x)",
++          (guint32) result);
++    }
++
++    result = (*thiz->bufferQueue)->Clear (thiz->bufferQueue);
++    if (result != SL_RESULT_SUCCESS) {
++      GST_WARNING_OBJECT (thiz, "bufferQueue.Clear failed(0x%08x)",
++          (guint32) result);
++    }
++
++    g_atomic_int_set (&thiz->segqueued, 0);
++    g_atomic_int_set (&thiz->is_prerolled, 0);
++    thiz->cursor = 0;
++
++    /* Register callback on the buffer queue (requires STOPPED state in wilhelm) */
++    if (!thiz->is_queue_callback_registered) {
++      result = (*thiz->bufferQueue)->RegisterCallback (thiz->bufferQueue,
++          _opensles_player_cb, rb);
++      if (result != SL_RESULT_SUCCESS) {
++        GST_ERROR_OBJECT (thiz, "bufferQueue.RegisterCallback failed(0x%08x)",
++            (guint32) result);
++        g_mutex_unlock (&thiz->player_lock);
++        return FALSE;
++      }
++      thiz->is_queue_callback_registered = TRUE;
++    }
++
++    /* Fill the queue by enqueuing a buffer */
++    if (!_opensles_player_enqueue (rb, thiz->bufferQueue)) {
++      g_mutex_unlock (&thiz->player_lock);
++      return FALSE;
++    }
+     g_atomic_int_set (&thiz->is_prerolled, 1);
+   }
+ 
+@@ -597,6 +703,7 @@ _opensles_player_start (GstAudioRingBuffer * rb)
+   result =
+       (*thiz->playerPlay)->SetPlayState (thiz->playerPlay,
+       SL_PLAYSTATE_PLAYING);
++  g_mutex_unlock (&thiz->player_lock);
+   if (result != SL_RESULT_SUCCESS) {
+     GST_ERROR_OBJECT (thiz, "player.SetPlayState failed(0x%08x)",
+         (guint32) result);
+@@ -610,10 +717,16 @@ static gboolean
+ _opensles_player_pause (GstAudioRingBuffer * rb)
+ {
+   GstOpenSLESRingBuffer *thiz = GST_OPENSLES_RING_BUFFER_CAST (rb);
+-  SLresult result;
++  SLresult result = SL_RESULT_SUCCESS;
+ 
+-  result =
+-      (*thiz->playerPlay)->SetPlayState (thiz->playerPlay, SL_PLAYSTATE_PAUSED);
++  g_mutex_lock (&thiz->player_lock);
++  thiz->needs_recreate = TRUE;
++  if (thiz->playerPlay) {
++    result =
++        (*thiz->playerPlay)->SetPlayState (thiz->playerPlay,
++        SL_PLAYSTATE_PAUSED);
++  }
++  g_mutex_unlock (&thiz->player_lock);
+   if (result != SL_RESULT_SUCCESS) {
+     GST_ERROR_OBJECT (thiz, "player.SetPlayState failed(0x%08x)",
+         (guint32) result);
+@@ -629,37 +742,47 @@ _opensles_player_stop (GstAudioRingBuffer * rb)
+   GstOpenSLESRingBuffer *thiz = GST_OPENSLES_RING_BUFFER_CAST (rb);
+   SLresult result;
+ 
+-  /* Change player state into STOPPED */
+-  result =
+-      (*thiz->playerPlay)->SetPlayState (thiz->playerPlay,
+-      SL_PLAYSTATE_STOPPED);
+-  if (result != SL_RESULT_SUCCESS) {
+-    GST_ERROR_OBJECT (thiz, "player.SetPlayState failed(0x%08x)",
+-        (guint32) result);
+-    return FALSE;
++  g_mutex_lock (&thiz->player_lock);
++  if (thiz->playerPlay) {
++    /* Change player state into STOPPED */
++    result =
++        (*thiz->playerPlay)->SetPlayState (thiz->playerPlay,
++        SL_PLAYSTATE_STOPPED);
++    if (result != SL_RESULT_SUCCESS) {
++      GST_ERROR_OBJECT (thiz, "player.SetPlayState failed(0x%08x)",
++          (guint32) result);
++      g_mutex_unlock (&thiz->player_lock);
++      return FALSE;
++    }
+   }
+ 
+-  /* Unregister callback on the buffer queue */
+-  result = (*thiz->bufferQueue)->RegisterCallback (thiz->bufferQueue,
+-      NULL, NULL);
+-  if (result != SL_RESULT_SUCCESS) {
+-    GST_ERROR_OBJECT (thiz, "bufferQueue.RegisterCallback failed(0x%08x)",
+-        (guint32) result);
+-    return FALSE;
+-  }
+-  thiz->is_queue_callback_registered = FALSE;
++  if (thiz->bufferQueue) {
++    /* Unregister callback on the buffer queue */
++    result = (*thiz->bufferQueue)->RegisterCallback (thiz->bufferQueue,
++        NULL, NULL);
++    if (result != SL_RESULT_SUCCESS) {
++      GST_ERROR_OBJECT (thiz, "bufferQueue.RegisterCallback failed(0x%08x)",
++          (guint32) result);
++      g_mutex_unlock (&thiz->player_lock);
++      return FALSE;
++    }
++    thiz->is_queue_callback_registered = FALSE;
+ 
+-  /* Reset the queue */
+-  result = (*thiz->bufferQueue)->Clear (thiz->bufferQueue);
+-  if (result != SL_RESULT_SUCCESS) {
+-    GST_ERROR_OBJECT (thiz, "bufferQueue.Clear failed(0x%08x)",
+-        (guint32) result);
+-    return FALSE;
++    /* Reset the queue */
++    result = (*thiz->bufferQueue)->Clear (thiz->bufferQueue);
++    if (result != SL_RESULT_SUCCESS) {
++      GST_ERROR_OBJECT (thiz, "bufferQueue.Clear failed(0x%08x)",
++          (guint32) result);
++      g_mutex_unlock (&thiz->player_lock);
++      return FALSE;
++    }
+   }
+ 
+   /* Reset our state */
+   g_atomic_int_set (&thiz->segqueued, 0);
++  g_atomic_int_set (&thiz->is_prerolled, 0);
+   thiz->cursor = 0;
++  g_mutex_unlock (&thiz->player_lock);
+ 
+   return TRUE;
+ }
+@@ -706,11 +829,13 @@ gst_opensles_ringbuffer_set_volume (GstAudioRingBuffer * rb, gfloat volume)
+ 
+   thiz = GST_OPENSLES_RING_BUFFER_CAST (rb);
+ 
++  g_mutex_lock (&thiz->player_lock);
+   thiz->volume = volume;
+ 
+   if (thiz->change_volume) {
+     thiz->change_volume (rb);
+   }
++  g_mutex_unlock (&thiz->player_lock);
+ }
+ 
+ void
+@@ -720,11 +845,13 @@ gst_opensles_ringbuffer_set_mute (GstAudioRingBuffer * rb, gboolean mute)
+ 
+   thiz = GST_OPENSLES_RING_BUFFER_CAST (rb);
+ 
++  g_mutex_lock (&thiz->player_lock);
+   thiz->mute = mute;
+ 
+   if (thiz->change_mute) {
+     thiz->change_mute (rb);
+   }
++  g_mutex_unlock (&thiz->player_lock);
+ }
+ 
+ static gboolean
+@@ -885,13 +1012,17 @@ gst_opensles_ringbuffer_release (GstAudioRingBuffer * rb)
+    */
+ 
+   /* Destroy audio player object, and invalidate all associated interfaces */
++  g_mutex_lock (&thiz->player_lock);
+   if (thiz->playerObject) {
+     g_usleep (50000);
+     (*thiz->playerObject)->Destroy (thiz->playerObject);
+     thiz->playerObject = NULL;
+     thiz->playerPlay = NULL;
+     thiz->playerVolume = NULL;
++    thiz->bufferQueue = NULL;
+   }
++  thiz->needs_recreate = FALSE;
++  g_mutex_unlock (&thiz->player_lock);
+ 
+   /* Destroy audio recorder object, and invalidate all associated interfaces */
+   if (thiz->recorderObject) {
+@@ -963,16 +1094,18 @@ gst_opensles_ringbuffer_delay (GstAudioRingBuffer * rb)
+ 
+   thiz = GST_OPENSLES_RING_BUFFER_CAST (rb);
+ 
++  g_mutex_lock (&thiz->player_lock);
+   if (thiz->playerPlay) {
+     SLuint32 state;
+-    SLmillisecond position;
++    SLmillisecond position = 0;
+     guint64 playedpos = 0, queuedpos = 0;
+     (*thiz->playerPlay)->GetPlayState (thiz->playerPlay, &state);
+     if (state == SL_PLAYSTATE_PLAYING) {
+       (*thiz->playerPlay)->GetPosition (thiz->playerPlay, &position);
+       playedpos =
+           gst_util_uint64_scale_round (position, rb->spec.info.rate, 1000);
+-      queuedpos = g_atomic_int_get (&thiz->segqueued) * rb->samples_per_seg;
++      queuedpos =
++          (guint64) g_atomic_int_get (&thiz->segqueued) * rb->samples_per_seg;
+       if (queuedpos < playedpos) {
+         res = 0;
+         GST_ERROR_OBJECT (thiz,
+@@ -987,6 +1120,7 @@ gst_opensles_ringbuffer_delay (GstAudioRingBuffer * rb)
+         "(%" G_GUINT64_FORMAT " samples) delay %u samples",
+         queuedpos, (guint) position, playedpos, res);
+   }
++  g_mutex_unlock (&thiz->player_lock);
+ 
+   return res;
+ }
+@@ -998,20 +1132,24 @@ gst_opensles_ringbuffer_clear_all (GstAudioRingBuffer * rb)
+ 
+   thiz = GST_OPENSLES_RING_BUFFER_CAST (rb);
+ 
++  g_mutex_lock (&thiz->player_lock);
+   if (thiz->data) {
+     SLresult result;
+ 
+     memset (thiz->data, 0, thiz->data_size);
+     g_atomic_int_set (&thiz->segqueued, 0);
+     thiz->cursor = 0;
+-    /* Reset the queue */
+-    result = (*thiz->bufferQueue)->Clear (thiz->bufferQueue);
+-    if (result != SL_RESULT_SUCCESS) {
+-      GST_WARNING_OBJECT (thiz, "bufferQueue.Clear failed(0x%08x)",
+-          (guint32) result);
++    if (thiz->bufferQueue) {
++      /* Reset the queue */
++      result = (*thiz->bufferQueue)->Clear (thiz->bufferQueue);
++      if (result != SL_RESULT_SUCCESS) {
++        GST_WARNING_OBJECT (thiz, "bufferQueue.Clear failed(0x%08x)",
++            (guint32) result);
++      }
+     }
+     g_atomic_int_set (&thiz->is_prerolled, 0);
+   }
++  g_mutex_unlock (&thiz->player_lock);
+ 
+   GST_CALL_PARENT (GST_AUDIO_RING_BUFFER_CLASS, clear_all, (rb));
+ }
+@@ -1025,6 +1163,9 @@ gst_opensles_ringbuffer_dispose (GObject * object)
+ static void
+ gst_opensles_ringbuffer_finalize (GObject * object)
+ {
++  GstOpenSLESRingBuffer *thiz = GST_OPENSLES_RING_BUFFER_CAST (object);
++
++  g_mutex_clear (&thiz->player_lock);
+   G_OBJECT_CLASS (parent_class)->finalize (object);
+ }
+ 
+@@ -1070,4 +1211,6 @@ gst_opensles_ringbuffer_init (GstOpenSLESRingBuffer * thiz)
+   thiz->playerObject = NULL;
+   thiz->recorderObject = NULL;
+   thiz->is_queue_callback_registered = FALSE;
++  thiz->needs_recreate = FALSE;
++  g_mutex_init (&thiz->player_lock);
+ }
+diff --git a/subprojects/gst-plugins-bad/sys/opensles/openslesringbuffer.h b/subprojects/gst-plugins-bad/sys/opensles/openslesringbuffer.h
+index 2b90d36ef..ab43fbf27 100644
+--- a/subprojects/gst-plugins-bad/sys/opensles/openslesringbuffer.h
++++ b/subprojects/gst-plugins-bad/sys/opensles/openslesringbuffer.h
+@@ -96,6 +96,8 @@ struct _GstOpenSLESRingBuffer
+   guint cursor;
+   gint segqueued; /* ATOMIC */
+   gboolean is_queue_callback_registered;
++  gboolean needs_recreate;
++  GMutex player_lock;
+ 
+   /* vmethods */
+   AcquireFunc acquire;

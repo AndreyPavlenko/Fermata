@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_accessibility_description">휴대전화 화면을 차량 화면에 미러링합니다. 이 서비스는 차량 화면의 터치 입력을 휴대전화에 전달하고 차량에서 선택한 앱을 실행합니다. 화면 내용은 읽지 않습니다.</string>
+</resources>

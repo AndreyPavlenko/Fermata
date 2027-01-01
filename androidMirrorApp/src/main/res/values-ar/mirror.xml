@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_notification">جارٍ عكس شاشة الهاتف على شاشة السيارة</string>
+    <string name="mirror_stop">إيقاف</string>
+    <string name="mirror_err_consent">تعذّر طلب إذن التقاط الشاشة</string>
+</resources>

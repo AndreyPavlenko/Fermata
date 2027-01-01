@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_notification">Đang chiếu màn hình điện thoại lên màn hình xe</string>
+    <string name="mirror_stop">Dừng chiếu</string>
+    <string name="mirror_err_consent">Không thể gửi yêu cầu cấp quyền ghi màn hình</string>
+</resources>

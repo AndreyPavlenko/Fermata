@@ -1,0 +1,12 @@
+diff --git a/subprojects/gst-plugins-bad/sys/androidmedia/gstamcvideoenc.c b/subprojects/gst-plugins-bad/sys/androidmedia/gstamcvideoenc.c
+index 22d888d4f..cfef52b3b 100644
+--- a/subprojects/gst-plugins-bad/sys/androidmedia/gstamcvideoenc.c
++++ b/subprojects/gst-plugins-bad/sys/androidmedia/gstamcvideoenc.c
+@@ -1404,6 +1404,7 @@ gst_amc_video_enc_set_format (GstVideoEncoder * encoder,
+    */
+   is_format_change |= self->color_format_info.width != state->info.width;
+   is_format_change |= self->color_format_info.height != state->info.height;
++  is_format_change |= self->format != state->info.finfo->format;
+   needs_disable = self->started;
+ 
+   /* If the component is not started and a real format change happens

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">Bearbeiten</string>
+	<string name="mirror_car_settings">Einstellungen</string>
+	<string name="mirror_car_stop">Stoppen</string>
+	<string name="mirror_car_phone_screen">Smartphone-Bildschirm</string>
+	<string name="mirror_car_add">Hinzufügen</string>
+	<string name="mirror_car_add_app">App hinzufügen</string>
+	<string name="mirror_car_remove">Verknüpfung entfernen</string>
+	<string name="mirror_car_move_left">Nach links verschieben</string>
+	<string name="mirror_car_move_right">Nach rechts verschieben</string>
+	<string name="mirror_car_cancel">Abbrechen</string>
+	<string name="mirror_car_back">Zurück</string>
+	<string name="mirror_car_home">Startseite</string>
+	<string name="mirror_car_retry">Erneut versuchen</string>
+	<string name="mirror_car_starting">Wird gestartet… Erlauben Sie auf dem Smartphone die Bildschirmaufnahme. Entsperren Sie es, wenn Sie dazu aufgefordert werden.</string>
+	<string name="mirror_car_no_accessibility">Öffnen Sie %1$s auf dem Smartphone und folgen Sie der Einrichtungsanleitung. Tippen Sie dann im Auto auf „Erneut versuchen“.</string>
+	<string name="mirror_car_accessibility_stopped">Das System hat den Dienst „%1$s“ gestoppt. Schalten Sie ihn auf dem Smartphone unter „Bedienungshilfen“ aus und wieder ein. Tippen Sie dann im Auto auf „Erneut versuchen“.</string>
+	<string name="mirror_car_denied">Bildschirmaufnahme abgelehnt</string>
+</resources>

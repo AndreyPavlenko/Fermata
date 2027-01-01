@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">រៀបចំសេវាមធ្យោបាយងាយស្រួល</string>
+	<string name="mirror_setup_step_enable">បើកសេវា</string>
+	<string name="mirror_setup_step_allow">អនុញ្ញាតការកំណត់ដែលបានដាក់កម្រិត</string>
+	<string name="mirror_setup_step_retry">បើកសេវាម្ដងទៀត</string>
+	<string name="mirror_setup_step_adb">បើកសេវាដោយប្រើ adb</string>
+	<string name="mirror_setup_step_ready">សេវាបើកហើយ</string>
+	<string name="mirror_setup_state_done">បានបញ្ចប់</string>
+	<string name="mirror_setup_state_current">ជំហានបច្ចុប្បន្ន</string>
+	<string name="mirror_setup_state_pending">មិនទាន់ដល់</string>
+	<string name="mirror_setup_enable">ក្នុងការកំណត់មធ្យោបាយងាយស្រួល សូមរក «%1$s» រួចបើកវា។ លើទូរសព្ទខ្លះ វាស្ថិតនៅក្រោម «កម្មវិធីដែលបានទាញយក»។\n\nបើ Android រារាំង សូមត្រឡប់មកទីនេះ។</string>
+	<string name="mirror_setup_stopped">សេវានេះនៅតែបើក ប៉ុន្តែប្រព័ន្ធបានបញ្ឈប់វា។ ករណីនេះអាចកើតឡើង ឧទាហរណ៍ ពេលសម្អាតបញ្ជីកម្មវិធីដែលបានប្រើថ្មីៗទាំងអស់។ ក្នុងការកំណត់មធ្យោបាយងាយស្រួល សូមបិទ «%1$s» រួចបើកវិញ។</string>
+	<string name="mirror_setup_allow">តើ Android បានរារាំងសេវានេះឬ? សូមបើក «ព័ត៌មានកម្មវិធី» រួចប៉ះម៉ឺនុយ ⋮ នៅជ្រុងខាងលើស្ដាំនៃអេក្រង់។ ជម្រើសនេះមិននៅក្នុងបញ្ជីខាងក្រោមទេ។ សូមប៉ះ «អនុញ្ញាតការកំណត់ដែលបានដាក់កម្រិត» ហើយបញ្ជាក់ដោយប្រើលេខកូដ PIN ឬស្នាមម្រាមដៃ។ ឈ្មោះទាំងនេះអាចខុសគ្នា ឬត្រូវបានបកប្រែលើទូរសព្ទរបស់អ្នក។\n\nបើ Android មិនទាន់បង្ហាញសារថាបានរារាំងសេវានេះទេ ជម្រើសនេះក៏មិនទាន់មានក្នុងម៉ឺនុយដែរ។ សូមត្រឡប់ទៅជំហានមុន ហើយសាកបើកសេវានេះជាមុនសិន។</string>
+	<string name="mirror_setup_retry">ឥឡូវសូមសាកម្ដងទៀត៖ ក្នុងការកំណត់មធ្យោបាយងាយស្រួល សូមរក «%1$s» រួចបើកវា។ លើកនេះ Android ទំនងជាមិនរារាំងទៀតទេ។</string>
+	<string name="mirror_setup_adb">សូមបើកការកែកំហុសតាម USB ក្នុង «ជម្រើសសម្រាប់អ្នកអភិវឌ្ឍន៍» ភ្ជាប់ទូរសព្ទទៅកុំព្យូទ័រដែលមាន adb រួចដំណើរការពាក្យបញ្ជានេះលើកុំព្យូទ័រ៖</string>
+	<string name="mirror_setup_adb_note">លើទូរសព្ទ Xiaomi អ្នកប្រហែលជាត្រូវបើក «ការកែកំហុសតាម USB (ការកំណត់សុវត្ថិភាព)» ក្នុង «ជម្រើសសម្រាប់អ្នកអភិវឌ្ឍន៍» ជាមុនសិន។\n\nបន្ទាប់មក សេវានេះនឹងបើកដោយស្វ័យប្រវត្តិ។</string>
+	<string name="mirror_setup_ready">សូមទៅប៉ះ «ព្យាយាមម្ដងទៀត» លើអេក្រង់រថយន្ត ឬបើក %1$s ពីផ្ទាំងបើកកម្មវិធីរបស់ Android Auto។</string>
+	<string name="mirror_setup_open_accessibility">បើកការកំណត់មធ្យោបាយងាយស្រួល</string>
+	<string name="mirror_setup_open_info">បើក «ព័ត៌មានកម្មវិធី»</string>
+	<string name="mirror_setup_copy">ចម្លងពាក្យបញ្ជា</string>
+	<string name="mirror_setup_previous">ជំហានមុន</string>
+	<string name="mirror_setup_no_entry">គ្មានជម្រើសនេះក្នុងម៉ឺនុយទេ</string>
+	<string name="mirror_setup_fails">នៅតែមិនដំណើរការ</string>
+	<string name="mirror_setup_ok">យល់ព្រម</string>
+</resources>

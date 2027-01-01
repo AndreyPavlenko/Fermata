@@ -1,0 +1,61 @@
+Subject: [PATCH] libjpeg-turbo wrap: build SIMD objects as PIC
+
+With default_library=static, libjpeg-turbo builds its SIMD static library
+without position-independent code. On Android API 29+, the NDK uses native
+ELF TLS, so the __thread variable simd_features is accessed with the
+local-exec model. lld rejects these R_AARCH64_TLSLE_* relocations when the
+static libjpeg is linked into a shared library (-shared).
+
+Force pic for the SIMD libraries (x86, arm, ppc) so the objects can be linked
+into shared libraries regardless of default_library. Applied through the wrap's
+diff_files.
+---
+diff --git a/subprojects/libjpeg-turbo.wrap b/subprojects/libjpeg-turbo.wrap
+index 36af394..be6b2cb 100644
+--- a/subprojects/libjpeg-turbo.wrap
++++ b/subprojects/libjpeg-turbo.wrap
+@@ -9,6 +9,7 @@ patch_url = https://wrapdb.mesonbuild.com/v2/libjpeg-turbo_3.1.4.1-2/get_patch
+ patch_fallback_url = https://github.com/mesonbuild/wrapdb/releases/download/libjpeg-turbo_3.1.4.1-2/libjpeg-turbo_3.1.4.1-2_patch.zip
+ patch_hash = a91f949bd46c322af33053b2c86bb75ce72d3edc765e65b08313647997e7e3de
+ wrapdb_version = 3.1.4.1-2
++diff_files = libjpeg-turbo-simd-pic.patch
+ 
+ [provide]
+ dependency_names = libjpeg, libturbojpeg
+diff --git a/subprojects/packagefiles/libjpeg-turbo-simd-pic.patch b/subprojects/packagefiles/libjpeg-turbo-simd-pic.patch
+new file mode 100644
+index 0000000..0641600
+--- /dev/null
++++ b/subprojects/packagefiles/libjpeg-turbo-simd-pic.patch
+@@ -0,0 +1,31 @@
++diff --git a/simd/meson.build b/simd/meson.build
++index a870493..7b07d10 100644
++--- a/simd/meson.build
+++++ b/simd/meson.build
++@@ -148,7 +148,7 @@ if host_cpu in ['x86', 'x86_64']
++       dir / 'jsimd.c',
++       simd_src,
++       include_directories: [incdir, 'nasm', dir],
++-      pic: get_option('default_library') != 'static',
+++      pic: true,
++     )
++   endif
++ elif host_cpu in ['arm', 'aarch64']
++@@ -352,7 +352,7 @@ elif host_cpu in ['arm', 'aarch64']
++     simd = static_library(
++       'simd',
++       simd_src_arm + files(dir / 'jsimd.c'),
++-      pic: get_option('default_library') != 'static',
+++      pic: true,
++       include_directories: [incdir, 'arm', dir],
++       c_args: neon_flags,
++     )
++@@ -377,7 +377,7 @@ elif host_cpu in ['ppc', 'ppc64']
++       dir / 'jsimd.c',
++       simd_src_ppc,
++       include_directories: [incdir, dir],
++-      pic: get_option('default_library') != 'static',
+++      pic: true,
++       c_args: '-maltivec',
++     )
++   endif

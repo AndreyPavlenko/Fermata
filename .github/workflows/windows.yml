@@ -1,0 +1,229 @@
+name: Windows
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  actions: write # Prunes older artifacts and caches.
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  msi:
+    runs-on: windows-2025
+    timeout-minutes: 350
+    env:
+      VULKAN_VERSION: 1.4.363.1
+      VULKAN_SHA256: c02932bd9a968b22d404536108adaacac908c081cd6b0113f5bfefc523dd0a6a
+      # The runner's PATH also has MinGW compilers and Strawberry Perl's pkg-config.
+      CC: cl
+      CXX: cl
+      PKG_CONFIG: C:/ProgramData/chocolatey/bin/pkg-config.exe
+    steps:
+      # Must precede checkout. Patches and shell scripts also need the LF endings of the repository.
+      - name: Configure Git
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: setup
+        uses: ./.github/actions/setup-build
+        with:
+          cache-name: windows
+          rust-targets: x86_64-pc-windows-msvc
+
+      - name: Install build tools
+        run: |
+          choco install -y --no-progress nasm --version=2.16.3
+          choco install -y --no-progress winflexbison3 --version=2.5.24.20210105
+          choco install -y --no-progress pkgconfiglite --version=0.28
+          echo "C:/Program Files/NASM" >> "$GITHUB_PATH"
+
+      - name: Install Vulkan SDK
+        run: |
+          installer="$RUNNER_TEMP/vulkansdk.exe"
+          curl -fsSL -o "$installer" "https://sdk.lunarg.com/sdk/download/$VULKAN_VERSION/windows/vulkansdk-windows-X64-$VULKAN_VERSION.exe"
+          echo "$VULKAN_SHA256  $installer" | sha256sum -c -
+          sdk="C:/VulkanSDK/$VULKAN_VERSION"
+          "$installer" --root "$sdk" --accept-licenses --default-answer --confirm-command install
+          echo "VULKAN_SDK=$sdk" >> "$GITHUB_ENV"
+          echo "$sdk/Bin" >> "$GITHUB_PATH"
+
+      - name: Enable MSVC developer environment
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $before = @{}
+          Get-ChildItem env: | ForEach-Object { $before[$_.Name] = $_.Value }
+          $vars = cmd /s /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set"
+          foreach ($line in $vars) {
+            $name, $value = $line -split '=', 2
+            if (-not $name) { continue }
+            if ($name -eq 'Path') {
+              $old = $env:Path -split ';'
+              $value -split ';' | Where-Object { $_ -and $old -notcontains $_ } | Add-Content $env:GITHUB_PATH
+            } elseif ($before[$name] -ne $value) {
+              "$name=$value" | Add-Content $env:GITHUB_ENV
+            }
+          }
+
+      # Git Bash puts its own link.exe ahead of the PATH set above.
+      - name: Check MSVC linker
+        run: |
+          rm -f /usr/bin/link.exe
+          command -v link | grep -i msvc
+
+      - uses: ./.github/actions/build-depends
+        with:
+          cache-name: windows
+          install-paths: |
+            depends/install/release/windows-x64
+            depends/install/jbr
+            depends/install/onnxruntime
+          tasks: ":depends:gstWindowsX64 :depends:jbr :depends:onnxruntime"
+
+      - name: Run tests
+        run: ./gradlew :shared:jvmTest :desktopApp:test -Prelease
+
+      # Compose runs WiX 3.11, which needs .NET 3.5; the image only has 4.8.
+      - name: Enable .NET 3.5
+        shell: pwsh
+        run: Enable-WindowsOptionalFeature -Online -FeatureName NetFx3 -All -NoRestart
+
+      - name: Build MSI
+        run: |
+          ./gradlew :desktopApp:packageReleaseMsi -Prelease
+          mv build/release/desktopApp/compose/binaries/main-release/msi/*.msi "Fermata-$VERSION.msi"
+
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $logs = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/smoke"
+          function Msi($action) {
+            $msi = (Resolve-Path "Fermata-$env:VERSION.msi").Path
+            $p = Start-Process msiexec -Wait -PassThru -ArgumentList "$action `"$msi`" /qn /l*v `"$logs/$($action.Trim('/')).log`""
+            if ($p.ExitCode -ne 0) {
+              Write-Output "::error::msiexec $action failed with status $($p.ExitCode)"
+              exit 1
+            }
+          }
+          function Fail($message) {
+            Get-ChildItem "$logs/stderr*.log", "$logs/stdout*.log", "$logs/jstack-*" -ErrorAction Ignore | ForEach-Object {
+              Write-Output "--- $($_.Name)"
+              Get-Content $_.FullName
+            }
+            Write-Output '--- jvm.log'
+            Get-Content "$logs/jvm.log" -Tail 50 -ErrorAction Ignore
+            Write-Output '--- Fermata data'
+            Get-ChildItem "$env:LOCALAPPDATA/Fermata" -Recurse -Force -ErrorAction Ignore | ForEach-Object { "$($_.FullName) $($_.Length)" }
+            Write-Output "::error::$message"
+            exit 1
+          }
+          $cache = "$env:LOCALAPPDATA/Fermata/cache"
+          $log = "$cache/fermata.log"
+          # Written at the end of gst_init, so a clean log below means the plugins were really scanned.
+          $registry = "$cache/registry.bin"
+          function Ready { (Test-Path $registry) -and (Get-Item $registry).Length -gt 0 }
+          $env:GST_DEBUG = 'GST_PLUGIN_LOADING:2'
+          Msi '/i'
+          Get-ChildItem "$env:ProgramFiles/Fermata/app/resources" | Select-Object Name, Length
+          'icudtl.dat', 'v8_context_snapshot.bin', 'resources.pak', 'chrome_100_percent.pak', 'chrome_200_percent.pak', 'locales/en-US.pak', 'jcef_helper.exe', 'jcef_helper.dll' | ForEach-Object {
+            if (-not (Test-Path "$env:ProgramFiles/Fermata/runtime/bin/$_")) { Fail "JCEF runtime file is missing: $_" }
+          }
+          $env:JAVA_TOOL_OPTIONS = "-Xlog:class+load=info,library=info:file=$logs/jvm.log"
+          $app = Start-Process "$env:ProgramFiles/Fermata/Fermata.exe" -PassThru -RedirectStandardOutput "$logs/stdout.log" -RedirectStandardError "$logs/stderr.log"
+          # Process only reports ExitCode if its handle was read while the process was running.
+          $null = $app.Handle
+          # jstack is a JVM too, and would truncate jvm.log if it inherited this.
+          Remove-Item Env:JAVA_TOOL_OPTIONS
+          $deadline = (Get-Date).AddSeconds(180)
+          while (-not $app.HasExited -and -not (Ready) -and (Get-Date) -lt $deadline) { Start-Sleep 2 }
+          $ready = Ready
+          # Let plugin warnings reach the log.
+          if ($ready -and -not $app.HasExited) { Start-Sleep 10 }
+          $exited = $app.HasExited
+          if (-not $exited) {
+            if (-not $ready) {
+              # The launcher may run the JVM in a child process. Bounded, as attaching can block on a hung target.
+              foreach ($id in @($app.Id) + @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($app.Id)" | ForEach-Object ProcessId)) {
+                try {
+                  $jstack = Start-Process depends/install/jbr/bin/jstack.exe -PassThru -ArgumentList "-l $id" -RedirectStandardOutput "$logs/jstack-$id.txt" -RedirectStandardError "$logs/jstack-$id.err"
+                  if (-not $jstack.WaitForExit(30000)) { $jstack.Kill() }
+                } catch {
+                  Write-Output "jstack $id failed: $_"
+                }
+              }
+            }
+            taskkill /F /T /PID $app.Id | Out-Null
+            # Non-zero if a tree member is already gone, and would otherwise become the exit status of this step.
+            $global:LASTEXITCODE = 0
+          }
+          if (Test-Path $log) {
+            Copy-Item $log $logs
+            Get-Content $log
+          }
+          if ($exited) { Fail "App exited early with status $($app.ExitCode)" }
+          if (-not $ready) { Fail 'App did not initialise GStreamer within 180 s' }
+          if (-not (Test-Path $log)) { Fail 'App did not write its log' }
+          if (Select-String -Path $log -Pattern 'UnsatisfiedLinkError|Failed to load plugin|plugin ".*" (failed to initialise|has incompatible version)') {
+            Fail 'App reported missing native components'
+          }
+          $command = (Get-ItemProperty 'HKCU:/Software/Classes/Fermata.Url/shell/open/command' -ErrorAction Ignore).'(default)'
+          if ($command -notlike '"*Fermata.exe" "%1"') { Fail "Wrong URL handler command: $command" }
+          # A plugin whose dependencies fail to load at runtime still registers, but without features.
+          $features = [IO.File]::ReadAllText($registry, [Text.Encoding]::Latin1)
+          'souphttpsrc', 'hlsdemux2', 'wasapi2sink' | ForEach-Object {
+            if (-not $features.Contains($_)) { Fail "GStreamer feature $_ is not registered" }
+          }
+          # The launcher would read this file as its own config, and then fail to find the main class.
+          if (Test-Path "$env:APPDATA/Fermata/Fermata.cfg") { Fail 'App prefs collide with the launcher config' }
+          # The launcher reports that failure in a dialog and stays alive, so only the JVM's log proves a relaunch worked.
+          $jvmLog = "$logs/jvm2.log"
+          $env:JAVA_TOOL_OPTIONS = "-Xlog:class+load=info:file=$jvmLog"
+          $app = Start-Process "$env:ProgramFiles/Fermata/Fermata.exe" -PassThru -RedirectStandardOutput "$logs/stdout2.log" -RedirectStandardError "$logs/stderr2.log"
+          $null = $app.Handle
+          Remove-Item Env:JAVA_TOOL_OPTIONS
+          function Started { (Test-Path $jvmLog) -and (Select-String -Path $jvmLog -Pattern 'me\.aap\.fermata\.MainKt' -Quiet) }
+          $deadline = (Get-Date).AddSeconds(60)
+          while (-not $app.HasExited -and -not (Started) -and (Get-Date) -lt $deadline) { Start-Sleep 2 }
+          $started = Started
+          if ($started -and -not $app.HasExited) { Start-Sleep 10 }
+          $exited = $app.HasExited
+          if (-not $exited) {
+            taskkill /F /T /PID $app.Id | Out-Null
+            $global:LASTEXITCODE = 0
+          }
+          if ($exited) { Fail "App exited early on relaunch with status $($app.ExitCode)" }
+          if (-not $started) { Fail 'App JVM did not start on relaunch within 60 s' }
+          Msi '/x'
+
+      - uses: ./.github/actions/upload
+        with:
+          name: windows
+          path: Fermata-${{ env.VERSION }}.msi
+
+      - if: failure()
+        uses: ./.github/actions/upload
+        with:
+          name: windows-failed
+          path: |
+            Fermata-${{ env.VERSION }}.msi
+            ${{ runner.temp }}/smoke
+          archive: true
+          if-no-files-found: ignore
+
+      - if: always() && steps.setup.outcome == 'success'
+        uses: ./.github/actions/save-ccache
+        with:
+          cache-name: windows
+          job-status: ${{ job.status }}

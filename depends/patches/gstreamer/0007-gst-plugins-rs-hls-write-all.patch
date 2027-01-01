@@ -1,0 +1,36 @@
+Subject: [PATCH] hlssink3: write_all for segment and init data
+
+stream.write() may write partially and drop the rest, truncating HLS/CMAF
+segments. Use write_all.
+---
+diff --git a/subprojects/gst-plugins-rs/net/hlssink3/src/hlscmafsink/imp.rs b/subprojects/gst-plugins-rs/net/hlssink3/src/hlscmafsink/imp.rs
+index a2262aacd..2c0c7aeea 100644
+--- a/subprojects/gst-plugins-rs/net/hlssink3/src/hlscmafsink/imp.rs
++++ b/subprojects/gst-plugins-rs/net/hlssink3/src/hlscmafsink/imp.rs
+@@ -660,7 +660,7 @@ impl HlsCmafSink {
+             })?;
+ 
+             let map = first.map_readable().unwrap();
+-            stream.write(&map).map_err(|_| {
++            stream.write_all(&map).map_err(|_| {
+                 gst::error!(
+                     CAT,
+                     imp = self,
+@@ -829,7 +829,7 @@ impl HlsCmafSink {
+             }
+ 
+             for segment in &state.fragment_buffers {
+-                stream.write(segment).map_err(|_| {
++                stream.write_all(segment).map_err(|_| {
+                     gst::error!(CAT, imp = self, "Couldn't write segment to output stream",);
+                     gst::FlowError::Error
+                 })?;
+@@ -838,7 +838,7 @@ impl HlsCmafSink {
+             for buffer in buffer_list.iter() {
+                 let map = buffer.map_readable().unwrap();
+ 
+-                stream.write(&map).map_err(|_| {
++                stream.write_all(&map).map_err(|_| {
+                     gst::error!(CAT, imp = self, "Couldn't write segment to output stream",);
+                     gst::FlowError::Error
+                 })?;

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_accessibility_description">Proiectează ecranul telefonului pe ecranul mașinii: transmite telefonului atingerile de pe ecranul mașinii și pornește aplicațiile alese în mașină. Serviciul nu citește conținutul ecranului.</string>
+</resources>

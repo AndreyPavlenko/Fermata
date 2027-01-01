@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">Екран на телефона</string>
+	<string name="mirror_settings_dim">Затъмняване на екрана</string>
+	<string name="mirror_settings_dim_level">Яркост при затъмнен екран</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">Възстановяване на яркостта при докосване</string>
+	<string name="mirror_settings_never">Никога</string>
+	<string name="mirror_settings_sec">%d с</string>
+	<string name="mirror_settings_min">%d мин</string>
+	<string name="mirror_settings_keep_on">Екранът да остава включен</string>
+	<string name="mirror_settings_rotation">Завъртане на екрана</string>
+	<string name="mirror_settings_rotation_auto">Според ориентацията на дисплея на автомобила</string>
+	<string name="mirror_settings_rotation_landscape">Хоризонтално</string>
+	<string name="mirror_settings_rotation_portrait">Вертикално</string>
+	<string name="mirror_settings_off">Без промяна</string>
+	<string name="mirror_settings_resolution">Резолюция</string>
+	<string name="mirror_settings_resolution_auto">Автоматично (запълване на дисплея на автомобила)</string>
+	<string name="mirror_settings_resolution_manual">Ръчно</string>
+	<string name="mirror_settings_width">Ширина</string>
+	<string name="mirror_settings_height">Височина</string>
+	<string name="mirror_settings_resolution_note">Необходима команда: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">Първоначална настройка</string>
+	<string name="mirror_settings_accessibility_on">Услугата за достъпност е включена</string>
+	<string name="mirror_settings_accessibility_off">Услугата за достъпност е изключена. Тя е необходима за управление чрез докосване и стартиране на приложения.</string>
+	<string name="mirror_settings_adb">Незадължителни команди за adb:\n\nПромяна на резолюцията и автоматично включване на услугата за достъпност:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nСтартиране без подкана за разрешаване на заснемането на екрана, дори при заключен телефон:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

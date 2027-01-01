@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API 30. The vault key stays in the Android Keystore, so a restored vault is undecryptable. -->
+<full-backup-content>
+    <exclude domain="file" path="secrets.bin" />
+</full-backup-content>

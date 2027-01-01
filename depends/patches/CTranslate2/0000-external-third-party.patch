@@ -1,0 +1,37 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 1370eed..d829995 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -106,7 +106,9 @@ elseif(NOT APPLE)
+ endif()
+ 
+ find_package(Threads)
+-add_subdirectory(third_party/spdlog EXCLUDE_FROM_ALL)
++if(NOT TARGET spdlog::spdlog_header_only)
++  add_subdirectory(third_party/spdlog EXCLUDE_FROM_ALL)
++endif()
+ 
+ set(PRIVATE_INCLUDE_DIRECTORIES
+   ${CMAKE_CURRENT_SOURCE_DIR}/src
+@@ -323,7 +325,9 @@ elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "(x86_64)|(amd64)|(AMD64)")
+   set(BUILD_SHARED_LIBS_SAVED "${BUILD_SHARED_LIBS}")
+   set(BUILD_SHARED_LIBS OFF)
+   set(BUILD_TESTING OFF)
+-  add_subdirectory(third_party/cpu_features EXCLUDE_FROM_ALL)
++  if(NOT TARGET cpu_features)
++    add_subdirectory(third_party/cpu_features EXCLUDE_FROM_ALL)
++  endif()
+   set(BUILD_SHARED_LIBS "${BUILD_SHARED_LIBS_SAVED}")
+   list(APPEND LIBRARIES cpu_features)
+ endif()
+@@ -521,7 +525,9 @@ if (WITH_RUY)
+   add_definitions(-DCT2_WITH_RUY)
+   set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+   set(CPUINFO_LIBRARY_TYPE static CACHE STRING "cpuinfo library type")
+-  add_subdirectory(third_party/ruy EXCLUDE_FROM_ALL)
++  if(NOT TARGET ruy)
++    add_subdirectory(third_party/ruy EXCLUDE_FROM_ALL)
++  endif()
+   unset(CMAKE_POSITION_INDEPENDENT_CODE)
+   list(APPEND LIBRARIES ruy)
+ endif()

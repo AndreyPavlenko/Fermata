@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">Ekran telefonu</string>
+	<string name="mirror_settings_dim">Przyciemnij ekran</string>
+	<string name="mirror_settings_dim_level">Jasność po przyciemnieniu</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">Przywróć jasność po dotknięciu</string>
+	<string name="mirror_settings_never">Nigdy</string>
+	<string name="mirror_settings_sec">%d s</string>
+	<string name="mirror_settings_min">%d min</string>
+	<string name="mirror_settings_keep_on">Nie wygaszaj ekranu</string>
+	<string name="mirror_settings_rotation">Orientacja ekranu</string>
+	<string name="mirror_settings_rotation_auto">Jak na ekranie samochodu</string>
+	<string name="mirror_settings_rotation_landscape">Pozioma</string>
+	<string name="mirror_settings_rotation_portrait">Pionowa</string>
+	<string name="mirror_settings_off">Nie zmieniaj</string>
+	<string name="mirror_settings_resolution">Rozdzielczość</string>
+	<string name="mirror_settings_resolution_auto">Automatycznie (wypełnij ekran samochodu)</string>
+	<string name="mirror_settings_resolution_manual">Ręcznie</string>
+	<string name="mirror_settings_width">Szerokość</string>
+	<string name="mirror_settings_height">Wysokość</string>
+	<string name="mirror_settings_resolution_note">Wymagane polecenie: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">Konfiguracja</string>
+	<string name="mirror_settings_accessibility_on">Usługa ułatwień dostępu jest włączona</string>
+	<string name="mirror_settings_accessibility_off">Usługa ułatwień dostępu jest wyłączona. Jest niezbędna do obsługi dotyku i uruchamiania aplikacji</string>
+	<string name="mirror_settings_adb">Opcjonalne polecenia adb:\n\nZmiana rozdzielczości i automatyczne włączanie usługi ułatwień dostępu:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nUruchamianie bez pytania o zgodę na przechwytywanie ekranu, także na zablokowanym telefonie:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

@@ -1,0 +1,100 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Mon, 07 Dec 2026 21:35:00 +0000
+Subject: [PATCH] playsink: release streamsynchronizer pads on READY->NULL
+
+When READY->PAUSED fails (e.g. sink negotiation failure) and the pipeline
+transitions READY->NULL, playsink skipped PAUSED->READY and left its
+streamsynchronizer request pads attached while streamsynchronizer reset
+current_stream_number to 0. The next playback then requested sink_0/src_0
+again, failing gst_element_add_pad() and hitting g_assert(it) in
+gst_play_sink_do_reconfigure_locked().
+
+Release streamsynchronizer pads on READY->NULL too, advance
+current_stream_number under the lock before adding pads, and only reset it
+on READY->NULL when no streams remain.
+---
+diff --git a/subprojects/gst-plugins-base/gst/playback/gstplaysink.c b/subprojects/gst-plugins-base/gst/playback/gstplaysink.c
+--- a/subprojects/gst-plugins-base/gst/playback/gstplaysink.c
++++ b/subprojects/gst-plugins-base/gst/playback/gstplaysink.c
+@@ -5300,7 +5300,8 @@ gst_play_sink_change_state (GstElement * element, GstStateChange transition)
+       /* FIXME Release audio device when we implement that */
+       playsink->need_async_start = TRUE;
+       break;
+-    case GST_STATE_CHANGE_PAUSED_TO_READY:{
++    case GST_STATE_CHANGE_PAUSED_TO_READY:
++    case GST_STATE_CHANGE_READY_TO_NULL:{
+       GList *pads_to_release = NULL;
+       gboolean remove_audio_ssync_queue = FALSE;
+ 
+@@ -5345,9 +5346,7 @@ gst_play_sink_change_state (GstElement * element, GstStateChange transition)
+       if (remove_audio_ssync_queue) {
+         gst_play_sink_remove_audio_ssync_queue (playsink);
+       }
+-    }
+-      /* fall through */
+-    case GST_STATE_CHANGE_READY_TO_NULL:
++
+       /* remove sinks we added */
+       if (playsink->videodeinterlacechain) {
+         activate_chain (GST_PLAY_CHAIN (playsink->videodeinterlacechain),
+@@ -5419,6 +5418,7 @@ gst_play_sink_change_state (GstElement * element, GstStateChange transition)
+         playsink->textchain = NULL;
+       }
+       break;
++    }
+     default:
+       break;
+   }
+diff --git a/subprojects/gst-plugins-base/gst/playback/gststreamsynchronizer.c b/subprojects/gst-plugins-base/gst/playback/gststreamsynchronizer.c
+--- a/subprojects/gst-plugins-base/gst/playback/gststreamsynchronizer.c
++++ b/subprojects/gst-plugins-base/gst/playback/gststreamsynchronizer.c
+@@ -1065,10 +1065,11 @@ gst_stream_synchronizer_new_pad (GstStreamSynchronizer * sync)
+   GstSyncStream *stream = NULL;
+   GstStreamSyncPad *sinkpad, *srcpad;
+   gchar *tmp;
++  guint stream_number = sync->current_stream_number++;
+ 
+   stream = g_new0 (GstSyncStream, 1);
+   stream->transform = sync;
+-  stream->stream_number = sync->current_stream_number;
++  stream->stream_number = stream_number;
+   g_cond_init (&stream->stream_finish_cond);
+   stream->stream_start_seqnum = G_MAXUINT32;
+   stream->segment_seqnum = G_MAXUINT32;
+@@ -1077,7 +1078,7 @@ gst_stream_synchronizer_new_pad (GstStreamSynchronizer * sync)
+   stream->send_gap_event = FALSE;
+   stream->refcount = 1;
+ 
+-  tmp = g_strdup_printf ("sink_%u", sync->current_stream_number);
++  tmp = g_strdup_printf ("sink_%u", stream_number);
+   stream->sinkpad =
+       gst_streamsync_pad_new_from_static_template (&sinktemplate, tmp);
+   g_free (tmp);
+@@ -1095,7 +1096,7 @@ gst_stream_synchronizer_new_pad (GstStreamSynchronizer * sync)
+   GST_PAD_SET_PROXY_ALLOCATION (stream->sinkpad);
+   GST_PAD_SET_PROXY_SCHEDULING (stream->sinkpad);
+ 
+-  tmp = g_strdup_printf ("src_%u", sync->current_stream_number);
++  tmp = g_strdup_printf ("src_%u", stream_number);
+   stream->srcpad =
+       gst_streamsync_pad_new_from_static_template (&srctemplate, tmp);
+   g_free (tmp);
+@@ -1138,7 +1139,6 @@ gst_stream_synchronizer_new_pad (GstStreamSynchronizer * sync)
+   GST_STREAM_SYNCHRONIZER_LOCK (sync);
+ 
+   sync->streams = g_list_prepend (sync->streams, g_steal_pointer (&stream));
+-  sync->current_stream_number++;
+ 
+   return GST_PAD_CAST (sinkpad);
+ }
+@@ -1317,7 +1317,8 @@ gst_stream_synchronizer_change_state (GstElement * element,
+       GST_DEBUG_OBJECT (self, "State change READY->NULL");
+ 
+       GST_STREAM_SYNCHRONIZER_LOCK (self);
+-      self->current_stream_number = 0;
++      if (!self->streams)
++        self->current_stream_number = 0;
+       GST_STREAM_SYNCHRONIZER_UNLOCK (self);
+       break;
+     }

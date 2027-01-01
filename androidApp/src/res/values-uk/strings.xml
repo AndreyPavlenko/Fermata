@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Fermata</string>
+    <string name="media_service_name">Медіаслужба Fermata</string>
+    <string name="mediastore_folders">Папки</string>
+    <string name="mediastore_albums">Альбоми</string>
+    <string name="mediastore_artists">Виконавці</string>
+    <string name="mediastore_tracks">Треки</string>
+    <string name="mediastore_videos">Відео</string>
+    <string name="mediastore_unknown">Невідомо</string>
+    <string name="mediastore_empty">Медіафайлів не знайдено</string>
+    <string name="mediastore_no_permission">Потрібен доступ до медіафайлів</string>
+    <string name="mediastore_grant">Надати доступ</string>
+    <string name="downloads">Завантаження</string>
+    <string name="download_cancel">Скасувати</string>
+    <plurals name="downloads_active">
+        <item quantity="one">%d завантаження</item>
+        <item quantity="few">%d завантаження</item>
+        <item quantity="many">%d завантажень</item>
+        <item quantity="other">%d завантаження</item>
+    </plurals>
+</resources>

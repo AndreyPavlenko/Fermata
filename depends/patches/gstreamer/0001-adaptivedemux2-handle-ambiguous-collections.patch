@@ -1,0 +1,136 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Sun, 20 Sep 2026 14:03:00 +0000
+Subject: [PATCH] adaptivedemux2: handle ambiguous collections
+
+Allow multiple untagged same-type streams and map them by stable ordinal,
+while preferring language tags when available.
+---
+ .../adaptivedemux2/gstadaptivedemux-stream.c      | 67 +++++++++++++++++++---
+ 1 file changed, 59 insertions(+), 8 deletions(-)
+
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/gstadaptivedemux-stream.c b/subprojects/gst-plugins-good/ext/adaptivedemux2/gstadaptivedemux-stream.c
+index 95245c1000..bf27760e75 100644
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/gstadaptivedemux-stream.c
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/gstadaptivedemux-stream.c
+@@ -2516,16 +2516,29 @@ gst_adaptive_demux2_stream_advance_fragment (GstAdaptiveDemux2Stream * stream)
+ 
+ /* TRACKS_LOCK held */
+ static GstAdaptiveDemuxTrack *
+-gst_adaptive_demux2_stream_find_track_of_type (GstAdaptiveDemux2Stream * stream,
+-    GstStreamType stream_type)
++gst_adaptive_demux2_stream_find_track (GstAdaptiveDemux2Stream * stream,
++    GstStreamType stream_type, const gchar * language, guint nth,
++    GHashTable * matched)
+ {
+   GList *iter;
++  guint n = 0;
+ 
+   for (iter = stream->tracks; iter; iter = iter->next) {
+     GstAdaptiveDemuxTrack *track = iter->data;
+ 
+-    if (track->type == stream_type)
++    if (track->type != stream_type || g_hash_table_contains (matched, track))
++      continue;
++
++    if (language) {
++      const gchar *track_language = NULL;
++
++      if (track->tags && gst_tag_list_peek_string_index (track->tags,
++              GST_TAG_LANGUAGE_CODE, 0, &track_language) &&
++          g_strcmp0 (language, track_language) == 0)
++        return track;
++    } else if (n++ == nth) {
+       return track;
++    }
+   }
+ 
+   return NULL;
+@@ -2536,19 +2549,57 @@ static void
+ gst_adaptive_demux2_stream_update_track_ids (GstAdaptiveDemux2Stream * stream)
+ {
+   guint i;
++  guint nb_audio = 0;
++  guint nb_video = 0;
++  guint nb_text = 0;
++  GHashTable *matched;
+ 
+   GST_DEBUG_OBJECT (stream, "Updating track information from collection");
+ 
++  matched = g_hash_table_new (g_direct_hash, g_direct_equal);
++
+   for (i = 0; i < gst_stream_collection_get_size (stream->stream_collection);
+       i++) {
+     GstStream *gst_stream =
+         gst_stream_collection_get_stream (stream->stream_collection, i);
+     GstStreamType stream_type = gst_stream_get_stream_type (gst_stream);
+     GstAdaptiveDemuxTrack *track;
++    GstTagList *tags;
++    const gchar *language = NULL;
++    guint *nth;
+ 
+     if (stream_type == GST_STREAM_TYPE_UNKNOWN)
+       continue;
+-    track = gst_adaptive_demux2_stream_find_track_of_type (stream, stream_type);
++
++    switch (stream_type) {
++      case GST_STREAM_TYPE_AUDIO:
++        nth = &nb_audio;
++        break;
++      case GST_STREAM_TYPE_VIDEO:
++        nth = &nb_video;
++        break;
++      case GST_STREAM_TYPE_TEXT:
++        nth = &nb_text;
++        break;
++      default:
++        continue;
++    }
++
++    tags = gst_stream_get_tags (gst_stream);
++    if (tags)
++      gst_tag_list_peek_string_index (tags, GST_TAG_LANGUAGE_CODE, 0,
++          &language);
++
++    /* shortcut: ordinal matching assumes the muxer keeps same-type stream
++     * order stable across variant switches; language tags take precedence. */
++    track = gst_adaptive_demux2_stream_find_track (stream, stream_type,
++        language, *nth, matched);
++    if (!track)
++      track = gst_adaptive_demux2_stream_find_track (stream, stream_type,
++          NULL, *nth, matched);
++    (*nth)++;
++    if (tags)
++      gst_tag_list_unref (tags);
+     if (!track) {
+       GST_DEBUG_OBJECT (stream,
+           "We don't have an existing track to handle stream %" GST_PTR_FORMAT,
+@@ -2560,8 +2611,10 @@ gst_adaptive_demux2_stream_update_track_ids (GstAdaptiveDemux2Stream * stream)
+       g_free (track->upstream_stream_id);
+     track->upstream_stream_id =
+         g_strdup (gst_stream_get_stream_id (gst_stream));
++    g_hash_table_add (matched, track);
+   }
+ 
++  g_hash_table_unref (matched);
+ }
+ 
+ static gboolean
+@@ -2618,15 +2671,13 @@ can_handle_collection (GstAdaptiveDemux2Stream * stream,
+       gst_tag_list_unref (tags);
+   }
+ 
+-  /* Check that we either have at most 1 of each track type, or that
+-   * we have language tags for each to tell which is which */
++  /* Track remapping falls back to collection order when tags are absent. */
+   if (nb_video > 1 ||
+       (nb_audio > 1 && !have_audio_languages) ||
+       (nb_text > 1 && !have_text_languages)) {
+     GST_WARNING
+-        ("Collection can't be handled (nb_audio:%d, nb_video:%d, nb_text:%d)",
++        ("Collection has ambiguous tracks (nb_audio:%d, nb_video:%d, nb_text:%d)",
+         nb_audio, nb_video, nb_text);
+-    return FALSE;
+   }
+ 
+   return TRUE;

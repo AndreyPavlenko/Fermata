@@ -1,0 +1,39 @@
+name: Save ccache
+description: Saves the ccache when it gained entries. Run with if always() so failed builds keep their progress.
+inputs:
+  cache-name:
+    description: Same value as passed to setup-build
+    required: true
+  job-status:
+    description: Caller's job.status. Failed builds use only part of the ccache, so they evict nothing.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Check ccache statistics
+      id: stats
+      shell: bash
+      run: |
+        ccache --show-stats
+        misses=$(ccache --print-stats | awk '$1 == "cache_miss" { print $2 }')
+        echo "misses=${misses:-0}" >> "$GITHUB_OUTPUT"
+
+    - name: Evict entries unused by this build
+      if: inputs.job-status == 'success' && env.EVICT_CCACHE == 'true'
+      shell: bash
+      run: |
+        ccache --evict-older-than "$((EPOCHSECONDS - BUILD_START + 1))s"
+        ccache --show-stats
+
+    # Not for pull requests, see build-depends.
+    - if: github.event_name != 'pull_request' && steps.stats.outputs.misses != '0'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.ccache
+        key: ccache-${{ runner.os }}-${{ inputs.cache-name }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+    - if: github.event_name != 'pull_request' && steps.stats.outputs.misses != '0'
+      uses: ./.github/actions/prune
+      with:
+        cache-key: ccache-${{ runner.os }}-${{ inputs.cache-name }}-
+        keep: ccache-${{ runner.os }}-${{ inputs.cache-name }}-${{ github.run_id }}-${{ github.run_attempt }}

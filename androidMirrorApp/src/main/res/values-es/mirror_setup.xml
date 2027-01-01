@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">Configurar el servicio de accesibilidad</string>
+	<string name="mirror_setup_step_enable">Activar el servicio</string>
+	<string name="mirror_setup_step_allow">Permitir ajustes restringidos</string>
+	<string name="mirror_setup_step_retry">Volver a activar el servicio</string>
+	<string name="mirror_setup_step_adb">Activar el servicio con adb</string>
+	<string name="mirror_setup_step_ready">El servicio está activado</string>
+	<string name="mirror_setup_state_done">Paso completado</string>
+	<string name="mirror_setup_state_current">Paso actual</string>
+	<string name="mirror_setup_state_pending">Paso pendiente</string>
+	<string name="mirror_setup_enable">En los ajustes de accesibilidad, busca el servicio «%1$s» y actívalo. En algunos teléfonos está en «Aplicaciones descargadas».\n\nSi Android lo bloquea, vuelve aquí.</string>
+	<string name="mirror_setup_stopped">El servicio está activado, pero el sistema lo detuvo. Esto puede ocurrir, por ejemplo, al cerrar todas las aplicaciones recientes. En los ajustes de accesibilidad, desactiva el servicio «%1$s» y vuelve a activarlo.</string>
+	<string name="mirror_setup_allow">¿Android bloqueó el servicio? Abre «Información de la aplicación» y toca el menú ⋮ en la esquina superior derecha de la pantalla. La opción no está en la lista de abajo. Toca «Permitir ajustes restringidos» y confirma con tu PIN o huella digital. Los nombres pueden variar o aparecer en otro idioma en tu teléfono.\n\nSi Android aún no te ha mostrado un mensaje de bloqueo del servicio, la opción todavía no aparece en el menú. Vuelve al paso anterior e intenta activar el servicio primero.</string>
+	<string name="mirror_setup_retry">Vuelve a intentarlo: en los ajustes de accesibilidad, busca el servicio «%1$s» y actívalo. Esta vez Android no debería bloquearlo.</string>
+	<string name="mirror_setup_adb">Activa «Depuración USB» en «Opciones de desarrollador», conecta el teléfono a un equipo con adb y ejecuta este comando en el equipo:</string>
+	<string name="mirror_setup_adb_note">En los teléfonos Xiaomi, quizá debas activar primero «Depuración USB (Ajustes de seguridad)» en «Opciones de desarrollador».\n\nDespués, el servicio se activará automáticamente.</string>
+	<string name="mirror_setup_ready">Ve al vehículo y toca «Reintentar» en su pantalla o abre %1$s desde el menú de aplicaciones de Android Auto.</string>
+	<string name="mirror_setup_open_accessibility">Abrir ajustes de accesibilidad</string>
+	<string name="mirror_setup_open_info">Abrir «Información de la aplicación»</string>
+	<string name="mirror_setup_copy">Copiar comando</string>
+	<string name="mirror_setup_previous">Paso anterior</string>
+	<string name="mirror_setup_no_entry">Esa opción no aparece en el menú</string>
+	<string name="mirror_setup_fails">Sigue sin funcionar</string>
+	<string name="mirror_setup_ok">Aceptar</string>
+</resources>

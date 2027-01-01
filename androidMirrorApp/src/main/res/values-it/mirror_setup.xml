@@ -1,0 +1,25 @@
+<resources>
+    <string name="mirror_setup_title">Configura il servizio di accessibilità</string>
+    <string name="mirror_setup_step_enable">Attiva il servizio</string>
+    <string name="mirror_setup_step_allow">Consenti impostazioni con limitazioni</string>
+    <string name="mirror_setup_step_retry">Attiva di nuovo il servizio</string>
+    <string name="mirror_setup_step_adb">Attiva il servizio con adb</string>
+    <string name="mirror_setup_step_ready">Il servizio è attivo</string>
+    <string name="mirror_setup_state_done">Passaggio completato</string>
+    <string name="mirror_setup_state_current">Passaggio attuale</string>
+    <string name="mirror_setup_state_pending">Passaggio da eseguire</string>
+    <string name="mirror_setup_enable">Nelle impostazioni di accessibilità, cerca «%1$s» e attiva il servizio. Su alcuni telefoni si trova in «App scaricate».\n\nSe Android blocca il servizio, torna qui.</string>
+    <string name="mirror_setup_stopped">Il servizio è attivo, ma il sistema lo ha arrestato. Può succedere, ad esempio, quando si chiudono tutte le app recenti. Nelle impostazioni di accessibilità, disattiva e riattiva «%1$s».</string>
+    <string name="mirror_setup_allow">Android ha bloccato il servizio? Apri «Informazioni app» e tocca il menu ⋮ in alto a destra sullo schermo. La voce non si trova nell’elenco sottostante. Tocca «Consenti impostazioni con limitazioni» e conferma con il PIN o l’impronta digitale. Sul tuo telefono i nomi potrebbero essere diversi o in un’altra lingua.\n\nSe Android non ha mostrato un messaggio di blocco del servizio, la voce di menu non è ancora disponibile: torna al passaggio precedente e prova prima ad attivare il servizio.</string>
+    <string name="mirror_setup_retry">Ora riprova: nelle impostazioni di accessibilità, cerca «%1$s» e attiva il servizio. Questa volta Android non dovrebbe bloccarlo.</string>
+    <string name="mirror_setup_adb">Attiva «Debug USB» in «Opzioni sviluppatore», collega il telefono a un computer con adb ed esegui questo comando sul computer:</string>
+    <string name="mirror_setup_adb_note">Sui telefoni Xiaomi potrebbe essere necessario attivare prima «Debug USB (Impostazioni di sicurezza)» in «Opzioni sviluppatore».\n\nIl servizio si attiverà poi automaticamente.</string>
+    <string name="mirror_setup_ready">Sul display dell’auto, tocca «Riprova» oppure avvia %1$s dall’elenco delle app di Android Auto.</string>
+    <string name="mirror_setup_open_accessibility">Apri impostazioni di accessibilità</string>
+    <string name="mirror_setup_open_info">Apri «Informazioni app»</string>
+    <string name="mirror_setup_copy">Copia comando</string>
+    <string name="mirror_setup_previous">Passaggio precedente</string>
+    <string name="mirror_setup_no_entry">Questa voce non è nel menu</string>
+    <string name="mirror_setup_fails">Continua a non funzionare</string>
+    <string name="mirror_setup_ok">OK</string>
+</resources>

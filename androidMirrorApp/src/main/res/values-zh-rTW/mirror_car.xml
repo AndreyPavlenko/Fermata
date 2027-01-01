@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">編輯</string>
+	<string name="mirror_car_settings">設定</string>
+	<string name="mirror_car_stop">停止鏡像顯示</string>
+	<string name="mirror_car_phone_screen">手機螢幕</string>
+	<string name="mirror_car_add">新增</string>
+	<string name="mirror_car_add_app">新增應用程式</string>
+	<string name="mirror_car_remove">移除捷徑</string>
+	<string name="mirror_car_move_left">左移</string>
+	<string name="mirror_car_move_right">右移</string>
+	<string name="mirror_car_cancel">取消</string>
+	<string name="mirror_car_back">返回</string>
+	<string name="mirror_car_home">首頁</string>
+	<string name="mirror_car_retry">重試</string>
+	<string name="mirror_car_starting">正在啟動…請在手機上允許擷取螢幕畫面。如有提示，請先解鎖手機。</string>
+	<string name="mirror_car_no_accessibility">請在手機上開啟 %1$s，依照指示完成設定，再回到車機輕觸「重試」。</string>
+	<string name="mirror_car_accessibility_stopped">系統已停止 %1$s 服務。請在手機的無障礙設定中關閉這項服務後再重新開啟，然後回到車機輕觸「重試」。</string>
+	<string name="mirror_car_denied">螢幕擷取權限遭拒</string>
+</resources>

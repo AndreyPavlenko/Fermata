@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">Telefon ekranı</string>
+	<string name="mirror_settings_dim">Ekranı karart</string>
+	<string name="mirror_settings_dim_level">Karartılmış ekranın parlaklığı</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">Dokununca parlaklığı geri yükle</string>
+	<string name="mirror_settings_never">Hiçbir zaman</string>
+	<string name="mirror_settings_sec">%d sn</string>
+	<string name="mirror_settings_min">%d dk</string>
+	<string name="mirror_settings_keep_on">Ekranı açık tut</string>
+	<string name="mirror_settings_rotation">Ekran yönü</string>
+	<string name="mirror_settings_rotation_auto">Araç ekranıyla aynı</string>
+	<string name="mirror_settings_rotation_landscape">Yatay</string>
+	<string name="mirror_settings_rotation_portrait">Dikey</string>
+	<string name="mirror_settings_off">Değiştirme</string>
+	<string name="mirror_settings_resolution">Çözünürlük</string>
+	<string name="mirror_settings_resolution_auto">Otomatik (araç ekranını doldur)</string>
+	<string name="mirror_settings_resolution_manual">Elle ayarla</string>
+	<string name="mirror_settings_width">Genişlik</string>
+	<string name="mirror_settings_height">Yükseklik</string>
+	<string name="mirror_settings_resolution_note">Gerekli komut: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">Kurulum</string>
+	<string name="mirror_settings_accessibility_on">Erişilebilirlik hizmeti etkin</string>
+	<string name="mirror_settings_accessibility_off">Erişilebilirlik hizmeti devre dışı. Dokunuşları telefona iletmek ve uygulamaları başlatmak için bu hizmet gerekir.</string>
+	<string name="mirror_settings_adb">İsteğe bağlı adb komutları:\n\nÇözünürlüğü değiştirmek ve erişilebilirlik hizmetini otomatik olarak etkinleştirmek için:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nTelefon kilitliyken bile ekran yakalama izni sorulmadan yansıtmayı başlatmak için:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">Редактиране</string>
+	<string name="mirror_car_settings">Настройки</string>
+	<string name="mirror_car_stop">Спиране</string>
+	<string name="mirror_car_phone_screen">Екран на телефона</string>
+	<string name="mirror_car_add">Добавяне</string>
+	<string name="mirror_car_add_app">Добавяне на приложение</string>
+	<string name="mirror_car_remove">Премахване</string>
+	<string name="mirror_car_move_left">Преместване наляво</string>
+	<string name="mirror_car_move_right">Преместване надясно</string>
+	<string name="mirror_car_cancel">Отказ</string>
+	<string name="mirror_car_back">Назад</string>
+	<string name="mirror_car_home">Начало</string>
+	<string name="mirror_car_retry">Нов опит</string>
+	<string name="mirror_car_starting">Стартиране… Разрешете заснемането на екрана на телефона. При подкана отключете телефона.</string>
+	<string name="mirror_car_no_accessibility">Отворете %1$s на телефона и следвайте инструкциите за настройка. След това докоснете „Нов опит“ на дисплея на автомобила.</string>
+	<string name="mirror_car_accessibility_stopped">Системата спря услугата на %1$s. В настройките за достъпност на телефона я изключете и включете отново. След това докоснете „Нов опит“ на дисплея на автомобила.</string>
+	<string name="mirror_car_denied">Разрешението за заснемане на екрана е отказано</string>
+</resources>

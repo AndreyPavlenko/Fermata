@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Sun, 27 Dec 2026 22:45:00 +0000
+Subject: [PATCH] hlsdemux2: replace invalid UTF-8 in WebVTT segments
+
+A WebVTT segment with invalid UTF-8 failed its subtitle stream, and the
+whole playback stalled at 0% buffering. Replace the invalid sequences with
+U+FFFD, as the WebVTT specification requires.
+---
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux-util.c b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux-util.c
+index ce232719f..99d0cbadb 100644
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux-util.c
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux-util.c
+@@ -826,6 +826,7 @@ gst_hlsdemux_handle_content_webvtt (GstHLSDemux * demux,
+     GstHLSDemuxStream * hls_stream, gboolean draining, GstBuffer ** buffer)
+ {
+   GstHLSParserResult ret = GST_HLS_PARSER_RESULT_DONE;
++  GstMapInfo info;
+   gchar *original_content;
+   guint i, nb;
+   gchar **original_lines;
+@@ -846,11 +847,13 @@ gst_hlsdemux_handle_content_webvtt (GstHLSDemux * demux,
+   if (!draining)
+     return GST_HLS_PARSER_RESULT_NEED_MORE_DATA;
+ 
+-  original_content = gst_hls_buf_to_utf8_text (*buffer);
+-
+-  if (!original_content)
++  if (!gst_buffer_map (*buffer, &info, GST_MAP_READ))
+     return GST_HLS_PARSER_RESULT_ERROR;
+ 
++  /* The WebVTT spec requires replacing invalid UTF-8 with U+FFFD, not failing */
++  original_content = g_utf8_make_valid ((gchar *) info.data, info.size);
++  gst_buffer_unmap (*buffer, &info);
++
+   segment_start = current_segment->stream_time;
+   segment_end = segment_start + current_segment->duration;
+   tolerance = MAX (current_segment->duration / 2, 500 * GST_MSECOND);

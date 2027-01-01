@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ACL_CONNECTED is delivered on 31+ only if BLUETOOTH_CONNECT is granted. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Speed cameras, while connected to the car only. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Speed camera alerts over the car video by aa-proxy, see ProxyAlert, and its navigation hints, see NavAddon. -->
+    <uses-permission android:name="me.aap.aaproxy.permission.OVERLAY" />
+    <!-- Self-install/update on the head unit: installer session, wireless adb pairing service. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!-- Implied by the permissions, would filter the app out on TV. -->
+    <uses-feature
+        android:name="android.hardware.bluetooth"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.network"
+        android:required="false" />
+
+    <!-- The car connection state, see CarLink. -->
+    <queries>
+        <provider android:authorities="androidx.car.app.connection" />
+        <!-- Speed camera alerts, see ProxyAlert. -->
+        <package android:name="me.aap.aaproxy" />
+        <!-- The Android Auto host, loaded by CarActivityService. -->
+        <package android:name="com.google.android.projection.gearhead" />
+        <!-- The localized labels quoted by the Wireless debugging guide. -->
+        <package android:name="com.android.settings" />
+        <!-- The apps updated by AppUpdater. -->
+        <package android:name="me.aap.fermata.companion" />
+        <package android:name="me.aap.fermata.mirror" />
+        <package android:name="me.aap.fermata.mirror.fs" />
+        <!-- APK install handlers, see ApkProvider. -->
+        <intent>
+            <action android:name="android.intent.action.INSTALL_PACKAGE" />
+            <data android:scheme="content" />
+            <data
+                android:mimeType="application/vnd.android.package-archive"
+                android:scheme="content" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data
+                android:mimeType="application/vnd.android.package-archive"
+                android:scheme="content" />
+        </intent>
+    </queries>
+
+    <!-- Not in the car: Android Auto may send only the down of the Back key, which predictive back drops, and then kills
+         the app, as the key is not acknowledged. -->
+    <application
+        android:enableOnBackInvokedCallback="false"
+        tools:replace="android:enableOnBackInvokedCallback"
+        tools:targetApi="33">
+        <activity
+            android:name="me.aap.fermata.MainActivity"
+            android:enableOnBackInvokedCallback="true"
+            tools:targetApi="34" />
+
+        <service
+            android:name="me.aap.fermata.auto.CarService"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="com.google.android.gms.car.category.CATEGORY_PROJECTION" />
+                <category android:name="com.google.android.gms.car.category.CATEGORY_PROJECTION_OEM" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="me.aap.fermata.auto.addons.speedcam.SpeedCamService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <provider
+            android:name="me.aap.fermata.auto.install.ApkProvider"
+            android:authorities="${applicationId}.apk"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <service
+            android:name="me.aap.fermata.auto.install.adb.AdbPairingService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="wireless_adb_pairing" />
+        </service>
+
+        <!-- Fallback warm-up of the media service on Bluetooth connect (head units without autostart). -->
+        <receiver
+            android:name="me.aap.fermata.auto.MediaServiceStarter"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The car video geometry from aa-proxy, see ProxyAlert. -->
+        <receiver
+            android:name="me.aap.fermata.auto.addons.speedcam.ProxyAlert$Screen"
+            android:exported="true"
+            android:permission="me.aap.aaproxy.permission.OVERLAY">
+            <intent-filter>
+                <action android:name="me.aap.aaproxy.action.STARTED" />
+                <action android:name="me.aap.aaproxy.action.STOPPED" />
+            </intent-filter>
+        </receiver>
+
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+    </application>
+
+</manifest>

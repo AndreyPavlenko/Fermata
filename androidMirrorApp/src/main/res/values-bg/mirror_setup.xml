@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">Настройване на услугата за достъпност</string>
+	<string name="mirror_setup_step_enable">Включете услугата</string>
+	<string name="mirror_setup_step_allow">Разрешаване на ограничените настройки</string>
+	<string name="mirror_setup_step_retry">Включете услугата отново</string>
+	<string name="mirror_setup_step_adb">Включете услугата чрез adb</string>
+	<string name="mirror_setup_step_ready">Услугата е включена</string>
+	<string name="mirror_setup_state_done">Изпълнена</string>
+	<string name="mirror_setup_state_current">Текуща</string>
+	<string name="mirror_setup_state_pending">Предстояща</string>
+	<string name="mirror_setup_enable">В настройките за достъпност на телефона намерете услугата „%1$s“ и я включете. На някои телефони тя е в раздел „Изтеглени приложения“.\n\nАко Android я блокира, върнете се тук.</string>
+	<string name="mirror_setup_stopped">Услугата е включена, но системата я е спряла. Това може да се случи например при изчистване на списъка със скорошни приложения. В настройките за достъпност изключете услугата „%1$s“ и я включете отново.</string>
+	<string name="mirror_setup_allow">Android блокира ли услугата? Отворете „Информация за приложението“ и докоснете менюто ⋮ в горния десен ъгъл на екрана. Търсената опция не е в списъка по-долу. Докоснете „Разрешаване на ограничените настройки“ и потвърдете с ПИН код или пръстов отпечатък. На телефона ви имената може да са различни или преведени на друг език.\n\nАко Android не е показал съобщение, че е блокирал услугата, опцията все още не е в менюто. Върнете се на предишната стъпка и първо опитайте да включите услугата.</string>
+	<string name="mirror_setup_retry">Опитайте отново: в настройките за достъпност намерете услугата „%1$s“ и я включете. Този път Android не би трябвало да я блокира.</string>
+	<string name="mirror_setup_adb">В „Опции за програмисти“ включете отстраняването на грешки през USB, свържете телефона с компютър с инсталиран adb и изпълнете на компютъра следната команда:</string>
+	<string name="mirror_setup_adb_note">На телефоните Xiaomi може първо да се наложи да включите „Отстраняване на грешки през USB (Настройки за сигурност)“ в „Опции за програмисти“.\n\nСлед това услугата се включва автоматично.</string>
+	<string name="mirror_setup_ready">В автомобила докоснете „Нов опит“ или стартирайте %1$s от менюто с приложения на Android Auto.</string>
+	<string name="mirror_setup_open_accessibility">Отваряне на настройките за достъпност</string>
+	<string name="mirror_setup_open_info">Отваряне на „Информация за приложението“</string>
+	<string name="mirror_setup_copy">Копиране на командата</string>
+	<string name="mirror_setup_previous">Предишна стъпка</string>
+	<string name="mirror_setup_no_entry">В менюто няма такава опция</string>
+	<string name="mirror_setup_fails">Все още не работи</string>
+	<string name="mirror_setup_ok">Добре</string>
+</resources>

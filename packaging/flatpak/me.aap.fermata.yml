@@ -1,0 +1,48 @@
+app-id: me.aap.fermata
+runtime: org.freedesktop.Platform
+runtime-version: "25.08"
+sdk: org.freedesktop.Sdk
+command: fermata
+appstream-compose: false
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=x11
+  - --socket=pulseaudio
+  - --device=dri
+  - --filesystem=home:ro
+  - --filesystem=xdg-config/Fermata
+  - --filesystem=xdg-cache/Fermata
+  - --filesystem=/run/media:ro
+  - --filesystem=/media:ro
+  - --talk-name=org.freedesktop.ScreenSaver
+  - --talk-name=org.freedesktop.PowerManagement.Inhibit
+  # libsecret's fallback when the Secret portal is unavailable.
+  - --talk-name=org.freedesktop.secrets
+modules:
+  - name: fermata
+    buildsystem: simple
+    # The binaries are already stripped and have patched rpaths.
+    build-options:
+      no-debuginfo: true
+      strip: false
+    build-commands:
+      - cp -a dist /app/fermata
+      - install -Dm755 fermata.sh /app/bin/fermata
+      - install -Dm644 me.aap.fermata.desktop -t /app/share/applications
+      - install -Dm644 me.aap.fermata.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 ic_launcher.png /app/share/icons/hicolor/192x192/apps/me.aap.fermata.png
+    sources:
+      - type: dir
+        path: ../../build/release/desktopApp/compose/binaries/main-release/app/Fermata
+        dest: dist
+      - type: script
+        dest-filename: fermata.sh
+        commands:
+          - exec /app/fermata/bin/Fermata "$@"
+      - type: file
+        path: me.aap.fermata.desktop
+      - type: file
+        path: me.aap.fermata.metainfo.xml
+      - type: file
+        path: ../../shared/src/commonMain/composeResources/drawable/ic_launcher.png

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">ユーザー補助サービスの設定</string>
+	<string name="mirror_setup_step_enable">サービスをオンにする</string>
+	<string name="mirror_setup_step_allow">制限付き設定を許可</string>
+	<string name="mirror_setup_step_retry">もう一度サービスをオンにする</string>
+	<string name="mirror_setup_step_adb">adbでサービスをオンにする</string>
+	<string name="mirror_setup_step_ready">サービスはオンです</string>
+	<string name="mirror_setup_state_done">完了</string>
+	<string name="mirror_setup_state_current">現在の手順</string>
+	<string name="mirror_setup_state_pending">未着手</string>
+	<string name="mirror_setup_enable">スマートフォンのユーザー補助設定で「%1$s」を探してオンにしてください。機種によっては「ダウンロードしたアプリ」にあります。\n\nAndroidにブロックされた場合は、ここに戻ってください。</string>
+	<string name="mirror_setup_stopped">サービスは有効ですが、システムによって停止されています。最近使ったアプリをすべて閉じたときなどに起こります。ユーザー補助設定で「%1$s」を一度オフにしてから再びオンにしてください。</string>
+	<string name="mirror_setup_allow">Androidにブロックされましたか？アプリ情報を開き、画面右上の⋮メニューをタップしてください。目的の項目は下の一覧にはありません。「制限付き設定を許可」をタップし、PINまたは指紋で認証してください。機種や言語設定によって項目名が異なる場合があります。\n\nAndroidがサービスをブロックしたというメッセージがまだ表示されていない場合、このメニュー項目はまだありません。前の手順に戻り、まずサービスをオンにしてみてください。</string>
+	<string name="mirror_setup_retry">ユーザー補助設定で「%1$s」を探し、もう一度オンにしてみてください。今度はAndroidにブロックされないはずです。</string>
+	<string name="mirror_setup_adb">「開発者向けオプション」でUSBデバッグを有効にし、adbをインストールしたパソコンにスマートフォンを接続して、パソコンで次のコマンドを実行してください。</string>
+	<string name="mirror_setup_adb_note">Xiaomiのスマートフォンでは、先に「開発者向けオプション」で「USBデバッグ（セキュリティ設定）」を有効にする必要がある場合があります。\n\nその後、サービスは自動的にオンになります。</string>
+	<string name="mirror_setup_ready">車載画面で「再試行」をタップするか、Android Autoのランチャーから%1$sを起動してください。</string>
+	<string name="mirror_setup_open_accessibility">ユーザー補助設定を開く</string>
+	<string name="mirror_setup_open_info">アプリ情報を開く</string>
+	<string name="mirror_setup_copy">コマンドをコピー</string>
+	<string name="mirror_setup_previous">前の手順</string>
+	<string name="mirror_setup_no_entry">該当するメニュー項目がありません</string>
+	<string name="mirror_setup_fails">まだ動作しません</string>
+	<string name="mirror_setup_ok">OK</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_notification">スマートフォンの画面を車載画面にミラーリング中</string>
+    <string name="mirror_stop">停止</string>
+    <string name="mirror_err_consent">画面キャプチャの許可を求める画面を開けませんでした。</string>
+</resources>

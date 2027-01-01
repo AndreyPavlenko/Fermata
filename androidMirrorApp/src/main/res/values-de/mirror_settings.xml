@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">Smartphone-Bildschirm</string>
+	<string name="mirror_settings_dim">Bildschirm dimmen</string>
+	<string name="mirror_settings_dim_level">Helligkeit im gedimmten Zustand</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">Helligkeit bei Berührung wiederherstellen</string>
+	<string name="mirror_settings_never">Nie</string>
+	<string name="mirror_settings_sec">%d s</string>
+	<string name="mirror_settings_min">%d min</string>
+	<string name="mirror_settings_keep_on">Bildschirm eingeschaltet lassen</string>
+	<string name="mirror_settings_rotation">Bildschirmdrehung</string>
+	<string name="mirror_settings_rotation_auto">Wie auf dem Fahrzeugdisplay</string>
+	<string name="mirror_settings_rotation_landscape">Querformat</string>
+	<string name="mirror_settings_rotation_portrait">Hochformat</string>
+	<string name="mirror_settings_off">Nicht ändern</string>
+	<string name="mirror_settings_resolution">Auflösung</string>
+	<string name="mirror_settings_resolution_auto">Automatisch (Fahrzeugdisplay ausfüllen)</string>
+	<string name="mirror_settings_resolution_manual">Manuell</string>
+	<string name="mirror_settings_width">Breite</string>
+	<string name="mirror_settings_height">Höhe</string>
+	<string name="mirror_settings_resolution_note">Erforderlich: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">Einrichtung</string>
+	<string name="mirror_settings_accessibility_on">Bedienungshilfedienst aktiviert</string>
+	<string name="mirror_settings_accessibility_off">Bedienungshilfedienst deaktiviert. Er wird für Berührungseingaben und zum Starten von Apps benötigt.</string>
+	<string name="mirror_settings_adb">Optionale adb-Befehle:\n\nAuflösung ändern und Bedienungshilfedienst automatisch aktivieren:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nOhne Rückfrage zur Bildschirmaufnahme starten, auch bei gesperrtem Smartphone:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

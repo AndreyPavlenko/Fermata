@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">អេក្រង់ទូរសព្ទ</string>
+	<string name="mirror_settings_dim">បន្ថយពន្លឺអេក្រង់</string>
+	<string name="mirror_settings_dim_level">កម្រិតពន្លឺក្រោយបន្ថយ</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">ស្ដារពន្លឺដើមពេលប៉ះអេក្រង់</string>
+	<string name="mirror_settings_never">មិនស្ដារវិញទេ</string>
+	<string name="mirror_settings_sec">%d វិនាទី</string>
+	<string name="mirror_settings_min">%d នាទី</string>
+	<string name="mirror_settings_keep_on">រក្សាអេក្រង់ឱ្យនៅបើក</string>
+	<string name="mirror_settings_rotation">ការបង្វិលអេក្រង់</string>
+	<string name="mirror_settings_rotation_auto">តាមទិសអេក្រង់រថយន្ត</string>
+	<string name="mirror_settings_rotation_landscape">ផ្ដេក</string>
+	<string name="mirror_settings_rotation_portrait">បញ្ឈរ</string>
+	<string name="mirror_settings_off">ទុកដដែល</string>
+	<string name="mirror_settings_resolution">គុណភាពបង្ហាញ</string>
+	<string name="mirror_settings_resolution_auto">ស្វ័យប្រវត្តិ (ពេញអេក្រង់រថយន្ត)</string>
+	<string name="mirror_settings_resolution_manual">កំណត់ដោយដៃ</string>
+	<string name="mirror_settings_width">ទទឹង</string>
+	<string name="mirror_settings_height">កម្ពស់</string>
+	<string name="mirror_settings_resolution_note">ត្រូវការពាក្យបញ្ជា៖ adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">ការរៀបចំ</string>
+	<string name="mirror_settings_accessibility_on">សេវាមធ្យោបាយងាយស្រួលបានបើក</string>
+	<string name="mirror_settings_accessibility_off">សេវាមធ្យោបាយងាយស្រួលបានបិទ។ ត្រូវការសេវានេះដើម្បីបញ្ជាដោយការប៉ះ និងបើកកម្មវិធី</string>
+	<string name="mirror_settings_adb">ពាក្យបញ្ជា adb ដែលអាចប្រើតាមតម្រូវការ៖\n\nប្ដូរគុណភាពបង្ហាញ និងបើកសេវាមធ្យោបាយងាយស្រួលដោយស្វ័យប្រវត្តិ៖\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nចាប់ផ្ដើមដោយមិនបង្ហាញសំណើសុំសិទ្ធិថតអេក្រង់ ទោះទូរសព្ទជាប់សោក៏ដោយ៖\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

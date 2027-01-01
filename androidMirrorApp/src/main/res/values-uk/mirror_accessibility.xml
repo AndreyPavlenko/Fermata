@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_accessibility_description">Дублює екран телефона на дисплеї автомобіля: передає на телефон дотики до екрана автомобіля та запускає застосунки, вибрані в автомобілі. Ця служба не зчитує вміст екрана.</string>
+</resources>

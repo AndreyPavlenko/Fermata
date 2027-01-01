@@ -1,0 +1,8 @@
+BasedOnStyle: LLVM
+AllowShortLoopsOnASingleLine: true
+AllowShortBlocksOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: AllIfsAndElse
+UseTab: Always
+IndentWidth: 2
+TabWidth: 2
+ColumnLimit: 120

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">Skonfiguruj usługę ułatwień dostępu</string>
+	<string name="mirror_setup_step_enable">Włącz usługę</string>
+	<string name="mirror_setup_step_allow">Zezwól na ustawienia z ograniczeniami</string>
+	<string name="mirror_setup_step_retry">Ponownie włącz usługę</string>
+	<string name="mirror_setup_step_adb">Włącz usługę za pomocą adb</string>
+	<string name="mirror_setup_step_ready">Usługa jest włączona</string>
+	<string name="mirror_setup_state_done">Krok ukończony</string>
+	<string name="mirror_setup_state_current">Bieżący krok</string>
+	<string name="mirror_setup_state_pending">Krok do wykonania później</string>
+	<string name="mirror_setup_enable">W ustawieniach ułatwień dostępu znajdź usługę „%1$s” i włącz ją. Na niektórych telefonach znajdziesz ją w sekcji „Pobrane aplikacje”.\n\nJeśli Android zablokuje usługę, wróć tutaj.</string>
+	<string name="mirror_setup_stopped">Usługa jest włączona, ale system ją zatrzymał. Może się tak zdarzyć na przykład po wyczyszczeniu listy ostatnio używanych aplikacji. W ustawieniach ułatwień dostępu wyłącz usługę „%1$s” i włącz ją ponownie.</string>
+	<string name="mirror_setup_allow">Android zablokował usługę? Otwórz „Informacje o aplikacji” i kliknij menu ⋮ w prawym górnym rogu ekranu. Tej opcji nie ma na liście poniżej. Kliknij „Zezwól na ustawienia z ograniczeniami” i potwierdź kodem PIN lub odciskiem palca. Na Twoim telefonie nazwy mogą być inne lub w innym języku.\n\nJeśli Android nie wyświetlił komunikatu o zablokowaniu usługi, tej opcji nie ma jeszcze w menu. Wróć do poprzedniego kroku i najpierw spróbuj włączyć usługę.</string>
+	<string name="mirror_setup_retry">Teraz spróbuj ponownie: w ustawieniach ułatwień dostępu znajdź usługę „%1$s” i włącz ją. Tym razem Android nie powinien jej zablokować.</string>
+	<string name="mirror_setup_adb">W sekcji „Opcje programistyczne” włącz „Debugowanie USB”. Podłącz telefon do komputera z zainstalowanym narzędziem adb i wykonaj na komputerze to polecenie:</string>
+	<string name="mirror_setup_adb_note">Na telefonach Xiaomi może być konieczne wcześniejsze włączenie opcji „Debugowanie USB (ustawienia zabezpieczeń)” w sekcji „Opcje programistyczne”.\n\nUsługa włączy się wtedy automatycznie.</string>
+	<string name="mirror_setup_ready">Na ekranie samochodu kliknij „Spróbuj ponownie” lub uruchom aplikację %1$s z menu aplikacji Android Auto.</string>
+	<string name="mirror_setup_open_accessibility">Otwórz ustawienia ułatwień dostępu</string>
+	<string name="mirror_setup_open_info">Otwórz „Informacje o aplikacji”</string>
+	<string name="mirror_setup_copy">Kopiuj polecenie</string>
+	<string name="mirror_setup_previous">Poprzedni krok</string>
+	<string name="mirror_setup_no_entry">W menu nie ma takiej opcji</string>
+	<string name="mirror_setup_fails">Nadal nie działa</string>
+	<string name="mirror_setup_ok">OK</string>
+</resources>

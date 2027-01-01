@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">Ecranul telefonului</string>
+	<string name="mirror_settings_dim">Reduceți luminozitatea ecranului</string>
+	<string name="mirror_settings_dim_level">Nivelul luminozității reduse</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">Restabiliți luminozitatea la atingere</string>
+	<string name="mirror_settings_never">Niciodată</string>
+	<string name="mirror_settings_sec">%d s</string>
+	<string name="mirror_settings_min">%d min</string>
+	<string name="mirror_settings_keep_on">Mențineți ecranul aprins</string>
+	<string name="mirror_settings_rotation">Rotirea ecranului</string>
+	<string name="mirror_settings_rotation_auto">Ca pe ecranul mașinii</string>
+	<string name="mirror_settings_rotation_landscape">Peisaj</string>
+	<string name="mirror_settings_rotation_portrait">Portret</string>
+	<string name="mirror_settings_off">Fără modificări</string>
+	<string name="mirror_settings_resolution">Rezoluție</string>
+	<string name="mirror_settings_resolution_auto">Automată (pe tot ecranul mașinii)</string>
+	<string name="mirror_settings_resolution_manual">Manuală</string>
+	<string name="mirror_settings_width">Lățime</string>
+	<string name="mirror_settings_height">Înălțime</string>
+	<string name="mirror_settings_resolution_note">Este necesară comanda: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">Configurare</string>
+	<string name="mirror_settings_accessibility_on">Serviciul de accesibilitate este activat</string>
+	<string name="mirror_settings_accessibility_off">Serviciul de accesibilitate este dezactivat. Este necesar pentru controlul prin atingere și pornirea aplicațiilor.</string>
+	<string name="mirror_settings_adb">Comenzi adb opționale:\n\nSchimbarea rezoluției și activarea automată a serviciului de accesibilitate:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\nPornirea fără a cere confirmarea capturării ecranului, chiar și când telefonul este blocat:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

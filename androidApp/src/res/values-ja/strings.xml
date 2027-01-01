@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Fermata</string>
+    <string name="media_service_name">Fermataメディアサービス</string>
+    <string name="mediastore_folders">フォルダ</string>
+    <string name="mediastore_albums">アルバム</string>
+    <string name="mediastore_artists">アーティスト</string>
+    <string name="mediastore_tracks">音声トラック</string>
+    <string name="mediastore_videos">動画</string>
+    <string name="mediastore_unknown">不明</string>
+    <string name="mediastore_empty">メディアが見つかりません</string>
+    <string name="mediastore_no_permission">メディアファイルへのアクセス許可が必要です。</string>
+    <string name="mediastore_grant">アクセスを許可</string>
+    <string name="downloads">ダウンロード一覧</string>
+    <string name="download_cancel">キャンセル</string>
+    <plurals name="downloads_active">
+        <item quantity="other">%d件のダウンロード</item>
+    </plurals>
+</resources>

@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Thu, 24 Dec 2026 15:00:00 +0000
+Subject: [PATCH] androidmedia: flush the audio codec before input after a drain
+
+GstAudioDecoder drains at every DISCONT buffer. MediaCodec takes no input
+after the EOS buffer of a drain until it is flushed, so the audio stalled
+forever at a discontinuity.
+---
+diff --git a/subprojects/gst-plugins-bad/sys/androidmedia/gstamcaudiodec.c b/subprojects/gst-plugins-bad/sys/androidmedia/gstamcaudiodec.c
+index 361c1f6..5e3ef7a 100644
+--- a/subprojects/gst-plugins-bad/sys/androidmedia/gstamcaudiodec.c
++++ b/subprojects/gst-plugins-bad/sys/androidmedia/gstamcaudiodec.c
+@@ -778,6 +778,7 @@ gst_amc_audio_dec_start (GstAudioDecoder * decoder)
+   self = GST_AMC_AUDIO_DEC (decoder);
+   self->last_upstream_ts = 0;
+   self->drained = TRUE;
++  self->needs_flush = FALSE;
+   self->downstream_flow_ret = GST_FLOW_OK;
+   self->started = FALSE;
+   self->flushing = TRUE;
+@@ -1054,6 +1055,7 @@ gst_amc_audio_dec_flush (GstAudioDecoder * decoder, gboolean hard)
+   /* Start the srcpad loop again */
+   self->last_upstream_ts = 0;
+   self->drained = TRUE;
++  self->needs_flush = FALSE;
+   self->downstream_flow_ret = GST_FLOW_OK;
+   gst_pad_start_task (GST_AUDIO_DECODER_SRC_PAD (self),
+       (GstTaskFunction) gst_amc_audio_dec_loop, gst_object_ref (decoder),
+@@ -1102,6 +1104,10 @@ gst_amc_audio_dec_handle_frame (GstAudioDecoder * decoder, GstBuffer * inbuf)
+   if (!inbuf)
+     return gst_amc_audio_dec_drain (self);
+ 
++  /* Data after a drain, e.g. at a discontinuity */
++  if (self->needs_flush)
++    gst_amc_audio_dec_flush (decoder, FALSE);
++
+   timestamp = GST_BUFFER_PTS (inbuf);
+   duration = GST_BUFFER_DURATION (inbuf);
+ 
+@@ -1332,6 +1338,7 @@ gst_amc_audio_dec_drain (GstAmcAudioDec * self)
+ 
+       if (gst_amc_codec_queue_input_buffer (self->codec, idx, &buffer_info,
+               &err)) {
++        self->needs_flush = TRUE;
+         GST_DEBUG_OBJECT (self, "Waiting until codec is drained");
+         while (self->draining && self->downstream_flow_ret == GST_FLOW_OK)
+           g_cond_wait (&self->drain_cond, &self->drain_lock);
+diff --git a/subprojects/gst-plugins-bad/sys/androidmedia/gstamcaudiodec.h b/subprojects/gst-plugins-bad/sys/androidmedia/gstamcaudiodec.h
+index 04e9734..ffda7f5 100644
+--- a/subprojects/gst-plugins-bad/sys/androidmedia/gstamcaudiodec.h
++++ b/subprojects/gst-plugins-bad/sys/androidmedia/gstamcaudiodec.h
+@@ -81,6 +81,8 @@ struct _GstAmcAudioDec
+   gboolean draining;
+   /* TRUE if the component is drained currently */
+   gboolean drained;
++  /* TRUE after an EOS buffer: the codec takes no input until flushed */
++  gboolean needs_flush;
+ 
+   GstFlowReturn downstream_flow_ret;
+ };
+-- 
+2.45.2

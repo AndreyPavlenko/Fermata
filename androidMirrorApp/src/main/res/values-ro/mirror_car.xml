@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">Editați</string>
+	<string name="mirror_car_settings">Setări</string>
+	<string name="mirror_car_stop">Opriți</string>
+	<string name="mirror_car_phone_screen">Ecranul telefonului</string>
+	<string name="mirror_car_add">Adăugați</string>
+	<string name="mirror_car_add_app">Adăugați o aplicație</string>
+	<string name="mirror_car_remove">Eliminați</string>
+	<string name="mirror_car_move_left">Mutați la stânga</string>
+	<string name="mirror_car_move_right">Mutați la dreapta</string>
+	<string name="mirror_car_cancel">Anulați</string>
+	<string name="mirror_car_back">Înapoi</string>
+	<string name="mirror_car_home">Acasă</string>
+	<string name="mirror_car_retry">Reîncercați</string>
+	<string name="mirror_car_starting">Se pornește… Permiteți capturarea ecranului pe telefon. Deblocați telefonul dacă vi se solicită.</string>
+	<string name="mirror_car_no_accessibility">Deschideți %1$s pe telefon și urmați pașii de configurare, apoi atingeți „Reîncercați” în mașină.</string>
+	<string name="mirror_car_accessibility_stopped">Sistemul a oprit serviciul %1$s. În setările de accesibilitate ale telefonului, dezactivați serviciul și activați-l din nou, apoi atingeți „Reîncercați” în mașină.</string>
+	<string name="mirror_car_denied">Permisiunea de a captura ecranul a fost refuzată</string>
+</resources>

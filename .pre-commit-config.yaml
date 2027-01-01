@@ -1,0 +1,33 @@
+repos:
+  - repo: local
+    hooks:
+      - id: clang-format
+        name: clang-format
+        entry: clang-format -i
+        language: system
+        files: '\.(h|cpp)$'
+
+      - id: cmake-format
+        name: cmake-format
+        entry: cmake-format -i
+        language: system
+        files: '(CMakeLists\.txt|.+\.cmake)$'
+
+      - id: ktlint
+        name: ktlint
+        entry: ktlint --format
+        language: system
+        types: [kotlin]
+        exclude: '^depends/'
+
+      - id: xmllint
+        name: xmllint
+        entry: xmllint --noout
+        language: system
+        types: [xml]
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-toml
+      - id: check-json

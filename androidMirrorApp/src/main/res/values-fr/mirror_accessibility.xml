@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_accessibility_description">Pour reproduire l’écran du téléphone sur celui de la voiture, ce service d’accessibilité transmet au téléphone les gestes tactiles effectués sur l’écran de la voiture et lance les applications choisies depuis la voiture. Ce service ne lit pas le contenu de l’écran.</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Fermata</string>
+    <string name="media_service_name">Servizio multimediale Fermata</string>
+    <string name="mediastore_folders">Cartelle</string>
+    <string name="mediastore_albums">Album</string>
+    <string name="mediastore_artists">Artisti</string>
+    <string name="mediastore_tracks">Tracce</string>
+    <string name="mediastore_videos">Video</string>
+    <string name="mediastore_unknown">Sconosciuto</string>
+    <string name="mediastore_empty">Nessun contenuto multimediale trovato</string>
+    <string name="mediastore_no_permission">È necessario l’accesso ai file multimediali.</string>
+    <string name="mediastore_grant">Consenti accesso</string>
+    <string name="downloads">Download</string>
+    <string name="download_cancel">Annulla</string>
+    <plurals name="downloads_active">
+        <item quantity="one">%d download</item>
+        <item quantity="many">%d di download</item>
+        <item quantity="other">%d download</item>
+    </plurals>
+</resources>

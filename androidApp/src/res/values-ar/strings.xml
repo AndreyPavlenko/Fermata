@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Fermata</string>
+    <string name="media_service_name">خدمة وسائط Fermata</string>
+    <string name="mediastore_folders">المجلدات</string>
+    <string name="mediastore_albums">الألبومات</string>
+    <string name="mediastore_artists">الفنانون</string>
+    <string name="mediastore_tracks">المقاطع الصوتية</string>
+    <string name="mediastore_videos">مقاطع الفيديو</string>
+    <string name="mediastore_unknown">غير معروف</string>
+    <string name="mediastore_empty">لم يُعثر على وسائط</string>
+    <string name="mediastore_no_permission">يلزم منح إذن الوصول إلى ملفات الوسائط</string>
+    <string name="mediastore_grant">منح إذن الوصول</string>
+    <string name="downloads">التنزيلات</string>
+    <string name="download_cancel">إلغاء</string>
+    <plurals name="downloads_active">
+        <item quantity="zero">التنزيلات النشطة: %d</item>
+        <item quantity="one">التنزيلات النشطة: %d</item>
+        <item quantity="two">التنزيلات النشطة: %d</item>
+        <item quantity="few">%d تنزيلات نشطة</item>
+        <item quantity="many">%d تنزيلًا نشطًا</item>
+        <item quantity="other">%d تنزيل نشط</item>
+    </plurals>
+</resources>

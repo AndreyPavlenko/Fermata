@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_accessibility_description">Telefon ekranını araç ekranına yansıtır. Araç ekranındaki dokunuşları telefona iletir ve araçta seçtiğiniz uygulamaları telefonda başlatır. Bu erişilebilirlik hizmeti ekran içeriğini okumaz.</string>
+</resources>

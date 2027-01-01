@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_notification">Екранът на телефона се дублира на дисплея на автомобила</string>
+    <string name="mirror_stop">Спиране</string>
+    <string name="mirror_err_consent">Неуспешна заявка за разрешение за заснемане на екрана</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_settings_screen">휴대전화 화면</string>
+	<string name="mirror_settings_dim">화면 어둡게 하기</string>
+	<string name="mirror_settings_dim_level">어두워진 화면의 밝기</string>
+	<string name="mirror_settings_percent">%d%%</string>
+	<string name="mirror_settings_wake">터치 후 원래 밝기 유지 시간</string>
+	<string name="mirror_settings_never">복원 안 함</string>
+	<string name="mirror_settings_sec">%d초</string>
+	<string name="mirror_settings_min">%d분</string>
+	<string name="mirror_settings_keep_on">화면 켜짐 유지</string>
+	<string name="mirror_settings_rotation">화면 회전</string>
+	<string name="mirror_settings_rotation_auto">차량 화면 방향에 맞추기</string>
+	<string name="mirror_settings_rotation_landscape">가로</string>
+	<string name="mirror_settings_rotation_portrait">세로</string>
+	<string name="mirror_settings_off">변경 안 함</string>
+	<string name="mirror_settings_resolution">해상도</string>
+	<string name="mirror_settings_resolution_auto">자동(차량 화면 채우기)</string>
+	<string name="mirror_settings_resolution_manual">수동</string>
+	<string name="mirror_settings_width">너비</string>
+	<string name="mirror_settings_height">높이</string>
+	<string name="mirror_settings_resolution_note">필요한 명령어: adb shell pm grant %s android.permission.WRITE_SECURE_SETTINGS</string>
+	<string name="mirror_settings_setup">초기 설정</string>
+	<string name="mirror_settings_accessibility_on">접근성 서비스 켜짐</string>
+	<string name="mirror_settings_accessibility_off">접근성 서비스가 꺼져 있습니다. 터치 입력과 앱 실행에 필요한 서비스입니다.</string>
+	<string name="mirror_settings_adb">선택 사항인 adb 명령어:\n\n해상도 변경 및 접근성 서비스 자동 활성화:\nadb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS\n\n휴대전화가 잠겨 있어도 화면 캡처 확인 없이 미러링 시작:\nadb shell appops set %1$s PROJECT_MEDIA allow</string>
+</resources>

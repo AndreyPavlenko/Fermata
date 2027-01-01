@@ -1,0 +1,15 @@
+espeak-ng state is global: freeing one synthesizer must not terminate it under the others.
+
+diff --git a/libpiper/src/piper.cpp b/libpiper/src/piper.cpp
+--- a/libpiper/src/piper.cpp
++++ b/libpiper/src/piper.cpp
+@@ -301,9 +301,6 @@
+   if (synth == nullptr) {
+     return;
+   }
+-  if (synth->phoneme_type == PhonemeType::Espeak) {
+-    espeak_Terminate();
+-  }
+   delete synth;
+ }
+ 

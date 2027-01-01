@@ -1,0 +1,19 @@
+<resources>
+    <string name="mirror_car_edit">Modifica</string>
+    <string name="mirror_car_settings">Impostazioni</string>
+    <string name="mirror_car_stop">Interrompi</string>
+    <string name="mirror_car_phone_screen">Schermo del telefono</string>
+    <string name="mirror_car_add">Aggiungi</string>
+    <string name="mirror_car_add_app">Aggiungi app</string>
+    <string name="mirror_car_remove">Rimuovi collegamento</string>
+    <string name="mirror_car_move_left">Sposta a sinistra</string>
+    <string name="mirror_car_move_right">Sposta a destra</string>
+    <string name="mirror_car_cancel">Annulla</string>
+    <string name="mirror_car_back">Indietro</string>
+    <string name="mirror_car_home">Schermata iniziale</string>
+    <string name="mirror_car_retry">Riprova</string>
+    <string name="mirror_car_starting">Avvio in corso… Sul telefono consenti l’acquisizione dello schermo. Se richiesto, sblocca il telefono.</string>
+    <string name="mirror_car_no_accessibility">Apri %1$s sul telefono e segui la procedura di configurazione, poi tocca «Riprova» sul display dell’auto.</string>
+    <string name="mirror_car_accessibility_stopped">Il sistema ha arrestato il servizio %1$s. Nelle impostazioni di accessibilità del telefono, disattivalo e riattivalo, poi tocca «Riprova» sul display dell’auto.</string>
+    <string name="mirror_car_denied">Acquisizione dello schermo negata.</string>
+</resources>

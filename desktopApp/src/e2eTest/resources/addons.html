@@ -1,0 +1,114 @@
+<!doctype html>
+<title>Fermata addon tests</title>
+<body>
+<script>
+  // Real site scripts, local responses and a recording player instead of streaming remote media.
+  const request = window.fetch.bind(window);
+  const errors = [];
+  const check = (ok, message) => { if (!ok) errors.push(message); };
+  const load = name => new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = '/' + name + '.js';
+    script.onload = resolve;
+    script.onerror = () => reject(new Error(name));
+    document.head.append(script);
+  });
+  const turn = () => new Promise(resolve => setTimeout(resolve, 0));
+  const json = data => ({ ok: true, json: async () => data });
+  const plays = [];
+  let source;
+  window.fermata = {
+    log: console, notify: message => errors.push(message),
+    download: { source: f => source = f },
+    player: { on() {}, play: async (items, { index }) => plays.push(items[index].id) },
+    tools: { handle() {} },
+  };
+
+  async function broadcaster(name) {
+    plays.length = 0;
+    document.body.innerHTML = name === 'ard' ? '<button class="ardplayer"></button>' : '<button data-testid="player"></button>';
+    // Let the first selection finish only after the second has started playing.
+    let release;
+    const slow = new Promise(resolve => release = resolve);
+    window.fetch = async (url, opts) => {
+      if (url.endsWith('/token')) return json({ type: 'Bearer', token: 'test' });
+      if (url.endsWith('/graphql')) {
+        const canonical = JSON.parse(opts.body).variables.canonical;
+        if (canonical === 'first') await slow;
+        const nodes = [{ ptmdTemplate: '/' + canonical }];
+        return json({ data: { videoByCanonical: { canonical, currentMedia: { nodes } } } });
+      }
+      const id = new URL(url).pathname.split('/').pop();
+      if (id === 'first') await slow;
+      const uri = location.origin + '/' + id + '.mp4';
+      if (name === 'ard') {
+        const media = [{ mimeType: 'video/mp4', audios: [{ kind: 'standard' }], url: uri }];
+        const embedded = { streams: [{ kind: 'main', media }] };
+        return json({ widgets: [{ type: 'player_ondemand', id, mediaCollection: { embedded } }] });
+      }
+      const qualities = [{ quality: 'hd', audio: { tracks: [{ class: 'main', uri }] } }];
+      return json({ priorityList: [{ formitaeten: [{ type: 'h264_aac_mp4_http_na_na', qualities }] }] });
+    };
+    await load(name);
+    for (const id of ['first', 'second', 'second']) {
+      history.replaceState(null, '', '/video/show/' + id);
+      document.querySelector('button').click();
+    }
+    await turn();
+    release();
+    await turn();
+    check(plays.join() === 'second', name + ' played ' + plays);
+    check((await source()).id === 'second', name + ' download');
+  }
+
+  async function kino() {
+    history.replaceState(null, '', '/item/view/42/s01e02');
+    document.body.innerHTML = '<button class="player-shell"></button>';
+    window.PLAYER_ITEM_ID = 42;
+    window.PLAYER_PLAYLIST = ['1', '2'].map(episode => ({ season: '1', episode, manifest: '/' + episode + '.m3u8' }));
+    await load('kino');
+    document.querySelector('button').click();
+    check(plays.at(-1) === '/item/view/42/s1e2', 'kino played ' + plays.at(-1));
+    check(source().url.endsWith('/2.m3u8'), 'kino download');
+  }
+
+  async function youtube() {
+    const videoID = 'abcdefghijk';
+    history.replaceState(null, '', '/watch?v=' + videoID);
+    document.body.innerHTML = '<video></video><div id="movie_player"><video class="html5-main-video"></video></div>';
+    const [preview, main] = document.querySelectorAll('video');
+    const segments = [{ segment: [2, 8], category: 'sponsor' }];
+    const api = window.fermata;
+    api.on = () => {};
+    api.settings = { get: async () => ({ sponsorBlock: ['sponsor'] }) };
+    let attached = false;
+    api.player.attach = (video, meta) => { attached = video === main && meta.id === videoID; };
+    api.notify = () => {};
+    let loaded;
+    const ready = new Promise(resolve => loaded = resolve);
+    api.fetch = async () => {
+      loaded();
+      return json([{ videoID, segments }]);
+    };
+    await load('player');
+    await load('sponsorblock');
+    await ready;
+    await turn();
+    check(attached, 'youtube attachment');
+    for (const video of [preview, main]) {
+      video.currentTime = 3;
+      video.dispatchEvent(new Event('timeupdate'));
+    }
+    check(preview.currentTime === 3 && main.currentTime === 8, 'SponsorBlock skipped wrong video');
+    main.currentTime = 3;
+    main.dispatchEvent(new Event('timeupdate'));
+    check(main.currentTime === 3, 'SponsorBlock skipped twice');
+  }
+
+  (async () => {
+    await broadcaster('ard');
+    await broadcaster('zdf');
+    await kino();
+    await youtube();
+  })().catch(e => errors.push(String(e))).finally(() => request('/result/' + encodeURIComponent(errors.join('; ') || 'pass')));
+</script>

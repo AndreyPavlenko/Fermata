@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Fermata</string>
+    <string name="media_service_name">Servicio multimedia de Fermata</string>
+    <string name="mediastore_folders">Carpetas</string>
+    <string name="mediastore_albums">Álbumes</string>
+    <string name="mediastore_artists">Artistas</string>
+    <string name="mediastore_tracks">Pistas</string>
+    <string name="mediastore_videos">Vídeos</string>
+    <string name="mediastore_unknown">Sin identificar</string>
+    <string name="mediastore_empty">No se encontraron archivos multimedia</string>
+    <string name="mediastore_no_permission">Se necesita acceso a los archivos multimedia</string>
+    <string name="mediastore_grant">Permitir acceso</string>
+    <string name="downloads">Descargas</string>
+    <string name="download_cancel">Cancelar</string>
+    <plurals name="downloads_active">
+        <item quantity="one">%d descarga</item>
+        <item quantity="many">%d de descargas</item>
+        <item quantity="other">%d descargas</item>
+    </plurals>
+</resources>

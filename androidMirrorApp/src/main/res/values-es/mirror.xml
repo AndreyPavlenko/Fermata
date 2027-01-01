@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_notification">Duplicando la pantalla del teléfono en el vehículo</string>
+    <string name="mirror_stop">Detener</string>
+    <string name="mirror_err_consent">No se pudo solicitar permiso para capturar la pantalla</string>
+</resources>

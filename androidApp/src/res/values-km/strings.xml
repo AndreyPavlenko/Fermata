@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Fermata</string>
+    <string name="media_service_name">សេវាមេឌៀរបស់ Fermata</string>
+    <string name="mediastore_folders">ថតឯកសារ</string>
+    <string name="mediastore_albums">អាល់ប៊ុម</string>
+    <string name="mediastore_artists">សិល្បករ</string>
+    <string name="mediastore_tracks">បទចម្រៀង</string>
+    <string name="mediastore_videos">វីដេអូ</string>
+    <string name="mediastore_unknown">មិនស្គាល់</string>
+    <string name="mediastore_empty">រកមិនឃើញមេឌៀទេ</string>
+    <string name="mediastore_no_permission">ត្រូវការសិទ្ធិចូលប្រើឯកសារមេឌៀ</string>
+    <string name="mediastore_grant">អនុញ្ញាតឱ្យចូលប្រើ</string>
+    <string name="downloads">ការទាញយក</string>
+    <string name="download_cancel">បោះបង់</string>
+    <plurals name="downloads_active">
+        <item quantity="other">កំពុងទាញយក %d ធាតុ</item>
+    </plurals>
+</resources>

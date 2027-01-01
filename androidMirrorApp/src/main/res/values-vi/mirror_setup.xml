@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">Thiết lập dịch vụ trợ năng</string>
+	<string name="mirror_setup_step_enable">Bật dịch vụ</string>
+	<string name="mirror_setup_step_allow">Cho phép chế độ cài đặt bị hạn chế</string>
+	<string name="mirror_setup_step_retry">Bật lại dịch vụ</string>
+	<string name="mirror_setup_step_adb">Bật dịch vụ bằng adb</string>
+	<string name="mirror_setup_step_ready">Dịch vụ đang bật</string>
+	<string name="mirror_setup_state_done">Đã hoàn tất</string>
+	<string name="mirror_setup_state_current">Bước hiện tại</string>
+	<string name="mirror_setup_state_pending">Đang chờ</string>
+	<string name="mirror_setup_enable">Trong phần cài đặt trợ năng, tìm và bật “%1$s”. Trên một số điện thoại, mục này nằm trong “Ứng dụng đã tải xuống”.\n\nNếu Android chặn dịch vụ, hãy quay lại đây.</string>
+	<string name="mirror_setup_stopped">Dịch vụ vẫn bật nhưng hệ thống đã dừng dịch vụ, chẳng hạn như khi bạn xóa hết ứng dụng khỏi danh sách gần đây. Trong phần cài đặt trợ năng, hãy tắt rồi bật lại “%1$s”.</string>
+	<string name="mirror_setup_allow">Android đã chặn dịch vụ? Mở “Thông tin ứng dụng” rồi nhấn vào trình đơn ⋮ ở góc trên bên phải màn hình. Mục cần chọn không nằm trong danh sách bên dưới. Nhấn “Cho phép chế độ cài đặt bị hạn chế” rồi xác nhận bằng mã PIN hoặc vân tay. Tên các mục có thể khác hoặc được dịch khác đi trên điện thoại của bạn.\n\nNếu Android chưa thông báo rằng dịch vụ bị chặn, trình đơn sẽ chưa có mục này. Hãy quay lại bước trước và thử bật dịch vụ trước.</string>
+	<string name="mirror_setup_retry">Bây giờ hãy thử lại: trong phần cài đặt trợ năng, tìm và bật “%1$s”. Lần này Android có thể sẽ không chặn dịch vụ nữa.</string>
+	<string name="mirror_setup_adb">Bật “Gỡ lỗi qua USB” trong “Tùy chọn cho nhà phát triển”, kết nối điện thoại với máy tính có cài adb rồi chạy lệnh sau trên máy tính:</string>
+	<string name="mirror_setup_adb_note">Trên điện thoại Xiaomi, có thể bạn cần bật “Gỡ lỗi qua USB (Cài đặt bảo mật)” trong “Tùy chọn cho nhà phát triển” trước.\n\nSau đó, dịch vụ sẽ tự bật.</string>
+	<string name="mirror_setup_ready">Trên màn hình xe, nhấn “Thử lại” hoặc mở %1$s từ trình khởi chạy Android Auto.</string>
+	<string name="mirror_setup_open_accessibility">Mở cài đặt trợ năng</string>
+	<string name="mirror_setup_open_info">Mở “Thông tin ứng dụng”</string>
+	<string name="mirror_setup_copy">Sao chép lệnh</string>
+	<string name="mirror_setup_previous">Bước trước</string>
+	<string name="mirror_setup_no_entry">Trình đơn không có mục này</string>
+	<string name="mirror_setup_fails">Vẫn không hoạt động</string>
+	<string name="mirror_setup_ok">Đồng ý</string>
+</resources>

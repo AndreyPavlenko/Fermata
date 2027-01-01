@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mirror_accessibility_description">Duplica la pantalla del teléfono en la del vehículo: reproduce en el teléfono los toques que haces en la pantalla del vehículo y abre las aplicaciones que eliges allí. Este servicio no lee el contenido de la pantalla.</string>
+</resources>

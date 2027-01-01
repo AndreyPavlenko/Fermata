@@ -1,0 +1,17 @@
+/* Linker version script for libFermata.so.
+ *
+ * Statically linked gst-full, FFmpeg and whisper.cpp archives are combined
+ * into one DSO. FFmpeg's AArch64 NEON assembly references data tables with
+ * adrp/:lo12:, legal only for non-preemptible symbols, so everything except
+ * the entry points looked up by name (JNI, androidmedia hooks) is local.
+ */
+{
+  global:
+    JNI_OnLoad;
+    Java_*;
+    gst_android_get_application_context;
+    gst_android_get_application_class_loader;
+    gst_android_get_java_vm;
+  local:
+    *;
+};

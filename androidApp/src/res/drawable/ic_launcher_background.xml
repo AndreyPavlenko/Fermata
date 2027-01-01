@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <gradient
+        android:endColor="#4E6AA2"
+        android:startColor="#1C1B1F"
+        android:type="linear" />
+</shape>

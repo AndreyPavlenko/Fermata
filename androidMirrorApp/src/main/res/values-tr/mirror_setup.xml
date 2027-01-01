@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">Erişilebilirlik hizmetini ayarla</string>
+	<string name="mirror_setup_step_enable">Hizmeti açın</string>
+	<string name="mirror_setup_step_allow">Kısıtlanmış ayarlara izin ver</string>
+	<string name="mirror_setup_step_retry">Hizmeti tekrar açın</string>
+	<string name="mirror_setup_step_adb">Hizmeti adb ile açın</string>
+	<string name="mirror_setup_step_ready">Hizmet açık</string>
+	<string name="mirror_setup_state_done">Tamamlandı</string>
+	<string name="mirror_setup_state_current">Şu anki adım</string>
+	<string name="mirror_setup_state_pending">Henüz başlanmadı</string>
+	<string name="mirror_setup_enable">Telefonun erişilebilirlik ayarlarında “%1$s” hizmetini bulup açın. Bazı telefonlarda bu hizmet “İndirilen uygulamalar” bölümündedir.\n\nAndroid hizmeti engellerse buraya dönün.</string>
+	<string name="mirror_setup_stopped">Hizmet etkin ancak sistem hizmeti durdurdu. Örneğin son kullanılan uygulamaların tümü temizlendiğinde bu durum yaşanabilir. Erişilebilirlik ayarlarında “%1$s” hizmetini kapatıp tekrar açın.</string>
+	<string name="mirror_setup_allow">Android hizmeti engelledi mi? Uygulama bilgileri ekranını açıp sağ üst köşedeki ⋮ menüsüne dokunun. Aradığınız seçenek aşağıdaki listede değil, bu menüdedir. “Kısıtlanmış ayarlara izin ver” seçeneğine dokunup PIN kodunuzla veya parmak izinizle onaylayın. Telefonunuzda seçenek adları farklı olabilir veya başka bir dile çevrilmiş olabilir.\n\nAndroid hizmeti engellediğine dair bir mesaj göstermediyse bu seçenek henüz menüde yoktur. Önce bir önceki adıma dönüp hizmeti açmayı deneyin.</string>
+	<string name="mirror_setup_retry">Şimdi tekrar deneyin: Erişilebilirlik ayarlarında “%1$s” hizmetini bulup açın. Android bu kez hizmeti engellememelidir.</string>
+	<string name="mirror_setup_adb">Geliştirici seçeneklerinde USB hata ayıklamayı etkinleştirin. Telefonu adb yüklü bir bilgisayara bağlayın ve şu komutu bilgisayarda çalıştırın:</string>
+	<string name="mirror_setup_adb_note">Xiaomi telefonlarda önce Geliştirici seçeneklerinde “USB hata ayıklama (Güvenlik ayarları)” seçeneğini açmanız gerekebilir.\n\nArdından hizmet kendiliğinden açılır.</string>
+	<string name="mirror_setup_ready">Araç ekranında “Tekrar dene” düğmesine dokunun veya Android Auto başlatıcısından %1$s uygulamasını başlatın.</string>
+	<string name="mirror_setup_open_accessibility">Erişilebilirlik ayarlarını aç</string>
+	<string name="mirror_setup_open_info">Uygulama bilgilerini aç</string>
+	<string name="mirror_setup_copy">Komutu kopyala</string>
+	<string name="mirror_setup_previous">Önceki adım</string>
+	<string name="mirror_setup_no_entry">Menüde böyle bir seçenek yok</string>
+	<string name="mirror_setup_fails">Hâlâ çalışmıyor</string>
+	<string name="mirror_setup_ok">Tamam</string>
+</resources>

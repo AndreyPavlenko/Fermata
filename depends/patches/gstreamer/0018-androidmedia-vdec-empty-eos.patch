@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Thu, 24 Dec 2026 15:00:00 +0000
+Subject: [PATCH] androidmedia: do not render an empty EOS buffer
+
+A drain that ends with a swallowed frame still pending (e.g. a delta frame
+without its reference after a seek) paired the empty EOS buffer with that
+frame, rendered it and waited for its AImage forever: set_format() and the
+seek never finished. Drop the frame instead.
+---
+diff --git a/subprojects/gst-plugins-bad/sys/androidmedia/gstamcvideodec.c b/subprojects/gst-plugins-bad/sys/androidmedia/gstamcvideodec.c
+index 3015b78..e65de64 100644
+--- a/subprojects/gst-plugins-bad/sys/androidmedia/gstamcvideodec.c
++++ b/subprojects/gst-plugins-bad/sys/androidmedia/gstamcvideodec.c
+@@ -1883,7 +1883,12 @@ retry:
+ 
+   is_eos = !!(buffer_info.flags & BUFFER_FLAG_END_OF_STREAM);
+ 
+-  if (frame
++  if (frame && is_eos && buffer_info.size == 0) {
++    /* An empty EOS buffer has no picture: rendering it would wait for an image
++     * forever and never finish the drain. The codec swallowed the frame, e.g.
++     * one without its reference after a seek. */
++    flow_ret = gst_video_decoder_drop_frame (GST_VIDEO_DECODER (self), frame);
++  } else if (frame
+       && (deadline =
+           gst_video_decoder_get_max_decode_time (GST_VIDEO_DECODER (self),
+               frame)) < 0) {
+-- 
+2.45.2

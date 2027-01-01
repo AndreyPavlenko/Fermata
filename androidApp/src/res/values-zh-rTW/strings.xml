@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Fermata</string>
+    <string name="media_service_name">Fermata 媒體服務</string>
+    <string name="mediastore_folders">資料夾</string>
+    <string name="mediastore_albums">專輯</string>
+    <string name="mediastore_artists">演出者</string>
+    <string name="mediastore_tracks">曲目</string>
+    <string name="mediastore_videos">影片</string>
+    <string name="mediastore_unknown">未知</string>
+    <string name="mediastore_empty">找不到媒體檔案</string>
+    <string name="mediastore_no_permission">需要媒體檔案存取權限</string>
+    <string name="mediastore_grant">允許存取</string>
+    <string name="downloads">下載項目</string>
+    <string name="download_cancel">取消</string>
+    <plurals name="downloads_active">
+        <item quantity="other">正在下載 %d 個項目</item>
+    </plurals>
+</resources>

@@ -1,0 +1,209 @@
+name: Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      arm64-v8a:
+        description: 'Build arm64-v8a apk'
+        type: boolean
+        default: true
+      x86_64:
+        description: 'Build x86_64 apk'
+        type: boolean
+        default: false
+      companion:
+        description: 'Build companion apk'
+        type: boolean
+        default: true
+      mirror:
+        description: 'Build mirror apks'
+        type: boolean
+        default: true
+  workflow_call:
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+      ANDROID_STORE_PASSWORD:
+      ANDROID_KEY_ALIAS:
+      ANDROID_KEY_PASSWORD:
+
+permissions:
+  actions: write # Prunes older artifacts and caches.
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Non-dispatch events have no inputs (and workflow_call declares none), so they build everything.
+      - name: Select artifacts
+        env:
+          ARM64: ${{ github.event_name != 'workflow_dispatch' || inputs.arm64-v8a }}
+          X86_64: ${{ github.event_name != 'workflow_dispatch' || inputs.x86_64 }}
+          COMPANION: ${{ github.event_name != 'workflow_dispatch' || inputs.companion }}
+          MIRROR: ${{ github.event_name != 'workflow_dispatch' || inputs.mirror }}
+        run: |
+          abis=() tasks=() targets=()
+          [ "$ARM64" = true ] && abis+=(arm64-v8a) && tasks+=(:depends:gstAndroidArm64) && targets+=(aarch64-linux-android)
+          [ "$X86_64" = true ] && abis+=(x86_64) && tasks+=(:depends:gstAndroidX86_64) && targets+=(x86_64-linux-android)
+          [ ${#abis[@]} -gt 0 ] || [ "$COMPANION" = true ] || [ "$MIRROR" = true ] || { echo "Nothing selected" >&2; exit 1; }
+          [ ${#abis[@]} -eq 0 ] || tasks+=(:depends:onnxruntimeAndroid)
+          {
+            echo "ABIS=$(IFS=,; echo "${abis[*]}")"
+            echo "DEPENDS_TASKS=${tasks[*]}"
+            echo "RUST_TARGETS=${targets[*]}"
+            echo "COMPANION=$COMPANION"
+            echo "MIRROR=$MIRROR"
+          } >> "$GITHUB_ENV"
+
+      # Without secrets, signs with the public test key in .github/signing (not for distribution).
+      - name: Check signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          [ "$GITHUB_REF_TYPE" = tag ] || [ -n "$ANDROID_KEYSTORE_BASE64$ANDROID_STORE_PASSWORD$ANDROID_KEY_ALIAS$ANDROID_KEY_PASSWORD" ] || exit 0
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_STORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            [ -n "${!name}" ] || { echo "::error::Signing secret $name is empty"; exit 1; }
+          done
+
+      - id: setup
+        uses: ./.github/actions/setup-build
+        with:
+          cache-name: android
+          rust-targets: ${{ env.RUST_TARGETS }}
+          host-packages: android
+
+      - name: Read SDK versions
+        id: sdk
+        run: |
+          echo "ndk=$(sed -n 's/^android-ndk = "\(.*\)"/\1/p' gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
+          echo "compile=$(sed -n 's/^android-compileSdk = "\(.*\)"/\1/p' gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
+
+      - name: Install Android SDK packages
+        env:
+          NDK: ${{ steps.sdk.outputs.ndk }}
+          COMPILE_SDK: ${{ steps.sdk.outputs.compile }}
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null
+          "$sdkmanager" "cmake;3.22.1" "platforms;android-${COMPILE_SDK}" "ndk;$NDK"
+
+      - if: env.DEPENDS_TASKS != ''
+        uses: ./.github/actions/build-depends
+        with:
+          cache-name: android
+          install-paths: |
+            depends/install/release/android-arm64
+            depends/install/release/android-x86_64
+            depends/install/onnxruntime
+          tasks: ${{ env.DEPENDS_TASKS }}
+
+      - name: Write signing configuration
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD || 'android' }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'fermata-test' }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || 'android' }}
+        run: |
+          umask 077
+          keystore="$RUNNER_TEMP/release.jks"
+          if [ -n "$KEYSTORE" ]; then
+            base64 -d <<< "$KEYSTORE" > "$keystore"
+          else
+            cp .github/signing/test.jks "$keystore"
+          fi
+          {
+            printf 'sdk.dir=%s\n' "${ANDROID_HOME//\\/\\\\}"
+            printf 'storeFile=%s\n' "${keystore//\\/\\\\}"
+            printf 'storePassword=%s\n' "${STORE_PASSWORD//\\/\\\\}"
+            printf 'keyAlias=%s\n' "${KEY_ALIAS//\\/\\\\}"
+            printf 'keyPassword=%s\n' "${KEY_PASSWORD//\\/\\\\}"
+          } > local.properties
+
+      - name: Print runner resources
+        run: |
+          nproc
+          free -g
+
+      - name: Build APK
+        run: |
+          args=(-Prelease)
+          tasks=()
+          [ -z "$ABIS" ] || tasks+=(:androidApp:assembleRelease :androidApp:testDebugUnitTest)
+          [ -z "$ABIS" ] || args+=("-PABI=$ABIS")
+          # Only androidApp needs Piper, whose data :shared would build from native sources.
+          [ -n "$ABIS" ] || args+=(-Pdisable=piper)
+          [ "$COMPANION" = true ] && tasks+=(:androidAppCompanion:assembleRelease)
+          [ "$MIRROR" = true ] && tasks+=(:androidMirrorApp:assembleRelease)
+          ./gradlew "${tasks[@]}" "${args[@]}"
+
+      - name: Remove signing configuration
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" local.properties
+
+      - name: Verify APK
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)/apksigner
+          for abi in ${ABIS//,/ }; do
+            apk="Fermata-$VERSION-$abi.apk"
+            mv build/release/androidApp/outputs/apk/release/Fermata-*-$abi.apk "$apk"
+            "$apksigner" verify --print-certs "$apk"
+            libs=$(unzip -Z1 "$apk" | grep '^lib/' | cut -d/ -f2 | sort -u)
+            [ "$libs" = "$abi" ]
+          done
+          if [ "$COMPANION" = true ]; then
+            companion="FermataCompanion-$VERSION.apk"
+            mv build/release/androidAppCompanion/outputs/apk/release/androidAppCompanion-release.apk "$companion"
+            "$apksigner" verify --print-certs "$companion"
+          fi
+          if [ "$MIRROR" = true ]; then
+            declare -A names=([auto]=FermataMirror [fs]=FermataMirrorFS)
+            for mode in "${!names[@]}"; do
+              mirror="${names[$mode]}-$VERSION.apk"
+              mv "build/release/androidMirrorApp/outputs/apk/$mode/release/androidMirrorApp-$mode-release.apk" "$mirror"
+              "$apksigner" verify --print-certs "$mirror"
+            done
+          fi
+
+      - if: contains(env.ABIS, 'arm64-v8a')
+        uses: ./.github/actions/upload
+        with:
+          name: android-arm64-v8a
+          path: Fermata-${{ env.VERSION }}-arm64-v8a.apk
+
+      - if: contains(env.ABIS, 'x86_64')
+        uses: ./.github/actions/upload
+        with:
+          name: android-x86_64
+          path: Fermata-${{ env.VERSION }}-x86_64.apk
+
+      - if: env.COMPANION == 'true'
+        uses: ./.github/actions/upload
+        with:
+          name: android-companion
+          path: FermataCompanion-${{ env.VERSION }}.apk
+
+      - if: env.MIRROR == 'true'
+        uses: ./.github/actions/upload
+        with:
+          name: android-mirror
+          path: FermataMirror-${{ env.VERSION }}.apk
+
+      - if: env.MIRROR == 'true'
+        uses: ./.github/actions/upload
+        with:
+          name: android-mirror-fs
+          path: FermataMirrorFS-${{ env.VERSION }}.apk
+
+      - if: always() && steps.setup.outcome == 'success'
+        uses: ./.github/actions/save-ccache
+        with:
+          cache-name: android
+          job-status: ${{ job.status }}

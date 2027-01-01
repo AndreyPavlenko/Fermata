@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Sat, 26 Dec 2026 23:00:00 +0000
+Subject: [PATCH] libsoup wrap: do not skip the I/O of a finished message
+
+A send cancelled after its response arrived drops the undelivered response
+stream. When the I/O of the message had finished by then, closing the stream
+dereferenced NULL and crashed a playback being stopped. Applied through the
+wrap's diff_files.
+---
+diff --git a/subprojects/libsoup.wrap b/subprojects/libsoup.wrap
+index 4e02f15..c832d6f 100644
+--- a/subprojects/libsoup.wrap
++++ b/subprojects/libsoup.wrap
+@@ -4,7 +4,7 @@ source_url = https://download.gnome.org/sources/libsoup/3.6/libsoup-3.6.5.tar.xz
+ source_fallback_url = https://deb.debian.org/debian/pool/main/libs/libsoup3/libsoup3_3.6.5.orig.tar.xz
+ source_filename = libsoup-3.6.5.tar.xz
+ source_hash = 6891765aac3e949017945c3eaebd8cc8216df772456dc9f460976fbdb7ada234
+-diff_files = libsoup-3.6.5/0001-soup-init-Use-libdl-instead-of-gmodule-in-soup2_is_l.patch, libsoup-3.6.5/0002-Meson-Avoid-fallback-for-gio-unix-dependency-on-Wind.patch, libsoup-3.6.5/485.patch
++diff_files = libsoup-3.6.5/0001-soup-init-Use-libdl-instead-of-gmodule-in-soup2_is_l.patch, libsoup-3.6.5/0002-Meson-Avoid-fallback-for-gio-unix-dependency-on-Wind.patch, libsoup-3.6.5/485.patch, libsoup-3.6.5/0003-message-io-skip-finished.patch
+ 
+ [provide]
+ libsoup-3.0 = libsoup_dep
+diff --git a/subprojects/packagefiles/libsoup-3.6.5/0003-message-io-skip-finished.patch b/subprojects/packagefiles/libsoup-3.6.5/0003-message-io-skip-finished.patch
+new file mode 100644
+index 0000000..d5026e6
+--- /dev/null
++++ b/subprojects/packagefiles/libsoup-3.6.5/0003-message-io-skip-finished.patch
+@@ -0,0 +1,15 @@
++diff --git a/libsoup/soup-message.c b/libsoup/soup-message.c
++index 555fe01..fad2212 100644
++--- a/libsoup/soup-message.c
+++++ b/libsoup/soup-message.c
++@@ -2832,6 +2832,10 @@ soup_message_io_skip (SoupMessage  *msg,
++ {
++         SoupMessagePrivate *priv = soup_message_get_instance_private (msg);
++ 
+++        /* Finished already, e.g. when a cancelled send drops its response stream */
+++        if (!priv->io_data)
+++                return TRUE;
+++
++         return soup_client_message_io_skip (priv->io_data, msg, blocking, cancellable, error);
++ }
++ 

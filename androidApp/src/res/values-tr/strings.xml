@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Fermata</string>
+    <string name="media_service_name">Fermata Medya Hizmeti</string>
+    <string name="mediastore_folders">Klasörler</string>
+    <string name="mediastore_albums">Albümler</string>
+    <string name="mediastore_artists">Sanatçılar</string>
+    <string name="mediastore_tracks">Parçalar</string>
+    <string name="mediastore_videos">Videolar</string>
+    <string name="mediastore_unknown">Bilinmiyor</string>
+    <string name="mediastore_empty">Medya bulunamadı</string>
+    <string name="mediastore_no_permission">Medya dosyalarına erişim izni gerekiyor</string>
+    <string name="mediastore_grant">Erişime izin ver</string>
+    <string name="downloads">İndirilenler</string>
+    <string name="download_cancel">İptal</string>
+    <plurals name="downloads_active">
+        <item quantity="one">%d indirme</item>
+        <item quantity="other">%d indirme</item>
+    </plurals>
+</resources>

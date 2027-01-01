@@ -1,0 +1,183 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Tue, 15 Dec 2026 00:00:00 +0000
+Subject: [PATCH] hlsdemux2: add max-video-width and max-video-height properties
+
+Match dashdemux2's max-video-width and max-video-height properties so
+adaptive HLS variant selection skips variants larger than the target
+display (falling back to the lowest non-failed variant if all exceed
+the cap).
+---
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.c b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.c
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.c
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.c
+@@ -72,6 +72,8 @@ enum
+   PROP_0,
+ 
+   PROP_START_BITRATE,
++  PROP_MAX_VIDEO_WIDTH,
++  PROP_MAX_VIDEO_HEIGHT,
+ };
+ 
+ #define DEFAULT_START_BITRATE 0
+@@ -139,6 +141,12 @@ gst_hls_demux_set_property (GObject * object, guint prop_id,
+     case PROP_START_BITRATE:
+       demux->start_bitrate = g_value_get_uint (value);
+       break;
++    case PROP_MAX_VIDEO_WIDTH:
++      g_atomic_int_set (&demux->max_video_width, g_value_get_uint (value));
++      break;
++    case PROP_MAX_VIDEO_HEIGHT:
++      g_atomic_int_set (&demux->max_video_height, g_value_get_uint (value));
++      break;
+     default:
+       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+       break;
+@@ -155,6 +163,12 @@ gst_hls_demux_get_property (GObject * object, guint prop_id,
+     case PROP_START_BITRATE:
+       g_value_set_uint (value, demux->start_bitrate);
+       break;
++    case PROP_MAX_VIDEO_WIDTH:
++      g_value_set_uint (value, g_atomic_int_get (&demux->max_video_width));
++      break;
++    case PROP_MAX_VIDEO_HEIGHT:
++      g_value_set_uint (value, g_atomic_int_get (&demux->max_video_height));
++      break;
+     default:
+       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+       break;
+@@ -197,6 +211,16 @@ gst_hls_demux2_class_init (GstHLSDemux2Class * klass)
+           GST_PROP_KIND_UNIT_BITS_PER_SEC, NULL));
+   g_object_class_install_property (gobject_class, PROP_START_BITRATE, pspec);
+ 
++  g_object_class_install_property (gobject_class, PROP_MAX_VIDEO_WIDTH,
++      g_param_spec_uint ("max-video-width", "Max video width",
++          "Max video width to select (0 = no maximum)",
++          0, G_MAXUINT, 0, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
++
++  g_object_class_install_property (gobject_class, PROP_MAX_VIDEO_HEIGHT,
++      g_param_spec_uint ("max-video-height", "Max video height",
++          "Max video height to select (0 = no maximum)",
++          0, G_MAXUINT, 0, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
++
+   element_class->change_state = GST_DEBUG_FUNCPTR (gst_hls_demux_change_state);
+ 
+   gst_element_class_add_static_pad_template (element_class, &sinktemplate);
+@@ -684,6 +708,8 @@ gst_hls_demux_process_initial_manifest (GstAdaptiveDemux * demux,
+   GstHLSDemux *hlsdemux = GST_HLS_DEMUX_CAST (demux);
+   gchar *playlist = NULL;
+   guint start_bitrate = hlsdemux->start_bitrate;
++  guint max_w = g_atomic_int_get (&hlsdemux->max_video_width);
++  guint max_h = g_atomic_int_get (&hlsdemux->max_video_height);
+   gboolean ret;
+   GstHLSMediaPlaylist *simple_media_playlist = NULL;
+ 
+@@ -753,10 +779,18 @@ gst_hls_demux_process_initial_manifest (GstAdaptiveDemux * demux,
+   /* select the initial variant stream */
+   if (start_bitrate > 0) {
+     variant =
+         gst_hls_master_playlist_get_variant_for_bitrate (hlsdemux->master,
+-        FALSE, start_bitrate, demux->min_bitrate, hlsdemux->failed_variants);
++        FALSE, start_bitrate, demux->min_bitrate, max_w, max_h,
++        hlsdemux->failed_variants);
+   } else {
+     variant = hlsdemux->master->default_variant;
++    if (variant != NULL && ((max_w > 0 && variant->width > (gint) max_w) ||
++            (max_h > 0 && variant->height > (gint) max_h))) {
++      variant =
++          gst_hls_master_playlist_get_variant_for_bitrate (hlsdemux->master,
++          FALSE, G_MAXUINT, demux->min_bitrate, max_w, max_h,
++          hlsdemux->failed_variants);
++    }
+   }
+ 
+   if (variant == NULL) {
+@@ -1377,7 +1411,9 @@ gst_hls_demux_change_variant_playlist (GstHLSDemux * demux,
+   /* Make sure we keep a reference for the debug output below */
+   GstHLSVariantStream *new_variant =
+       gst_hls_master_playlist_get_variant_for_bitrate (demux->master,
+       iframe_variant, max_bitrate, adaptive_demux->min_bitrate,
++      g_atomic_int_get (&demux->max_video_width),
++      g_atomic_int_get (&demux->max_video_height),
+       demux->failed_variants);
+ 
+   /* We're out of available variants to use */
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.h b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.h
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.h
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.h
+@@ -82,6 +82,9 @@ struct _GstHLSDemux2
+   /* Initial bitrate to use before any bandwidth measurement */
+   guint start_bitrate;
+ 
++  guint max_video_width;
++  guint max_video_height;
++
+   /* Decryption key cache: url => GstHLSKey */
+   GHashTable *keys;
+   GMutex      keys_lock;
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.c b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.c
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.c
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.c
+@@ -3359,10 +3359,12 @@ hls_master_playlist_get_variant_for_bitrate (GstHLSMasterPlaylist *
+ GstHLSVariantStream *
+ hls_master_playlist_get_variant_for_bitrate (GstHLSMasterPlaylist *
+     playlist, gboolean iframe_variant, guint bitrate,
+-    guint min_bitrate, GList * failed_variants)
++    guint min_bitrate, guint max_video_width, guint max_video_height,
++    GList * failed_variants)
+ {
+   GstHLSVariantStream *variant = NULL;
+   GstHLSVariantStream *variant_by_min = NULL;
++  GstHLSVariantStream *fallback = NULL;
+   GList *l;
+ 
+   /* variant lists are sorted low to high, so iterate from highest to lowest */
+@@ -3372,13 +3374,22 @@ hls_master_playlist_get_variant_for_bitrate (GstHLSMasterPlaylist *
+     l = g_list_last (playlist->variants);
+ 
+   while (l != NULL) {
+-    if (g_list_find (failed_variants, l->data) != NULL) {
++    GstHLSVariantStream *v = l->data;
++
++    if (g_list_find (failed_variants, v) != NULL) {
+       /* Ignore all variants from the failed list */
+       l = l->prev;
+       continue;
+     }
+ 
+-    variant = l->data;
++    fallback = v;
++    if ((max_video_width > 0 && v->width > (gint) max_video_width) ||
++        (max_video_height > 0 && v->height > (gint) max_video_height)) {
++      l = l->prev;
++      continue;
++    }
++
++    variant = v;
+     if (variant->bandwidth >= min_bitrate)
+       variant_by_min = variant;
+     if (variant->bandwidth <= bitrate)
+@@ -3392,8 +3402,9 @@ hls_master_playlist_get_variant_for_bitrate (GstHLSMasterPlaylist *
+     return variant;
+ 
+   /* Otherwise, return the last (lowest bitrate) variant we saw that
+-   * was higher than the min_bitrate */
+-  return variant_by_min;
++   * was higher than the min_bitrate, or the lowest non-failed variant if
++   * every variant exceeded the video size cap */
++  return variant_by_min ? variant_by_min : (variant ? NULL : fallback);
+ }
+ 
+ static gboolean
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.h b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.h
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.h
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.h
+@@ -499,6 +499,8 @@ GstHLSVariantStream *  hls_master_playlist_get_variant_for_bitrate (GstHLSMaster
+ 								    gboolean  iframe_variant,
+ 								    guint     bitrate,
+ 								    guint     min_bitrate,
++								    guint     max_video_width,
++								    guint     max_video_height,
+                     GList   * failed_variants);
+ 
+ #define gst_hls_master_playlist_get_common_caps hls_master_playlist_get_common_caps

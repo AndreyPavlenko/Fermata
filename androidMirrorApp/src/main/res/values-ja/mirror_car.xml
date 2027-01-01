@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_car_edit">編集</string>
+	<string name="mirror_car_settings">設定</string>
+	<string name="mirror_car_stop">停止</string>
+	<string name="mirror_car_phone_screen">スマートフォンの画面</string>
+	<string name="mirror_car_add">追加</string>
+	<string name="mirror_car_add_app">アプリを追加</string>
+	<string name="mirror_car_remove">ショートカットを削除</string>
+	<string name="mirror_car_move_left">左に移動</string>
+	<string name="mirror_car_move_right">右に移動</string>
+	<string name="mirror_car_cancel">キャンセル</string>
+	<string name="mirror_car_back">戻る</string>
+	<string name="mirror_car_home">ホーム</string>
+	<string name="mirror_car_retry">再試行</string>
+	<string name="mirror_car_starting">起動中…スマートフォンで画面キャプチャを許可してください。ロックの解除を求められたら解除してください。</string>
+	<string name="mirror_car_no_accessibility">スマートフォンで%1$sを開き、案内に従って設定してから、車載画面で「再試行」をタップしてください。</string>
+	<string name="mirror_car_accessibility_stopped">システムが%1$sのサービスを停止しました。スマートフォンのユーザー補助設定でサービスを一度オフにしてから再びオンにし、車載画面で「再試行」をタップしてください。</string>
+	<string name="mirror_car_denied">画面キャプチャが拒否されました。</string>
+</resources>

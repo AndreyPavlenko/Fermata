@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="mirror_setup_title">設定無障礙服務</string>
+	<string name="mirror_setup_step_enable">開啟服務</string>
+	<string name="mirror_setup_step_allow">允許受限制的設定</string>
+	<string name="mirror_setup_step_retry">再次開啟服務</string>
+	<string name="mirror_setup_step_adb">使用 adb 開啟服務</string>
+	<string name="mirror_setup_step_ready">服務已開啟</string>
+	<string name="mirror_setup_state_done">已完成</string>
+	<string name="mirror_setup_state_current">目前步驟</string>
+	<string name="mirror_setup_state_pending">尚未進行</string>
+	<string name="mirror_setup_enable">請在手機的無障礙設定中找到「%1$s」並開啟。部分手機會將這項服務列在「已下載的應用程式」下方。\n\n如果 Android 阻擋您開啟服務，請返回這裡。</string>
+	<string name="mirror_setup_stopped">服務已啟用，但系統已停止這項服務。例如，清除所有最近使用的應用程式時，就可能發生這種情況。請在無障礙設定中關閉「%1$s」後再重新開啟。</string>
+	<string name="mirror_setup_allow">Android 是否阻擋您開啟服務？請開啟「應用程式資訊」，輕觸螢幕右上角的 ⋮ 選單。要找的選項不在下方清單中。請輕觸「允許受限制的設定」，並使用 PIN 碼或指紋確認。手機上顯示的名稱或譯法可能不同。\n\n如果 Android 尚未顯示已阻擋這項服務的訊息，選單中就還不會出現這個選項。請返回上一步，先嘗試開啟服務。</string>
+	<string name="mirror_setup_retry">請再試一次：在無障礙設定中找到「%1$s」並開啟。這次 Android 應該不會再阻擋。</string>
+	<string name="mirror_setup_adb">請在「開發人員選項」中啟用「USB 偵錯」，將手機連接到已安裝 adb 的電腦，然後在電腦上執行下列指令：</string>
+	<string name="mirror_setup_adb_note">Xiaomi 手機可能需要先在「開發人員選項」中啟用「USB 偵錯（安全性設定）」。\n\n執行指令後，服務會自動開啟。</string>
+	<string name="mirror_setup_ready">請到車機上輕觸「重試」，或從 Android Auto 啟動器開啟 %1$s。</string>
+	<string name="mirror_setup_open_accessibility">開啟無障礙設定</string>
+	<string name="mirror_setup_open_info">開啟應用程式資訊</string>
+	<string name="mirror_setup_copy">複製指令</string>
+	<string name="mirror_setup_previous">上一步</string>
+	<string name="mirror_setup_no_entry">選單中沒有這個選項</string>
+	<string name="mirror_setup_fails">還是無法使用</string>
+	<string name="mirror_setup_ok">確定</string>
+</resources>
