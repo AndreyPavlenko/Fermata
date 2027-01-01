@@ -1,8 +1,8 @@
 [versions]
 shizuku = "13.1.5"
 # App
-appVersionCode = "269"
-appVersionName = "2.0.3"
+appVersionCode = "270"
+appVersionName = "2.0.4"
 
 # Build tooling
 agp = "9.4.1"
