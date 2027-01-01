@@ -85,6 +85,8 @@ class DictTutor(
 		if (mode == TutorMode.Listening) return reveal(t)
 		var outcome: Boolean? = null
 		answers.tryReceive()
+		// Before Ready: the recognizer takes the audio focus earlier, which pauses a player that is not listening.
+		_listening.value = true
 		try {
 			merge(
 				stt.recognize(t.answerLang, t.hints(dict.words())),
@@ -95,7 +97,6 @@ class DictTutor(
 				val texts =
 					when (r) {
 						SpeechToText.Result.Ready -> {
-							_listening.value = true
 							emptyList()
 						}
 

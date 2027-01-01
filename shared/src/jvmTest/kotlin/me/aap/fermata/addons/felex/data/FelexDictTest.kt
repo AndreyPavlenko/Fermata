@@ -7,14 +7,25 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
 import me.aap.fermata.addons.felex.data.dict.BatchType
 import me.aap.fermata.addons.felex.data.dict.Dict
 import me.aap.fermata.addons.felex.data.dict.DictInfo
 import me.aap.fermata.addons.felex.data.dict.parseWords
+import me.aap.fermata.core.service.SpeechToText
+import me.aap.fermata.core.service.TextToSpeech
 import okio.Buffer
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
 
 class FelexDictTest {
-	private val example = File("src/commonMain/composeResources/files/felex/Example.fxd").readText()
+	private val file = File("src/commonMain/composeResources/files/felex/Example.fxd")
+	private val example = file.readText()
 
 	@Test
 	fun parseExample() {
@@ -102,5 +113,31 @@ class FelexDictTest {
 		val rnd = shuffledLeastProgress(words, 2, { it.dirProgress }, Random(1))
 		assertEquals(setOf("Ware", "Sein"), rnd.map { it.word }.toSet())
 		assertEquals(words.toSet(), shuffledLeastProgress(words, 10, { it.dirProgress }, Random(1)).toSet())
+	}
+
+	/** A recognizer may take the audio focus before [SpeechToText.Result.Ready]. */
+	@Test
+	fun listensBeforeRecognizerStarts() = runTest {
+		val cache = File.createTempFile("felex", Dict.CACHE_EXT).apply { deleteOnExit() }
+		cache.writeBytes(Dict.writeCache(parseWords(example.lineSequence())))
+		val dict = assertNotNull(Dict.open(FileSystem.SYSTEM, file.toOkioPath(), "Example", cache.toOkioPath()))
+		val listening = CompletableDeferred<Boolean>()
+		lateinit var tutor: DictTutor
+		val tts =
+			object : TextToSpeech by TextToSpeech.Unsupported {
+				override suspend fun speak(text: String, locale: String?, stream: Int, volume: Float) {}
+			}
+		val stt =
+			object : SpeechToText by SpeechToText.Unsupported {
+				override fun recognize(locale: String?, hints: List<String>) = flow<SpeechToText.Result> {
+					listening.complete(tutor.listening.value)
+					awaitCancellation()
+				}
+			}
+		tutor = DictTutor(dict, TutorMode.Direct, tts, stt)
+		val job = launch { tutor.run() }
+		assertTrue(listening.await())
+		job.cancelAndJoin()
+		assertFalse(tutor.listening.value)
 	}
 }
