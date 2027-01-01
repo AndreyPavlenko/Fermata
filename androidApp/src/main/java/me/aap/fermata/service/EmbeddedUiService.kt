@@ -22,6 +22,7 @@ import android.view.SurfaceControlViewHost
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
+import android.view.WindowManager
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.runtime.CompositionLocalProvider
@@ -220,16 +221,11 @@ class EmbeddedUiService :
 		val theme = android.R.style.Theme_Material_Light_NoActionBar
 		// A display context of a service keeps the phone's density, which Compose and WebView read from the context.
 		// Only the differences: a copy of the phone's configuration brings its window bounds, thus its display size.
-		val base =
-			createDisplayContext(display).createConfigurationContext(
-				Configuration().apply {
-					densityDpi = dpi
-					screenWidthDp = w * 160 / dpi
-					screenHeightDp = h * 160 / dpi
-					smallestScreenWidthDp = minOf(screenWidthDp, screenHeightDp)
-					orientation = if (w > h) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT
-				}
-			)
+		// It also keeps the phone's window bounds, which size the dialogs. Only a window context has those of the display,
+		// and only while it is referenced, thus it is the base: a configuration context made of it does not hold it.
+		val base = createDisplayContext(
+			display
+		).createWindowContext(WindowManager.LayoutParams.TYPE_PRIVATE_PRESENTATION, null)
 		val ctx =
 			object : ContextThemeWrapper(base, theme), CarInput {
 				override val isInputActive = false // The keyboard window never takes the focus.
@@ -238,6 +234,15 @@ class EmbeddedUiService :
 					keyboard?.start(editor)
 				}
 			}
+		ctx.applyOverrideConfiguration(
+			Configuration().apply {
+				densityDpi = dpi
+				screenWidthDp = w * 160 / dpi
+				screenHeightDp = h * 160 / dpi
+				smallestScreenWidthDp = minOf(screenWidthDp, screenHeightDp)
+				orientation = if (w > h) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT
+			}
+		)
 		carContext = ctx
 		AndroidApp.car = ctx
 		presentation =

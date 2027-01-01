@@ -12,6 +12,7 @@ import io.ktor.http.takeFrom
 import io.ktor.utils.io.charsets.Charsets
 import io.ktor.utils.io.core.readText
 import io.ktor.utils.io.readBuffer
+import kotlin.math.ceil
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
@@ -27,7 +28,10 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +40,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -43,6 +48,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -121,6 +127,8 @@ const val PREVIEW_MAX_BITRATE = 1_500_000
 /** The selection of a multi-view preview: audio deselected. */
 val PREVIEW_SELECTION = TrackSelection(audioTrack = -1)
 
+class PlaybackFailure(val media: Playable, val opening: Boolean)
+
 /**
  * [translate] translates the text subtitle tracks, after [ensureModels] has fetched the models of the language pair;
  * [subtitleCache] keeps the translations of the external ones. The media moves to a [caster] target's player and back.
@@ -176,6 +184,11 @@ class PlaybackService(
 
 	/** The last track of [current]'s parent ended; an earlier one advances to the next instead. */
 	val ended: StateFlow<Boolean> = _ended.asStateFlow()
+	private val _failures =
+		MutableSharedFlow<PlaybackFailure>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+	/** Opening or playback failed without a retry or a next item. */
+	val failures: SharedFlow<PlaybackFailure> = _failures.asSharedFlow()
 	private val _whisperProgress = MutableStateFlow<Int?>(null)
 	val whisperProgress: StateFlow<Int?> = _whisperProgress.asStateFlow()
 	private val _translateProgress = MutableStateFlow<Int?>(null)
@@ -201,6 +214,7 @@ class PlaybackService(
 	// External subtitles of the current media and their player tracks.
 	private var activeSubtitles = emptyList<SubtitleFile>()
 	private var extFiles = emptyMap<TrackId, SubtitleFile>()
+	private val skips = MutableStateFlow<List<LongRange>>(emptyList())
 	private var translation: Translation? = null
 		set(value) {
 			field = value
@@ -314,6 +328,40 @@ class PlaybackService(
 				.distinctUntilChanged()
 				.collect(::readCues)
 		}
+		scope.launch {
+			// A handover can replace the player with one reporting an identical state.
+			combine(playerState, skips, active) { _, ranges, _ -> ranges }
+				.distinctUntilChanged { a, b -> a.isEmpty() && b.isEmpty() }
+				.collectLatest { ranges ->
+					if (ranges.isEmpty()) return@collectLatest
+					val media = current.value ?: return@collectLatest
+					val p = active.value
+					var i = -1
+					while (current.value === media && active.value === p && skips.value == ranges) {
+						val s = p.state.value
+						if (
+							pending || customPlayer != null || s.status != Player.State.Status.Playing ||
+							s.epoch < mediaEpoch || s.seekTargetMs != null || !(s.speed > 0)
+						) {
+							return@collectLatest
+						}
+						val pos = s.currentPositionMs()
+						if (i < 0 || pos >= ranges[i].last) {
+							i = ranges.indexOfFirst { it.last - pos > 150 }
+							if (i < 0) return@collectLatest
+						}
+						val range = ranges[i]
+						if (pos < range.first) {
+							delay(ceil((range.first - pos) / s.speed.toDouble()).toLong())
+						} else {
+							// No suspension between consuming the range and seeking: the update cancels this timer.
+							skips.value = ranges.toMutableList().apply { removeAt(i) }
+							p.seekTo(if (s.durationMs > 0) minOf(range.last, s.durationMs) else range.last)
+							return@collectLatest
+						}
+					}
+				}
+		}
 		// Every seek path (service, skip, media session, car) publishes the target.
 		scope.launch {
 			playerState
@@ -362,28 +410,40 @@ class PlaybackService(
 
 	/** Plays the next media of [media]'s parent, or reports [ended] after the last one. */
 	private fun advance(media: Playable, end: Boolean = true) {
+		val p = mediaPlayer
+		val epoch = doneEpoch
 		advanceJob =
 			scope.launch {
 				val next = MediaLib.adjacent(media, true)
-				if (_current.value?.id != media.id) return@launch
+				if (!isActive || _current.value !== media) return@launch
+				// Retry and handover reopen the same media while the next item is being looked up.
+				if (!end) {
+					if (p !== mediaPlayer || epoch < mediaEpoch) return@launch
+					val s = p.state.value
+					if (s.epoch != epoch || s.status != Player.State.Status.Error) return@launch
+				}
 				if (next != null) {
 					play(next)
 				} else if (end) {
 					MediaLib.reshuffle()
 					_ended.value = true
+				} else {
+					_failures.tryEmit(PlaybackFailure(media, opening = false))
 				}
 			}
 	}
 
 	/** Retries a recoverable (network) error once, skips media the player cannot decode in a playlist. */
 	private fun onError(media: Playable, s: Player.State) {
-		val e = s.errorInfo ?: return
+		val e = s.errorInfo
 		doneEpoch = s.epoch
-		if (e.recoverable && !retried) {
+		if (e?.recoverable == true && !retried) {
 			retried = true
 			retry()
-		} else if (e.domain == PlayerError.Domain.Codec && !media.live) {
+		} else if (e?.domain == PlayerError.Domain.Codec && !media.live) {
 			advance(media, end = false)
+		} else {
+			_failures.tryEmit(PlaybackFailure(media, opening = false))
 		}
 	}
 
@@ -419,7 +479,7 @@ class PlaybackService(
 		pending = true
 		setCurrent(media)
 		openJob =
-			scope.launch {
+			prepare(media) {
 				// Remote receivers show it: a part of the opened item.
 				val meta = async { MediaLib.meta(media) }
 				val url =
@@ -428,16 +488,28 @@ class PlaybackService(
 					}
 				val headers = media.headers()
 				val subtitles = media.subtitles()
+				val ranges = media.skips()
 				val m = meta.await()
-				if (_current.value?.id != media.id) return@launch
+				if (!isActive || _current.value !== media) return@prepare
 				Log.i { "Playing $url" }
 				activeSubtitles = subtitles
+				skips.value = ranges
 				mediaPlayer.setSubtitleScale(MediaPrefs[media, SubtitleScale])
 				applyVideoScale(MediaPrefs[media, VideoScalePref])
 				openItem(item.copy(uri = url, headers = headers, meta = m, cuesKey = url))
 				addSubtitles()
 				restoreTracks(media)
 			}
+	}
+
+	private fun prepare(media: Playable, block: suspend CoroutineScope.() -> Unit) = scope.launch {
+		try {
+			coroutineScope(block)
+		} catch (e: Exception) {
+			if (e is CancellationException) throw e
+			Log.w(e) { "Failed to open ${media.id}" }
+			if (isActive && _current.value === media) _failures.tryEmit(PlaybackFailure(media, opening = true))
+		}
 	}
 
 	fun open(uri: String, positionMs: Long = 0L, headers: Map<String, String> = emptyMap()) {
@@ -544,6 +616,7 @@ class PlaybackService(
 		prev.select(PREVIEW_SELECTION)
 		prev.setMaxBitrate(PREVIEW_MAX_BITRATE)
 		val s = candidate.state.value
+		mediaEpoch = Long.MAX_VALUE
 		_localPlayer.value = candidate
 		active.value = candidate
 		custom?.release()
@@ -561,10 +634,12 @@ class PlaybackService(
 		applyVideoScale(MediaPrefs[m, VideoScalePref], candidate)
 		// The preview had no external subtitles: added before the tracks are restored, as on play.
 		openJob =
-			scope.launch {
+			prepare(m) {
 				val subtitles = m.subtitles()
-				if (_current.value !== m) return@launch
+				val ranges = m.skips()
+				if (!isActive || _current.value !== m) return@prepare
 				activeSubtitles = subtitles
+				skips.value = ranges
 				addSubtitles()
 				restoreTracks(m)
 			}
@@ -579,6 +654,7 @@ class PlaybackService(
 		subPicked = false
 		subsDone = false
 		activeSubtitles = emptyList()
+		skips.value = emptyList()
 		extFiles = emptyMap()
 		kindResolved = media != null && mediaKind(media.name) == MediaKind.Audio
 		_kind.value = if (kindResolved) MediaKind.Audio else MediaKind.Video

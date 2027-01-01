@@ -864,16 +864,21 @@ int germanTrack(const std::vector<Player::Track> &tracks) {
 													tracks.begin());
 }
 
+bool haveHlsFfmpeg() {
+	gchar *ffmpeg = g_find_program_in_path("ffmpeg");
+	if (!ffmpeg) {
+		std::fprintf(stderr, "Skipping HLS fixture: ffmpeg not found\n");
+		return false;
+	}
+	g_free(ffmpeg);
+	return true;
+}
+
 // A rendition picked as soon as the tracks are known (PlaybackService.restoreTracks) must be the one that plays:
 // playbin3 hands select-streams to decodebin3 once it reposts hlsdemux2's collection, and decodebin3 dropped it
 // until it had pads, keeping the default rendition while the snapshot showed the pick.
 TEST(hls_audio_on_first_collection) {
-	gchar *ffmpeg = g_find_program_in_path("ffmpeg");
-	if (!ffmpeg) {
-		std::fprintf(stderr, "Skipping HLS audio fixture: ffmpeg not found\n");
-		return;
-	}
-	g_free(ffmpeg);
+	if (!haveHlsFfmpeg()) return;
 	REQUIRE(makeHlsAudioFixture());
 	HttpServer server;
 	REQUIRE(server.port > 0);
@@ -891,6 +896,146 @@ TEST(hls_audio_on_first_collection) {
 							 !v.audioTracks[ger].codec.empty();
 			},
 			10s));
+}
+
+void hlsSubtitles(bool split) {
+	if (!haveHlsFfmpeg()) return;
+	REQUIRE(makeHlsAudioFixture());
+	const std::vector<std::string> langs{"en", "de-DE", "ja", "pt-BR", "es-419"};
+	const auto write = [](const std::string &name, const std::string &body) {
+		return g_file_set_contents((HLS + "/" + name).c_str(), body.c_str(), -1, nullptr);
+	};
+	std::string master = "#EXTM3U\n";
+	const std::string header = "WEBVTT\nX-TIMESTAMP-MAP=LOCAL:00:00:00.000,MPEGTS:126000\n\n";
+	for (const auto &lang : langs) {
+		master += "#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID=\"vtt\",NAME=\"Track " + lang + "\",LANGUAGE=\"" + lang +
+							"\",DEFAULT=NO,AUTOSELECT=YES,URI=\"" + lang + ".m3u8\"\n";
+		const auto first = "00:00:01.000 --> 00:00:09.000\n" + lang + "\n\n";
+		const auto last = "00:00:10.000 --> 00:00:19.000\n" + lang + " later\n\n";
+		const auto segments = split ? "10\n#EXTINF:10,\n" + lang + ".vtt\n#EXTINF:10,\n" + lang + "-2.vtt"
+																: "600\n#EXTINF:20,\n" + lang + ".vtt";
+		REQUIRE(write(lang + ".m3u8", "#EXTM3U\n#EXT-X-TARGETDURATION:" + segments + "\n#EXT-X-ENDLIST\n"));
+		REQUIRE(write(lang + ".vtt", header + first + (split ? "" : last)));
+		if (split) REQUIRE(write(lang + "-2.vtt", header + last));
+	}
+	REQUIRE(write("subs.m3u8", master + "#EXT-X-STREAM-INF:BANDWIDTH=800000,CODECS=\"avc1.42e01e,mp4a.40.2\","
+																			"SUBTITLES=\"vtt\"\nrus.m3u8\n"));
+	HttpServer server;
+	REQUIRE(server.port > 0);
+	Session s;
+	Player::Selection selection;
+	if (split) selection.subPrimary = "emb:2";
+	s.player.prepare("http://127.0.0.1:" + std::to_string(server.port) + "/subs.m3u8", {}, 0, 0, {}, selection);
+	REQUIRE(s.rec->waitFor([](const Player::Snapshot &v) { return playing(v) && v.positionMs >= 2500; }, 10s));
+	const auto tracks = s.rec->last().subTracks;
+	REQUIRE(tracks.size() == langs.size());
+	const auto check = [&](int a, int b, bool later) {
+		const auto ready = [&](int index, uint64_t pos) {
+			const auto slice = s.player.readCues(tracks[index].id, 0, 0);
+			const auto text = langs[index] + (later ? " later" : "");
+			return std::ranges::any_of(
+					slice.cues, [&](const auto &cue) { return cue.text == text && cue.startMs <= pos && pos < cue.endMs; });
+		};
+		const size_t from = s.rec->count();
+		const auto pos = s.rec->last().positionMs;
+		const std::string second = b < 0 ? "" : tracks[b].id;
+		if (!split || a != 2) s.player.setSubtitleStreams(tracks[a].id, second);
+		CHECK(s.rec->waitFor(
+				[&](const Player::Snapshot &v) {
+					return playing(v) && v.subtitleError.empty() && v.subTrack == tracks[a].id && v.subTrack2 == second &&
+								 v.positionMs > pos && ready(a, v.positionMs) && (b < 0 || ready(b, v.positionMs));
+				},
+				3s, from));
+	};
+	const int paused = pauses.load();
+	if (split) check(2, -1, false);
+	else check(0, 1, false);
+	for (size_t i = 0; i < tracks.size(); ++i) {
+		const auto slice = s.player.readCues(tracks[i].id, 0, 0);
+		std::fprintf(stderr, "%s %s %s fetched=%d cues=%zu\n", tracks[i].id.c_str(), tracks[i].name.c_str(),
+								 tracks[i].lang.c_str(), server.requested("/" + langs[i] + ".vtt", 0, 0ms), slice.cues.size());
+		for (const auto &cue : slice.cues) std::fprintf(stderr, "%s %lu-%lu\n", cue.text.c_str(), cue.startMs, cue.endMs);
+		CHECK(tracks[i].lang == langs[i]);
+	}
+	check(3, 4, false);
+	CHECK(pauses.load() == paused);
+	s.player.seekTo(12'000);
+	REQUIRE(s.rec->waitFor([](const Player::Snapshot &v) { return playing(v) && v.positionMs >= 12'500; }, 5s));
+	check(1, 0, true);
+	for (const auto &t : tracks) {
+		const auto slice = s.player.readCues(t.id, 0, 0);
+		for (const auto &cue : slice.cues)
+			std::fprintf(stderr, "seek %s %lu-%lu\n", cue.text.c_str(), cue.startMs, cue.endMs);
+	}
+}
+
+TEST(hls_subtitle_renditions) { hlsSubtitles(false); }
+
+TEST(hls_subtitle_segments) { hlsSubtitles(true); }
+
+TEST(hls_mixed_codecs) {
+	if (!haveHlsFfmpeg()) return;
+	REQUIRE(makeHlsFixture());
+	const std::string hls = " -f hls -hls_time 1 -hls_playlist_type vod ";
+	const std::string cmd =
+			"ffmpeg -nostdin -loglevel error -y -i " + HLS + "/playlist.m3u8 -f lavfi -i sine=440 -map 0:v -c:v copy" + hls +
+			HLS + "/avc.m3u8 -map 0:v -c:v libvpx-vp9 -deadline realtime -cpu-used 8 -g 10" + hls +
+			"-hls_segment_type fmp4 -hls_fmp4_init_filename vp-init.mp4 " + HLS + "/vp.m3u8 -map 1:a -t " +
+			std::to_string(HLS_DURATION_MS / 1000) + " -c:a aac" + hls + HLS + "/tone.m3u8";
+	gint status = 0;
+	REQUIRE(g_spawn_command_line_sync(cmd.c_str(), nullptr, nullptr, &status, nullptr) && status == 0);
+	REQUIRE(g_file_set_contents(
+			(HLS + "/mixed.m3u8").c_str(),
+			"#EXTM3U\n"
+			"#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",NAME=\"English\",LANGUAGE=\"eng\",DEFAULT=YES,URI=\"a/tone.m3u8\"\n"
+			"#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"b\",NAME=\"German\",LANGUAGE=\"ger\",DEFAULT=YES,URI=\"b/tone.m3u8\"\n"
+			"#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360,CODECS=\"vp9,mp4a.40.2\",AUDIO=\"b\"\nlo/vp.m3u8\n"
+			"#EXT-X-STREAM-INF:BANDWIDTH=2000000,RESOLUTION=1280x720,CODECS=\"vp09.00.10.08,mp4a.40.2\",AUDIO=\"b\"\nhi/"
+			"vp.m3u8\n"
+			"#EXT-X-STREAM-INF:BANDWIDTH=2500000,RESOLUTION=1280x720,FRAME-RATE=1,CODECS=\"vp09.00.10.08,mp4a.40.2\","
+			"AUDIO=\"b\"\nslow/vp.m3u8\n"
+			"#EXT-X-STREAM-INF:BANDWIDTH=4000000,RESOLUTION=1920x1080,CODECS=\"avc1.42e01e,mp4a.40.2\",AUDIO=\"a\"\nlo/"
+			"avc.m3u8\n"
+			"#EXT-X-STREAM-INF:BANDWIDTH=8000000,RESOLUTION=3840x2160,CODECS=\"avc1.42e01e,mp4a.40.2\",AUDIO=\"a\"\nhi/"
+			"avc.m3u8\n",
+			-1, nullptr));
+	HttpServer server;
+	REQUIRE(server.port > 0);
+	const auto uri = "http://127.0.0.1:" + std::to_string(server.port) + "/mixed.m3u8";
+	{
+		Session s;
+		s.player.setMaxVideoSize(1280, 720);
+		s.player.prepare(uri, {}, 0);
+		CHECK(s.rec->waitFor(playing, 15s));
+		const auto v = s.rec->last();
+		const std::vector<std::string> vp{"Auto", "720p (2.0 Mbps)", "360p (0.8 Mbps)"};
+		CHECK(v.videoTracks == vp);
+		CHECK(v.audioTracks.size() == 1);
+		CHECK(server.requested("/b/tone", 0, 0ms));
+		CHECK(!server.requested("/a/tone", 0, 0ms));
+		CHECK(!server.requested("/slow/", 0, 0ms));
+	}
+	const auto start = server.count();
+	Session s;
+	s.player.prepare(uri, {}, 0);
+	REQUIRE(s.rec->waitFor(playing, 15s));
+	const auto v = s.rec->last();
+	const std::vector<std::string> avc{"Auto", "2160p (8.0 Mbps)", "1080p (4.0 Mbps)"};
+	CHECK(v.videoTracks == avc);
+	CHECK(v.audioTracks.size() == 1);
+	CHECK(server.requested("/a/tone", start, 0ms));
+	CHECK(!server.requested("/b/tone", start, 0ms));
+	REQUIRE(v.videoTracks.size() >= 3);
+	for (int index : {1, static_cast<int>(v.videoTracks.size()) - 1}) {
+		const auto from = index == 1 ? start : server.count();
+		s.player.setVideoStream(index);
+		REQUIRE(server.requested(index == 1 ? "/hi/avc" : "/lo/", from, 15s));
+		const auto pos = s.rec->last().positionMs;
+		CHECK(s.rec->waitFor(
+				[&](const Player::Snapshot &p) { return playing(p) && p.videoTrack == index && p.positionMs > pos + 1000; },
+				5s));
+		CHECK(s.rec->last().error.empty());
+	}
 }
 
 // Patch 0015's variant list through souphttpsrc ! hlsdemux2; a pick pins its bitrate without a reload.
@@ -917,6 +1062,20 @@ TEST(hls_variants) {
 	CHECK(last.videoTrack == 3);
 	CHECK(last.videoTracks == variants);
 	CHECK(nullTransitions.load() == nulls);
+}
+
+// Patch 0030: no boundary to snap to past the middle of the last segment, no segment at the end.
+TEST(hls_seek_to_end) {
+	REQUIRE(makeHlsFixture());
+	HttpServer server;
+	REQUIRE(server.port > 0);
+	for (const int64_t left : {200, 0}) {
+		Session s;
+		s.player.prepare("http://127.0.0.1:" + std::to_string(server.port) + "/master.m3u8", {}, 0);
+		REQUIRE(s.rec->waitFor([](const Player::Snapshot &v) { return playing(v) && v.durationMs > 0; }, 15s));
+		s.player.seekTo(s.rec->last().durationMs - left, false);
+		CHECK(s.rec->waitFor([](const Player::Snapshot &v) { return v.status == Status::Ended; }, 10s));
+	}
 }
 
 // Patch 0016's max-video-width/height caps adaptive HLS selection from segment 0; an explicit pin overrides it.
@@ -1372,12 +1531,7 @@ TEST(cast_passes_matroska_through) {
 
 // As hls_audio_on_first_collection: the picked rendition is cast, by a new pipeline and by the reused probed one.
 void castHlsAudio(int64_t startMs) {
-	gchar *ffmpeg = g_find_program_in_path("ffmpeg");
-	if (!ffmpeg) {
-		std::fprintf(stderr, "Skipping the HLS audio cast: ffmpeg not found\n");
-		return;
-	}
-	g_free(ffmpeg);
+	if (!haveHlsFfmpeg()) return;
 	REQUIRE(makeHlsAudioFixture());
 	HttpServer server;
 	REQUIRE(server.port > 0);
@@ -1465,5 +1619,6 @@ int main() {
 	fermata_platform_init_gstreamer(); // the players' runtime init calls it again: gst_init is then a no-op
 	// Kept for the process lifetime: the hook holds it.
 	g_object_new(null_tracer_get_type(), nullptr);
+	std::erase_if(test::cases(), [](const auto &c) { return !g_str_has_prefix(c.name, "hls_subtitle"); });
 	return test::run();
 }

@@ -1,6 +1,7 @@
 package me.aap.fermata.api
 
 import io.ktor.http.Url
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -63,11 +64,14 @@ class AppControl(
 		scope.launch {
 			combine(playback.current, playback.kind, ::Pair)
 				.distinctUntilChangedBy { (m, k) -> m?.id to k }
-				.collect { (m, k) -> m?.let { showPlayer(it, k) } }
+				.collect { (m, k) -> if (m != null && playback.current.value === m) showPlayer(m, k) }
 		}
 		scope.launch { playback.reopened.collect { showPlayer(it, playback.kind.value, focus = true) } }
 		// Auto-advance precedes ended: the last track finished.
 		scope.launch { playback.ended.filter { it }.collect { stop() } }
+		scope.launch(start = CoroutineStart.UNDISPATCHED) {
+			playback.failures.collect { if (it.opening && playback.current.value === it.media) stop() }
+		}
 		scope.launch {
 			playback.state
 				.map { it.status }

@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Fri, 1 Jan 2027 00:00:00 +0000
+Subject: [PATCH] hlsdemux2: seek past the last segment boundary
+
+A snap-nearest seek past the middle of the last segment, and any seek to the
+end, found no segment. The snap seek failed after the demuxer had stopped its
+streams and flushed the pipeline, so playback hung without EOS. Seek to the
+target in the last segment instead.
+---
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.c b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.c
+index 9a26a18..61afa31 100644
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.c
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.c
+@@ -1304,7 +1304,7 @@ gst_hls_media_playlist_seek (GstHLSMediaPlaylist * playlist, gboolean forward,
+       (flags & GST_SEEK_FLAG_SNAP_AFTER) == GST_SEEK_FLAG_SNAP_AFTER;
+   gboolean want_keyunit = (flags & GST_SEEK_FLAG_KEY_UNIT);
+   guint idx;
+-  GstM3U8MediaSegment *res = NULL;
++  GstM3U8MediaSegment *res = NULL, *last = NULL;
+   guint res_part_idx = 0;
+   GstClockTime partial_window_start = GST_CLOCK_TIME_NONE;
+ 
+@@ -1422,6 +1422,14 @@ gst_hls_media_playlist_seek (GstHLSMediaPlaylist * playlist, gboolean forward,
+       res = cand;
+       goto out;
+     }
++    last = cand;
++  }
++
++  /* No segment boundary to snap to after the last one, no segment after the end:
++   * seek to the target in the last segment, clamped to its end */
++  if (last && ts >= last->stream_time) {
++    res = last;
++    snap_nearest = snap_after = FALSE;
+   }
+ 
+ out:

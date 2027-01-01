@@ -16,6 +16,14 @@ import me.aap.fermata.media.encodeId
 @Serializable
 data class WebSubtitle(val url: String, val lang: String = "", val label: String? = null)
 
+@Serializable
+data class WebSkip(
+	@Serializable(MsSerializer::class)
+	val startMs: Long,
+	@Serializable(MsSerializer::class)
+	val endMs: Long
+)
+
 /**
  * The JS `Media` of `player.play`, `media.provide`, `search.provide`, `home.set` and `download`; [webMedia] validates it.
  * [id] is unique within the addon, the same media of all of them, see [mediaId]; [kind] is `folder`, `video` or `audio`;
@@ -38,6 +46,7 @@ data class WebMedia(
 	val url: String? = null,
 	val headers: Map<String, String> = emptyMap(),
 	val subtitles: List<WebSubtitle> = emptyList(),
+	val skip: List<WebSkip> = emptyList(),
 	/** Epoch ms a live programme ends at; 0 if unknown. */
 	@Serializable(MsSerializer::class)
 	val endMs: Long = 0,
@@ -76,6 +85,7 @@ fun webMedia(e: JsonElement): WebMedia {
 	require(m.kind in kinds) { "Invalid media kind: ${m.kind}" }
 	require(m.url == null || isMediaUrl(m.url)) { "Unsupported media url: ${m.url}" }
 	require(m.subtitles.all { isMediaUrl(it.url) }) { "Unsupported subtitle url" }
+	require(m.skip.size <= MAX_SKIPS && m.skip.all { it.startMs >= 0 && it.startMs < it.endMs }) { "Invalid skip ranges" }
 	require(
 		m.headers.size <= MAX_HEADERS &&
 			m.headers.all { (k, v) -> headerName.matches(k) && v.length <= MAX_URL && v.none { it < ' ' } }
@@ -109,6 +119,7 @@ private val mediaJson =
 private val kinds = setOf("folder", "video", "audio")
 private val headerName = Regex("[!#$%&'*+.^_`|~0-9A-Za-z-]+")
 private const val MAX_HEADERS = 32
+private const val MAX_SKIPS = 1000
 internal const val MAX_ID = 512
 internal const val MAX_TITLE = 200
 internal const val MAX_DESCRIPTION = 1000

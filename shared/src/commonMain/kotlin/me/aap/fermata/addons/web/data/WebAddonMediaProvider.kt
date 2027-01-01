@@ -44,7 +44,7 @@ import me.aap.fermata.media.decodeId
  * The JS handlers (`Media` partial: any of its fields, `id` and `title` default to the item's):
  * - `children(parentId | null)`: `Media[]`; `item(id)`: `Media | null`, with the id of its folder as `parent`, if any, so that a
  *   media found by its id plays its siblings next; `search(query)`: `Media[]`. Each handler gets the options `{ signal }` last.
- * - `resolve(id)`: `{ url, headers?, subtitles? }` (a partial `Media`), called on play if the media has no `url`.
+ * - `resolve(id)`: `{ url, headers?, subtitles?, skip? }` (a partial `Media`), called on play if the media has no `url`.
  * - `epg(id, timeMs)`: `{ window?, start?, end?, title? } | null`: `window` is the archive length in ms, 0 or absent = none;
  *   `start`, `end` (epoch ms) and `title` are the programme at `timeMs`, if any. The window is of `epg(id, now)`.
  * - `archive(id, startMs)`: `{ url, start, end }`: the archive stream starting at `start` (epoch ms) <= `startMs`, ending at `end`.
@@ -279,6 +279,13 @@ class WebAddonMediaProvider(
 		override suspend fun headers() = resolve().headers
 
 		override suspend fun subtitles() = resolve().subtitleFiles
+
+		override suspend fun skips(): List<LongRange> {
+			if (live || media.archived) return emptyList()
+			val m = resolve()
+			if (m.live || m.archived) return emptyList()
+			return m.skip.map { it.startMs..it.endMs }.sortedBy { it.first }
+		}
 	}
 
 	private inner class ArchivedItem(media: WebMedia, parent: Browsable) :

@@ -2,11 +2,14 @@ package me.aap.fermata.addons.web
 
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.text.intl.Locale
+import fermata.shared.generated.resources.Res
+import fermata.shared.generated.resources.video_error
 import io.ktor.http.encodeURLParameter
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -80,6 +83,7 @@ import me.aap.fermata.player.Player
 import me.aap.fermata.web.WebDialog
 import me.aap.fermata.web.WebSession
 import me.aap.fermata.web.guardedScript
+import org.jetbrains.compose.resources.getString
 
 /**
  * The pages of a started [WebAddon] and their JS API: the screen page ([visibleKind]), created on its first show and kept until
@@ -219,6 +223,20 @@ internal class WebAddonHost(val addon: WebAddon, private val ctx: AddonContext) 
 		}
 		ctx.prefs.get(BG_EVENTS) { it.split(',') }?.let(bgKeys::addAll)
 		last?.let { p -> p.key?.let { media.page(it, p.title ?: it) } }
+		ctx.launch(Dispatchers.Main, start = CoroutineStart.UNDISPATCHED) {
+			ctx.playback.failures.collect { failure ->
+				val p = failure.media as? WebPlayable ?: return@collect
+				if (p.provider !== media) return@collect
+				event(
+					"error",
+					buildJsonObject {
+						put("id", p.media.id)
+						put("data", p.media.data ?: JsonNull)
+					}
+				)
+				if (failure.opening) notice.value = Notice("${getString(Res.string.video_error)}: ${p.media.title}", true)
+			}
+		}
 		ctx.launch(Dispatchers.Main) {
 			var prev: WebPlayable? = null
 			var duration = 0L
@@ -317,7 +335,7 @@ internal class WebAddonHost(val addon: WebAddon, private val ctx: AddonContext) 
 	 * starting the background if stopped; any thread. The handlers are registered by `fermata.media.provide` (`media`:
 	 * `children(parentId | null)`, `item(id)`, `resolve(id)`, `epg(id, timeMs)`, `archive(id, startMs)`), `search.provide`
 	 * (`search.query(query)`), `home.onRefresh` (`home.refresh()`), `tools.handle` (`tools.<name>(args)`), `runtime.handle`
-	 * (`runtime.<name>(...)`) and `player.on` (`player.progress|stopped(event)`). Every handler gets the options
+	 * (`runtime.<name>(...)`) and `player.on` (`player.progress|stopped|error(event)`). Every handler gets the options
 	 * `{ signal, context? }` as its last argument, after all of [args]; `context` is the kind of the calling page of a `runtime` call.
 	 * A call waits for a handler registered later, for at most [RPC_TIMEOUT], or until the background scripts have run without it.
 	 * Throws [ApiException] on a JS error, no handler, the timeout, or the stop of the addon.
@@ -538,6 +556,7 @@ internal class WebAddonHost(val addon: WebAddon, private val ctx: AddonContext) 
 							"storage",
 							"fetch",
 							"player",
+							"skip",
 							"library",
 							"download",
 							"home",
@@ -713,7 +732,7 @@ internal class WebAddonHost(val addon: WebAddon, private val ctx: AddonContext) 
 			}
 
 			"player" -> {
-				this == BACKGROUND && (name == "progress" || name == "stopped")
+				this == BACKGROUND && (name == "progress" || name == "stopped" || name == "error")
 			}
 
 			else -> {

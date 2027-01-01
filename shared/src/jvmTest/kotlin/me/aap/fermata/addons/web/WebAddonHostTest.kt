@@ -43,6 +43,7 @@ import kotlinx.serialization.json.put
 import me.aap.fermata.addon.AddonContext
 import me.aap.fermata.addon.AddonManager
 import me.aap.fermata.addons.web.data.WebAddonFiles
+import me.aap.fermata.addons.web.data.WebMedia
 import me.aap.fermata.addons.web.data.WebPlayable
 import me.aap.fermata.addons.web.data.isMediaUrl
 import me.aap.fermata.addons.web.data.parseManifest
@@ -59,6 +60,7 @@ import me.aap.fermata.media.MediaLib
 import me.aap.fermata.media.Playable
 import me.aap.fermata.nav.Route
 import me.aap.fermata.playback.PlaybackService
+import me.aap.fermata.player.PlayerError
 import me.aap.fermata.player.PlayerFactory
 import me.aap.fermata.test.FakePlayer
 import me.aap.fermata.test.installTestPlatform
@@ -305,6 +307,42 @@ class WebAddonHostTest {
 		}
 		assertFailsWith<IllegalArgumentException> {
 			webMedia(Json.parseToJsonElement("""{"id":"1","title":"T","subtitles":[{"url":"file:///a.vtt"}]}"""))
+		}
+	}
+
+	@Test
+	fun skipRangesValidated() {
+		val parse = { ranges: String -> webMedia(Json.parseToJsonElement("""{"id":"1","title":"T","skip":[$ranges]}""")) }
+		val range = { start: Int, end: Int -> """{"startMs":$start,"endMs":$end}""" }
+		val limit = List(1000) { range(it, it + 1) }.joinToString(",")
+		assertEquals(1000, parse(limit).skip.size)
+		listOf(range(-1, 1), range(1, 1), range(2, 1), "$limit,${range(1000, 1001)}").forEach {
+			assertFailsWith<IllegalArgumentException> { parse(it) }
+		}
+	}
+
+	@Test
+	fun resolvedSkips() = runTest {
+		val h = host(site)
+		val item = h.media.play(listOf(WebMedia("a", "A")), 0)
+		val ranges = async(start = CoroutineStart.UNDISPATCHED) { item.skips() }
+		val bg = sessions.single()
+		bg.call("rpc.ready", JsonPrimitive("media.resolve"))
+		val result = Json.parseToJsonElement(
+			"""{"url":"https://x/a","skip":[{"startMs":50.8,"endMs":90.2},{"startMs":0,"endMs":20}]}"""
+		)
+		bg.call("rpc.result", bg.lastCall().getValue("id"), result, JsonNull)
+		assertEquals(listOf(0L..20L, 50L..90L), ranges.await())
+		assertEquals("https://x/a", item.url())
+		val m = webMedia(JsonObject(stream("b") + result.jsonObject))
+		listOf(m.copy(live = true), m.copy(archived = true)).forEach {
+			assertTrue(h.media.play(listOf(it), 0).skips().isEmpty())
+		}
+		h.session()
+		host(app).session()
+		sessions.forEach {
+			val features = it.scripts.single().substringAfter("\"features\":[").substringBefore(']')
+			assertContains(features, "\"skip\"")
 		}
 	}
 
@@ -607,6 +645,37 @@ class WebAddonHostTest {
 				put("value", 30_000)
 			}
 		assertContains(s2.events("player.command"), seek)
+	}
+
+	@Test
+	fun failedPlaybackOnlyReportsLocalIdAndDataToOwner() = runTest {
+		val h = host(site)
+		val s = h.session() as FakeSession
+		val other = host(app)
+		val foreign = other.session() as FakeSession
+		val signed = "https://cdn.example.com/video?signature=secret"
+		val m = WebMedia("a", "Blocked video", data = JsonPrimitive(42))
+		playback.play(h.media.play(listOf(m), 0))
+		val bg = sessions.single { it.headless }
+		bg.call("rpc.ready", JsonPrimitive("media.resolve"))
+		assertEquals(JsonNull, bg.call("rpc.ready", JsonPrimitive("player.error"))["result"])
+		bg.call("rpc.result", bg.lastCall().getValue("id"), JsonNull, JsonPrimitive("Blocked: $signed"))
+		val expected = Json.parseToJsonElement("""{"id":"a","data":42}""")
+		assertEquals(expected, s.events("player.error").single())
+		assertEquals(JsonPrimitive("player.error"), bg.lastCall()["key"])
+		assertEquals(JsonArray(listOf(expected)), bg.lastCall()["args"])
+		val notice = assertNotNull(h.notice.value)
+		assertTrue(notice.error)
+		assertContains(notice.text, m.title)
+		assertFalse(signed in notice.text)
+		assertTrue(foreign.events("player.error").isEmpty())
+		assertNull(other.notice.value)
+
+		playback.play(other.media.play(listOf(m.copy(url = signed, data = null)), 0))
+		(playback.player as FakePlayer).fail(PlayerError(PlayerError.Domain.Source, message = signed))
+		assertEquals(Json.parseToJsonElement("""{"id":"a","data":null}"""), foreign.events("player.error").single())
+		assertNull(other.notice.value)
+		assertEquals(1, s.events("player.error").size)
 	}
 
 	@Test

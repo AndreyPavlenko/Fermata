@@ -769,11 +769,17 @@ struct CastPipeline::Impl : std::enable_shared_from_this<CastPipeline::Impl> {
 		if (g_str_equal(type, "souphttpsrc")) {
 			fermata_set_http_headers(element, impl->headers);
 		} else if (g_str_equal(type, "hlsdemux2") || g_str_equal(type, "dashdemux2")) {
-			if (g_str_equal(type, "hlsdemux2")) impl->hls.store(true);
+			const auto set = [element](const char *name, auto v) {
+				if (g_object_class_find_property(G_OBJECT_GET_CLASS(element), name)) g_object_set(element, name, v, nullptr);
+			};
+			if (g_str_equal(type, "hlsdemux2")) {
+				impl->hls.store(true);
+				set("single-video-codec", TRUE);
+			}
 			// The best representation the receiver takes; ABR may drop later.
 			const guint h = impl->formats.uhd ? 2160u : static_cast<guint>(std::max(0, impl->formats.maxHeight));
-			for (const auto &[name, v] : {std::pair{"start-bitrate", G_MAXUINT}, std::pair{"max-video-height", h}})
-				if (g_object_class_find_property(G_OBJECT_GET_CLASS(element), name)) g_object_set(element, name, v, nullptr);
+			set("start-bitrate", G_MAXUINT);
+			set("max-video-height", h);
 		} else if (g_str_equal(type, "matroskademux")) {
 			impl->matroska.store(true);
 		} else if (g_str_equal(type, "subparse")) {

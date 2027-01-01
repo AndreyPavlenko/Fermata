@@ -1748,7 +1748,8 @@ struct Player::Impl : std::enable_shared_from_this<Player::Impl> {
 			// After a reload playbin picks defaults; restore the user's choice.
 			// For a single input decodebin3 picks the first audio even when a later one is flagged SELECT.
 			const bool restore = std::exchange(reselect, false);
-			if (restore || (initial && (cur.videoTrack != 0 || defaultAudio > 0))) {
+			const bool hlsText = hls.load() && !subtitleStreamIds.empty();
+			if (restore || (initial && (cur.videoTrack != 0 || defaultAudio > 0 || hlsText))) {
 				const int video = videoStream();
 				int audio = restore ? cur.audioTrack : defaultAudio;
 				if (audio >= 0 && audioStreamIds.empty()) audio = -1;
@@ -1875,7 +1876,7 @@ struct Player::Impl : std::enable_shared_from_this<Player::Impl> {
 
 	// Any thread. The pinned variant (HLS), else up to the cap; unpinned, starts at the highest allowed.
 	void limitVariants(GstElement *demux) const {
-		const auto set = [demux](const char *name, guint v) {
+		const auto set = [demux](const char *name, auto v) {
 			if (g_object_class_find_property(G_OBJECT_GET_CLASS(demux), name)) g_object_set(demux, name, v, nullptr);
 		};
 		const bool isHls = hls.load();
@@ -1883,7 +1884,10 @@ struct Player::Impl : std::enable_shared_from_this<Player::Impl> {
 		const guint cap = maxBitrate.load();
 		const guint max = pin ? pin : cap;
 		set("start-bitrate", max ? max : G_MAXUINT);
-		if (isHls) set("min-bitrate", pin);
+		if (isHls) {
+			set("single-video-codec", TRUE);
+			set("min-bitrate", pin);
+		}
 		set("max-bitrate", max);
 		set("max-video-width", pin ? 0 : maxVideoWidth.load());
 		set("max-video-height", pin ? 0 : maxVideoHeight.load());
@@ -2048,7 +2052,13 @@ struct Player::Impl : std::enable_shared_from_this<Player::Impl> {
 			gchar *codec = nullptr;
 			gchar *title = nullptr;
 			if (tags) {
-				gst_tag_list_get_string(tags, GST_TAG_LANGUAGE_CODE, &lang);
+				if (!gst_tag_list_get_string(tags, GST_TAG_LANGUAGE_CODE, &lang) && isHls)
+					gst_tag_list_get_string(tags, GST_TAG_LANGUAGE_NAME, &lang);
+				if (isHls && type & GST_STREAM_TYPE_TEXT) {
+					gchar *str = gst_tag_list_to_string(tags);
+					g_printerr("%s %s\n", sid, str);
+					g_free(str);
+				}
 				gst_tag_list_get_string(tags, GST_TAG_AUDIO_CODEC, &codec);
 				gst_tag_list_get_string(tags, GST_TAG_TITLE, &title);
 				gst_tag_list_unref(tags);

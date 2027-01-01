@@ -204,8 +204,8 @@ internal fun apiPrelude(kind: ContextKind, info: JsonObject) = """
 			storage,
 			fetch,
 			player: bg
-				? { play, on: (e, cb) => listen('player.' + oneOf(e, ['progress', 'stopped']), cb) }
-				: { play, attach, report, on: (e, cb) => f.on('player.' + oneOf(e, ['command', 'progress', 'stopped']), fn(cb)) },
+				? { play, on: (e, cb) => listen('player.' + oneOf(e, ['progress', 'stopped', 'error']), cb) }
+				: { play, attach, report, on: (e, cb) => f.on('player.' + oneOf(e, ['command', 'progress', 'stopped', 'error']), fn(cb)) },
 			library: { position: id => call('library.position', String(id)), recent: () => call('library.recent') },
 			download: bg ? { start: m => call('download.start', m) } : {
 				start: m => call('download.start', m),

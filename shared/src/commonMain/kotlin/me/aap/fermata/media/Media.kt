@@ -69,6 +69,9 @@ interface Playable : Media {
 	/** External subtitle tracks, selectable along with the embedded ones. */
 	suspend fun subtitles(): List<SubtitleFile> = emptyList()
 
+	/** Ranges in ms, sorted by start, jumped over once per opening. */
+	suspend fun skips(): List<LongRange> = emptyList()
+
 	/** Live media has no position, only the last played state is persisted. */
 	val live: Boolean get() = false
 

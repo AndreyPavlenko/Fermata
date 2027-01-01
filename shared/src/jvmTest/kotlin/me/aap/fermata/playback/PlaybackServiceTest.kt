@@ -14,13 +14,17 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -39,6 +43,7 @@ import me.aap.fermata.media.MediaKind
 import me.aap.fermata.media.MediaLib
 import me.aap.fermata.media.MediaPrefs
 import me.aap.fermata.media.MediaProvider
+import me.aap.fermata.media.Playable
 import me.aap.fermata.media.Segment
 import me.aap.fermata.media.Span
 import me.aap.fermata.media.SubtitleFile
@@ -274,13 +279,18 @@ class PlaybackServiceTest {
 		override suspend fun meta(m: Media): MediaMeta? = null
 	}
 
-	private class SavedMedia(override val name: String, private val subs: List<SubtitleFile> = emptyList()) :
-		me.aap.fermata.media.Playable {
+	private class SavedMedia(
+		override val name: String,
+		private val subs: List<SubtitleFile> = emptyList(),
+		private val ranges: List<LongRange> = emptyList()
+	) : Playable {
 		override val parent: Browsable get() = Saved
 
 		override suspend fun url() = "file:///$name"
 
 		override suspend fun subtitles() = subs
+
+		override suspend fun skips() = ranges
 	}
 
 	private val translations = mutableListOf<List<String>>()
@@ -1262,10 +1272,55 @@ class PlaybackServiceTest {
 		assertEquals("file:///b.mp3", player.opened.last())
 	}
 
+	private fun TestScope.failures(service: PlaybackService) = mutableListOf<PlaybackFailure>().also { list ->
+		backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { service.failures.collect { list += it } }
+	}
+
+	@Test
+	fun replacedOpeningDoesNotReportFailure() = runTest(dispatcher) {
+		val service = PlaybackService(PlayerFactory { FakePlayer() }).also(services::add)
+		val failures = failures(service)
+		val next = SlowMedia("same.mp4")
+		val first = object : Playable by next {
+			override suspend fun url(): String = withContext(NonCancellable) {
+				delay(500)
+				error("replaced")
+			}
+		}
+		service.play(first)
+		runCurrent()
+		service.play(next)
+		advanceUntilIdle()
+		assertSame(next, service.current.value)
+		assertTrue(failures.isEmpty())
+	}
+
+	@Test
+	fun latestOpeningFailureWins() = runTest(dispatcher) {
+		Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+		val service = PlaybackService(PlayerFactory { FakePlayer() }).also(services::add)
+		val failures = mutableListOf<PlaybackFailure>()
+		backgroundScope.launch { service.failures.collect { failures += it } }
+		runCurrent()
+		// Both openings fail before the collector runs again.
+		val first = object : Playable by SavedMedia("first.mp4") {
+			override suspend fun headers(): Map<String, String> = error("headers")
+		}
+		val last = object : Playable by SavedMedia("last.mp4") {
+			override suspend fun skips(): List<LongRange> = error("ranges")
+		}
+		service.play(first)
+		service.play(last)
+		runCurrent()
+		assertSame(last, failures.single().media)
+		assertTrue(failures.single().opening)
+	}
+
 	@Test
 	fun errorsRetriedOnceAndManualRetryResumes() = runTest(dispatcher) {
 		val player = FakePlayer()
 		val service = PlaybackService(PlayerFactory { player }).also(services::add)
+		val failures = failures(service)
 		service.open("http://host/v.mp4", 12_000)
 		runCurrent()
 		// Failed before reaching the start: reopened there, never stopped and seeked.
@@ -1273,12 +1328,15 @@ class PlaybackServiceTest {
 		runCurrent()
 		assertEquals(listOf("open", "open"), player.events)
 		assertEquals(12_000L, player.items.last().startMs)
+		assertTrue(failures.isEmpty())
 		// Retried once: the next error stays.
 		player.fail()
 		runCurrent()
 		assertEquals(2, player.items.size)
 		assertEquals(Player.State.Status.Error, service.state.value.status)
 		assertEquals("failed", service.state.value.error)
+		assertSame(service.current.value, failures.single().media)
+		assertFalse(failures.single().opening)
 
 		// Played on, an unrecoverable error stays; retry resumes at the position.
 		service.retry()
@@ -1287,6 +1345,7 @@ class PlaybackServiceTest {
 		player.fail(PlayerError(PlayerError.Domain.Source, message = "gone"))
 		runCurrent()
 		assertEquals(3, player.items.size)
+		assertEquals(2, failures.size)
 		service.retry()
 		assertEquals(30_000L, player.items.last().startMs)
 		assertEquals(emptyList(), player.seeks)
@@ -1296,18 +1355,122 @@ class PlaybackServiceTest {
 	fun undecodableMediaSkipped() = runTest(dispatcher) {
 		val player = FakePlayer()
 		val service = PlaybackService(PlayerFactory { player }).also(services::add)
+		val failures = failures(service)
 		val codec = PlayerError(PlayerError.Domain.Codec, message = "no decoder")
 		service.play(Dir.tracks[0])
 		advanceUntilIdle()
 		player.fail(codec)
 		advanceUntilIdle()
 		assertEquals("file:///b.mp3", player.opened.last())
+		assertTrue(failures.isEmpty())
+		// Retrying the same item supersedes its pending codec failure.
+		player.fail(codec)
+		runCurrent()
+		service.retry()
+		advanceUntilIdle()
+		assertTrue(failures.isEmpty())
 		// The last one stays failed, never ended.
 		player.fail(codec)
 		advanceUntilIdle()
-		assertEquals(2, player.items.size)
+		assertEquals(3, player.items.size)
+		assertSame(Dir.tracks.last(), failures.single().media)
+		assertFalse(failures.single().opening)
 		assertEquals(false, service.ended.value)
 		assertEquals(Player.State.Status.Error, service.state.value.status)
+	}
+
+	@Test
+	fun skipsOncePerOpening() = runTest(dispatcher) {
+		val player = FakePlayer()
+		val service = PlaybackService(PlayerFactory { player }).also(services::add)
+		val media = SavedMedia("skip.mp4", ranges = listOf(1_000L..3_000L, 5_000L..9_000L))
+		service.play(media, 1_500)
+		runCurrent()
+		player.play()
+		runCurrent()
+		assertEquals(listOf(3_000L), player.seeks)
+		service.seekTo(1_000)
+		runCurrent()
+		assertEquals(listOf(3_000L, 1_000L), player.seeks)
+
+		player.pause()
+		player.state.value = player.state.value.copy(positionMs = 5_500, durationMs = 8_000)
+		advanceTimeBy(5_000)
+		assertEquals(2, player.seeks.size)
+		player.play()
+		runCurrent()
+		assertEquals(listOf(3_000L, 1_000L, 8_000L), player.seeks)
+		service.stop()
+		service.play(media, 1_000)
+		runCurrent()
+		player.play()
+		runCurrent()
+		assertEquals(listOf(3_000L, 1_000L, 8_000L, 3_000L), player.seeks)
+		service.stop()
+	}
+
+	@OptIn(ExperimentalForInheritanceCoroutinesApi::class)
+	@Test
+	fun skipTimerUsesFractionalSpeed() = runTest(dispatcher) {
+		val player = FakePlayer()
+		// Position advances between state emissions, as on a player supporting extrapolation.
+		val timed = object : Player by player {
+			override val state = object : StateFlow<Player.State> by player.state {
+				override val value: Player.State
+					get() = player.state.value.run { copy(positionMs = (testScheduler.currentTime * speed).toLong()) }
+			}
+		}
+		val service = PlaybackService(PlayerFactory { timed }).also(services::add)
+		service.play(SavedMedia("speed.mp4", ranges = listOf(1_000L..2_000L)), 0)
+		runCurrent()
+		player.setSpeed(1.5f)
+		player.play()
+		advanceTimeBy(667)
+		assertTrue(player.seeks.isEmpty())
+		runCurrent()
+		assertEquals(listOf(2_000L), player.seeks)
+	}
+
+	@Test
+	fun skipDoesNotSeekPendingOrNextMedia() = runTest(dispatcher) {
+		val player = FakePlayer()
+		val service = PlaybackService(PlayerFactory { player }).also(services::add)
+		service.play(SavedMedia("first.mp4", ranges = listOf(500L..2_000L)), 0)
+		runCurrent()
+		player.play()
+		runCurrent()
+		service.play(SlowMedia("next.mp4"), 600)
+		player.state.value = player.state.value.copy(positionMs = 500)
+		advanceTimeBy(1_000)
+		assertEquals(1, player.items.size)
+		runCurrent()
+		assertEquals(600L, player.items.last().startMs)
+		player.play()
+		runCurrent()
+		assertTrue(player.seeks.isEmpty())
+	}
+
+	@Test
+	fun adoptedSkipsSurviveCastHandover() = runTest(dispatcher) {
+		val remote = FakePlayer()
+		val caster = FakeCaster(remote)
+		val service = PlaybackService(PlayerFactory { FakePlayer() }, caster = caster).also(services::add)
+		val media = SavedMedia("adopt.mp4", ranges = listOf(0L..1_000L, 2_000L..4_000L))
+		val preview = FakePlayer()
+		preview.open(MediaItem(media.url()))
+		preview.play()
+		service.adopt(preview, media, emptyMap())
+		runCurrent()
+		assertEquals(listOf(1_000L), preview.seeks)
+		caster.cast(DEVICE)
+		runCurrent()
+		remote.play()
+		remote.state.value = remote.state.value.copy(positionMs = 0)
+		runCurrent()
+		assertTrue(remote.seeks.isEmpty())
+		remote.state.value = remote.state.value.copy(positionMs = 2_000)
+		runCurrent()
+		assertEquals(listOf(4_000L), remote.seeks)
 	}
 
 	@Test

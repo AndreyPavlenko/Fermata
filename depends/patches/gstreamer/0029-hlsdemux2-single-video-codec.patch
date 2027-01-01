@@ -1,0 +1,327 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fermata Maintainers <fermata@example.invalid>
+Date: Fri, 1 Jan 2027 00:00:00 +0000
+Subject: [PATCH] hlsdemux2: optionally keep one video codec per master
+
+Switching between AVC in TS and VP9 in fMP4 can feed a new init segment
+to the old parser. Restrict both advertised and selectable variants before
+creating streams. Leave downloads unrestricted by default.
+---
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.c b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.c
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.c
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.c
+@@ -74,6 +74,7 @@ enum
+   PROP_START_BITRATE,
+   PROP_MAX_VIDEO_WIDTH,
+   PROP_MAX_VIDEO_HEIGHT,
++  PROP_SINGLE_VIDEO_CODEC,
+ };
+ 
+ #define DEFAULT_START_BITRATE 0
+@@ -147,6 +148,9 @@ gst_hls_demux_set_property (GObject * object, guint prop_id,
+     case PROP_MAX_VIDEO_HEIGHT:
+       g_atomic_int_set (&demux->max_video_height, g_value_get_uint (value));
+       break;
++    case PROP_SINGLE_VIDEO_CODEC:
++      g_atomic_int_set (&demux->single_video_codec, g_value_get_boolean (value));
++      break;
+     default:
+       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+       break;
+@@ -169,6 +173,9 @@ gst_hls_demux_get_property (GObject * object, guint prop_id,
+     case PROP_MAX_VIDEO_HEIGHT:
+       g_value_set_uint (value, g_atomic_int_get (&demux->max_video_height));
+       break;
++    case PROP_SINGLE_VIDEO_CODEC:
++      g_value_set_boolean (value, g_atomic_int_get (&demux->single_video_codec));
++      break;
+     default:
+       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+       break;
+@@ -221,6 +228,11 @@ gst_hls_demux2_class_init (GstHLSDemux2Class * klass)
+           "Max video height to select (0 = no maximum)",
+           0, G_MAXUINT, 0, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
+ 
++  g_object_class_install_property (gobject_class, PROP_SINGLE_VIDEO_CODEC,
++      g_param_spec_boolean ("single-video-codec", "Single video codec",
++          "Restrict adaptive switching to one video codec at manifest load",
++          FALSE, G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
++
+   element_class->change_state = GST_DEBUG_FUNCPTR (gst_hls_demux_change_state);
+ 
+   gst_element_class_add_static_pad_template (element_class, &sinktemplate);
+@@ -698,6 +710,90 @@
+   }
+ }
+ 
++static gboolean
++low_rate (const GstHLSVariantStream * v)
++{
++  return v->frame_rate >= 0 && v->frame_rate < 5;
++}
++
++static gboolean
++filter_variants (GstHLSMasterPlaylist * master, guint max_w, guint max_h)
++{
++  GList *l, *next;
++  guint best = 0, fallback = 0;
++  gint height = -1;
++  gboolean normal = FALSE, known = TRUE, removed = FALSE;
++
++  for (l = master->variants; l; l = l->next) {
++    GstHLSVariantStream *v = l->data;
++
++    if (!low_rate (v)) {
++      normal = TRUE;
++      break;
++    }
++  }
++
++  /* The list is sorted by bandwidth: the first is also the size fallback. */
++  for (l = master->variants; l; l = l->next) {
++    GstHLSVariantStream *v = l->data;
++    guint codec = v->video_codec;
++
++    if (!codec) {
++      known = FALSE;
++      break;
++    }
++    if (normal && low_rate (v))
++      continue;
++    if (!fallback)
++      fallback = codec;
++    if ((max_w && v->width > (gint) max_w) ||
++        (max_h && v->height > (gint) max_h))
++      continue;
++    if (v->height > height || (v->height == height && codec < best)) {
++      height = v->height;
++      best = codec;
++    }
++  }
++
++  if (!best)
++    best = fallback;
++  for (l = master->variants; l; l = next) {
++    GstHLSVariantStream *v = l->data;
++
++    next = l->next;
++    if ((normal && low_rate (v)) || (known && v->video_codec != best)) {
++      master->variants = g_list_delete_link (master->variants, l);
++      gst_hls_variant_stream_unref (v);
++      removed = TRUE;
++    }
++  }
++  if (!removed)
++    return FALSE;
++
++  if (!g_list_find (master->variants, master->default_variant)) {
++    if (master->default_variant)
++      gst_hls_variant_stream_unref (master->default_variant);
++    master->default_variant = gst_hls_variant_stream_ref (master->variants->data);
++  }
++  for (l = master->renditions; l; l = next) {
++    GstHLSRenditionStream *r = l->data;
++    GList *link;
++
++    next = l->next;
++    for (link = master->variants; link; link = link->next) {
++      GstHLSVariantStream *v = link->data;
++
++      if (!g_strcmp0 (v->media_groups[r->mtype], r->group_id))
++        break;
++    }
++    if (!link) {
++      master->renditions = g_list_delete_link (master->renditions, l);
++      gst_hls_rendition_stream_unref (r);
++    }
++  }
++  return TRUE;
++}
++
+ /* Called to process the initial multi-variant (or simple playlist)
+  * received on the element's sinkpad */
+ static gboolean
+@@ -710,6 +806,8 @@ gst_hls_demux_process_initial_manifest (GstAdaptiveDemux * demux,
+   guint start_bitrate = hlsdemux->start_bitrate;
+   guint max_w = g_atomic_int_get (&hlsdemux->max_video_width);
+   guint max_h = g_atomic_int_get (&hlsdemux->max_video_height);
++  gboolean single = g_atomic_int_get (&hlsdemux->single_video_codec);
++  gboolean filtered = FALSE;
+   gboolean ret;
+   GstHLSMediaPlaylist *simple_media_playlist = NULL;
+ 
+@@ -727,6 +825,6 @@ gst_hls_demux_process_initial_manifest (GstAdaptiveDemux * demux,
+     hlsdemux->master = NULL;
+   }
+   hlsdemux->master = gst_hls_master_playlist_new_from_data (playlist,
+-      gst_adaptive_demux_get_manifest_ref_uri (demux));
++      gst_adaptive_demux_get_manifest_ref_uri (demux), single);
+ 
+   if (hlsdemux->master == NULL) {
+@@ -738,6 +836,9 @@ gst_hls_demux_process_initial_manifest (GstAdaptiveDemux * demux,
+     return FALSE;
+   }
+ 
++  if (single && !hlsdemux->master->is_simple)
++    filtered = filter_variants (hlsdemux->master, max_w, max_h);
++
+   /* Only the current variant is exposed as a stream: post them all, so the
+    * application can list them and pin one through min/max-bitrate */
+   if (!hlsdemux->master->is_simple && hlsdemux->master->variants != NULL) {
+@@ -778,9 +879,12 @@ gst_hls_demux_process_initial_manifest (GstAdaptiveDemux * demux,
+ 
+   /* select the initial variant stream */
+   if (start_bitrate > 0) {
++    /* A pin restored on reload may no longer be in the selected group. */
++    guint min = filtered && demux->min_bitrate == start_bitrate ?
++        0 : demux->min_bitrate;
+     variant =
+         gst_hls_master_playlist_get_variant_for_bitrate (hlsdemux->master,
+-        FALSE, start_bitrate, demux->min_bitrate, max_w, max_h,
++        FALSE, start_bitrate, min, max_w, max_h,
+         hlsdemux->failed_variants);
+   } else {
+     variant = hlsdemux->master->default_variant;
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.h b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.h
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.h
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/gsthlsdemux.h
+@@ -83,6 +83,7 @@ struct _GstHLSDemux2
+ 
+   guint max_video_width;
+   guint max_video_height;
++  gboolean single_video_codec;
+ 
+   /* Decryption key cache: url => GstHLSKey */
+   GHashTable *keys;
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.c b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.c
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.c
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.c
+@@ -2827,6 +2827,7 @@ gst_hls_variant_stream_new (void)
+ 
+   stream = g_new0 (GstHLSVariantStream, 1);
+   stream->refcount = 1;
++  stream->frame_rate = -1;
+   stream->codecs_stream_type = 0;
+   return stream;
+ }
+@@ -2858,7 +2859,45 @@ gst_hls_variant_stream_unref (GstHLSVariantStream * stream)
+ }
+ 
++/* Lower ranks win height ties. Normalize vp9 before caps parsing, otherwise
++ * a vp9,mp4a variant is discarded as audio-only. */
++static gchar *
++parse_codecs (const gchar * codecs, guint * rank)
++{
++  static const struct
++  {
++    const gchar *name;
++    guint rank;
++  } names[] = {
++    {"avc1", 1}, {"avc3", 1}, {"hvc1", 2}, {"hev1", 2},
++    {"vp09", 3}, {"vp9", 3}, {"av01", 4}
++  };
++  const gchar *p = codecs;
++
++  while (p && *p) {
++    gsize len;
++
++    p += strspn (p, " \t");
++    len = strcspn (p, "., \t");
++    for (guint i = 0; i < G_N_ELEMENTS (names); i++) {
++      const gchar *name = names[i].name;
++
++      if (len == strlen (name) && !strncmp (p, name, len)) {
++        *rank = names[i].rank;
++        if (len == 3)
++          return g_strdup_printf ("%.*svp09%s", (gint) (p - codecs), codecs, p + 3);
++        return g_strdup (codecs);
++      }
++    }
++    p = strchr (p, ',');
++    if (p)
++      p++;
++  }
++  *rank = 0;
++  return g_strdup (codecs);
++}
++
+ static GstHLSVariantStream *
+-gst_hls_variant_parse (gchar * data, const gchar * base_uri)
++gst_hls_variant_parse (gchar * data, const gchar * base_uri, gboolean single)
+ {
+   GstHLSVariantStream *stream;
+   gchar *v, *a;
+@@ -2881,8 +2920,13 @@ gst_hls_variant_parse (gchar * data, const gchar * base_uri)
+     } else if (g_str_equal (a, "PROGRAM-ID")) {
+       if (!int_from_string (v, NULL, &stream->program_id))
+         GST_WARNING ("Error while reading PROGRAM-ID");
++    } else if (g_str_equal (a, "FRAME-RATE")) {
++      if (!double_from_string (v, NULL, &stream->frame_rate))
++        GST_WARNING ("Error while reading FRAME-RATE");
+     } else if (g_str_equal (a, "CODECS")) {
+       g_free (stream->codecs);
+-      stream->codecs = g_strdup (v);
++      stream->codecs = single && !stream->iframe ?
++          parse_codecs (v, &stream->video_codec) : g_strdup (v);
++      gst_clear_caps (&stream->caps);
+       stream->caps = gst_codec_utils_caps_from_mime_codec (stream->codecs);
+       if (stream->caps != NULL) {
+@@ -3085,7 +3129,8 @@
+  * Returns: The parse GstHLSMasterPlaylist , or NULL if there was an error.
+  */
+ GstHLSMasterPlaylist *
+-hls_master_playlist_new_from_data (gchar * data, const gchar * base_uri)
++hls_master_playlist_new_from_data (gchar * data, const gchar * base_uri,
++    gboolean single)
+ {
+   GstHLSMasterPlaylist *playlist;
+   GstHLSVariantStream *pending_stream, *existing_stream;
+@@ -3181,7 +3226,7 @@
+         playlist->version = val;
+     } else if (g_str_has_prefix (data, "#EXT-X-STREAM-INF:") ||
+         g_str_has_prefix (data, "#EXT-X-I-FRAME-STREAM-INF:")) {
+-      GstHLSVariantStream *stream = gst_hls_variant_parse (data, base_uri);
++      GstHLSVariantStream *stream = gst_hls_variant_parse (data, base_uri, single);
+ 
+       if (stream->iframe) {
+         if (find_variant_stream_by_uri (playlist->iframe_variants, stream->uri)) {
+diff --git a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.h b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.h
+--- a/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.h
++++ b/subprojects/gst-plugins-good/ext/adaptivedemux2/hls/m3u8.h
+@@ -431,6 +431,8 @@ struct _GstHLSVariantStream {
+   gint program_id;
+   gint width;
+   gint height;
++  guint video_codec;
++  gdouble frame_rate;
+   gboolean iframe;
+ 
+   gint refcount;       /* ATOMIC */
+@@ -492,6 +494,7 @@
+ 
+ #define gst_hls_master_playlist_new_from_data hls_master_playlist_new_from_data
+ GstHLSMasterPlaylist * hls_master_playlist_new_from_data (gchar       * data,
+-							  const gchar * base_uri);
++							  const gchar * base_uri,
++							  gboolean single);
+ 
+ #define gst_hls_master_playlist_get_variant_for_bitrate hls_master_playlist_get_variant_for_bitrate
+diff --git a/subprojects/gst-plugins-good/tests/check/elements/hlsdemux_m3u8.c b/subprojects/gst-plugins-good/tests/check/elements/hlsdemux_m3u8.c
+--- a/subprojects/gst-plugins-good/tests/check/elements/hlsdemux_m3u8.c
++++ b/subprojects/gst-plugins-good/tests/check/elements/hlsdemux_m3u8.c
+@@ -301,5 +301,5 @@
+   GstHLSMasterPlaylist *master;
+ 
+   master = gst_hls_master_playlist_new_from_data (g_strdup (data),
+-      "http://localhost/test.m3u8");
++      "http://localhost/test.m3u8", FALSE);
+   fail_unless (master != NULL);
+@@ -312,6 +312,7 @@
+   GstHLSMasterPlaylist *master;
+ 
+   master =
+-      gst_hls_master_playlist_new_from_data (g_strdup (INVALID_PLAYLIST), NULL);
++      gst_hls_master_playlist_new_from_data (g_strdup (INVALID_PLAYLIST), NULL,
++      FALSE);
+   fail_unless (master == NULL);
+ }

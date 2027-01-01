@@ -7,17 +7,22 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import me.aap.fermata.media.Browsable
+import me.aap.fermata.media.ExternalMedia
 import me.aap.fermata.media.Media
 import me.aap.fermata.media.MediaLib
 import me.aap.fermata.media.MediaProvider
@@ -29,6 +34,7 @@ import me.aap.fermata.nav.NavStore
 import me.aap.fermata.nav.Navigator
 import me.aap.fermata.nav.PlayerRoute
 import me.aap.fermata.nav.routeSerializers
+import me.aap.fermata.playback.PlaybackFailure
 import me.aap.fermata.test.FakePlayer
 import me.aap.fermata.test.installTestPlatform
 import me.aap.fermata.test.testPlaybackService
@@ -87,6 +93,35 @@ class AppControlTest {
 
 		assertTrue(control.openLink("https://example.com/watch"))
 		assertEquals(listOf("https://example.com/watch"), opened)
+	}
+
+	@Test
+	fun failedOpeningClosesPlayer() = runTest(dispatcher) {
+		val launcher = Launcher("ext", "External", IconRef.Image { ByteArray(0) }, MediaRoute("ext://"))
+		val control = control(launchers = listOf(launcher))
+		val failures = mutableListOf<PlaybackFailure>()
+		backgroundScope.launch { playback.failures.collect { failures += it } }
+		runCurrent()
+		listOf(0L, 1_000L).forEach { wait ->
+			val media = object : Playable by ExternalMedia("bad.mp4") {
+				override suspend fun url(): String {
+					delay(wait)
+					error("blocked")
+				}
+			}
+			playback.play(media)
+			runCurrent()
+			if (wait > 0) {
+				assertEquals(PlayerRoute(media.id), control.navigator.currentStack?.lastOrNull())
+				advanceUntilIdle()
+				runCurrent()
+			}
+			assertSame(media, failures.single().media)
+			assertTrue(failures.single().opening)
+			assertNull(playback.current.value)
+			assertTrue(control.navigator.stacks.values.flatten().none { it is PlayerRoute })
+			failures.clear()
+		}
 	}
 
 	@Test
