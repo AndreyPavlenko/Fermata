@@ -65,6 +65,9 @@ data object TtsRoute : Route
 @Serializable
 data object AddonsRoute : Route
 
+@Serializable
+data object UpdatesRoute : Route
+
 enum class MediaSettingsPage { Main, Subtitles, Generator, Translator }
 
 /** The settings [page] of media [id]. */
@@ -90,6 +93,7 @@ fun routeSerializers(configure: kotlinx.serialization.modules.PolymorphicModuleB
 			subclass(SttRoute::class, SttRoute.serializer())
 			subclass(TtsRoute::class, TtsRoute.serializer())
 			subclass(AddonsRoute::class, AddonsRoute.serializer())
+			subclass(UpdatesRoute::class, UpdatesRoute.serializer())
 			subclass(PlayerRoute::class, PlayerRoute.serializer())
 			subclass(MediaRoute::class, MediaRoute.serializer())
 			subclass(MediaSettingsRoute::class, MediaSettingsRoute.serializer())

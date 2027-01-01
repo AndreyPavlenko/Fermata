@@ -387,7 +387,8 @@
     <string name="settings_addons">Dodaci</string>
     <string name="addons_builtin">Ugrađen</string>
     <string name="addons_settings">Postavke</string>
-    <string name="addons_install_repo">Instaliraj iz repozitorija</string>
+    <string name="addons_more">Nabavi još dodataka</string>
+    <string name="addons_more_summary">YouTube, stranice za streaming i drugo</string>
     <string name="addons_repos">Repozitoriji</string>
     <string name="addons_repo_add">Dodaj repozitorij</string>
     <string name="addons_repo">owner/name ili URL na GitHubu</string>

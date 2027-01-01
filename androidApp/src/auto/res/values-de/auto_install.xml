@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auto_install_title">Installation &amp; Updates für Android Auto</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">Installation für Android Auto</string>
     <string name="auto_install_visible">In Android Auto sichtbar</string>
     <string name="auto_install_not_visible">In Android Auto nicht sichtbar</string>
     <string name="auto_install_source">Installationsprogramm: %1$s, gestartet von: %2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">Build-Nummer</string>
     <string name="auto_install_os_version">Betriebssystemversion</string>
     <string name="auto_install_pair_with_code">Gerät mit Kopplungscode koppeln</string>
-    <string name="auto_install_guide">Über WLAN-Debugging neu installieren</string>
+    <string name="auto_install_guide_why">Auf diesem Smartphone erscheint %1$s nur dann in Android Auto, wenn die App über WLAN-Debugging installiert wurde.</string>
     <string name="auto_install_guide_text">Gehen Sie die Schritte von oben nach unten durch. Kehren Sie nach jedem Schritt zu Fermata zurück. Die App prüft den Schritt und zeigt den nächsten an.</string>
     <string name="auto_install_step_turn_on">„%1$s“ aktivieren</string>
     <string name="auto_install_permission_denied">Erlauben Sie Benachrichtigungen für Fermata. Den Kopplungscode geben Sie in einer Benachrichtigung ein.</string>
@@ -57,11 +56,15 @@
     <string name="auto_install_open_dev">Entwickleroptionen öffnen</string>
     <string name="auto_install_updates">Updates</string>
     <string name="auto_install_version">Aktuelle Version</string>
+    <string name="auto_install_auto_check">Automatisch suchen</string>
+    <string name="auto_install_auto_check_summary">Einmal täglich beim Start von Fermata</string>
     <string name="auto_install_prerelease">Vorabversionen</string>
     <string name="auto_install_prerelease_summary">Auch Vorabversionen anbieten, die instabil sein können</string>
     <string name="auto_install_check">Nach Updates suchen</string>
     <string name="auto_install_checking">Wird geprüft…</string>
     <string name="auto_install_up_to_date">Auf dem neuesten Stand</string>
+    <string name="auto_install_plain">Ohne Android Auto aktualisieren</string>
+    <string name="auto_install_plain_summary">%1$s verschwindet aus Android Auto, bis Sie die App neu installieren.</string>
     <string name="auto_install_download">%1$s v%2$s herunterladen &amp; installieren</string>
     <string name="auto_install_downloading">Download: %1$d%%, zum Abbrechen tippen</string>
     <string name="auto_install_update_available">Update auf v%2$s für %1$s verfügbar</string>
@@ -75,10 +78,10 @@
     <string name="auto_install_dismiss">Schließen</string>
     <string name="auto_install_setup">Einrichtung für Android Auto</string>
     <string name="auto_install_setup_action">Einrichten</string>
-    <string name="auto_install_setup_text">Android Auto zeigt Fermata noch nicht an. Installieren Sie Fermata neu, damit die App sichtbar wird. Ihre Einstellungen und Daten bleiben erhalten.</string>
+    <string name="auto_install_setup_text">Android Auto zeigt Fermata noch nicht an. Installieren Sie Fermata neu, damit die App sichtbar wird. Ihre Einstellungen und Daten bleiben erhalten. Wenn Sie Android Auto nicht verwenden, tippen Sie auf „Nicht nötig“. Unter „Einstellungen“ &gt; „Erweiterungen“ können Sie dies wieder aktivieren.</string>
     <string name="auto_install_stripped_text">Dieses Smartphone hat die Standardneuinstallation ignoriert. Fermata führt Sie Schritt für Schritt durch ein anderes Verfahren.</string>
     <string name="auto_install_continue">Weiter</string>
-    <string name="auto_install_dont_ask">Nicht mehr anzeigen</string>
+    <string name="auto_install_not_needed">Nicht nötig</string>
     <string name="auto_install_unsupported_title">Auf diesem Gerät nicht unterstützt</string>
     <string name="auto_install_ok">OK</string>
 

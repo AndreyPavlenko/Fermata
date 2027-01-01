@@ -390,7 +390,8 @@
     <string name="settings_addons">Дополнения</string>
     <string name="addons_builtin">Встроенное</string>
     <string name="addons_settings">Настройки</string>
-    <string name="addons_install_repo">Установить из репозитория</string>
+    <string name="addons_more">Другие дополнения</string>
+    <string name="addons_more_summary">YouTube, стриминговые сайты и другое</string>
     <string name="addons_repos">Репозитории</string>
     <string name="addons_repo_add">Добавить репозиторий</string>
     <string name="addons_repo">owner/name или URL на GitHub</string>

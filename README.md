@@ -54,7 +54,7 @@ flatpak run me.aap.fermata
 > [!IMPORTANT]
 > Android Auto shows only the apps installed from Google Play, so Fermata may be missing from the car launcher, especially on Android 14 and newer.
 
-First, open **Settings > Addons > Android Auto install** on the phone and follow the steps to reinstall Fermata. If it is still not visible in the car, use one of the following solutions. Each requires its developer mode to be enabled:
+On the first start, tap **Set up**, or open **Settings > Addons > Android Auto install** on the phone, and follow the steps to reinstall Fermata. If it is still not visible in the car, use one of the following solutions. Each requires its developer mode to be enabled:
 
 | Solution | Requirements |
 | --- | --- |
@@ -75,7 +75,7 @@ Once Fermata is visible in Android Auto, install the companion and mirror apps f
 
 Addons integrate websites and media services into Fermata. They are maintained in a separate repository, [FermataAddons](https://github.com/AndreyPavlenko/FermataAddons), which also documents how to write your own.
 
-To install one, open **Settings > Addons > Install from repository**. You can also add other repositories, or install an addon from a file or URL. Addons run scripts on the sites they list, so install only those you trust.
+To install one, open **Settings > Addons > Get more addons**. Under **Advanced**, you can also add other repositories, or install an addon from a file or URL. Addons run scripts on the sites they list, so install only those you trust.
 
 ## Building
 

@@ -384,7 +384,8 @@
     <string name="settings_addons">Добавки</string>
     <string name="addons_builtin">Вградена</string>
     <string name="addons_settings">Настройки</string>
-    <string name="addons_install_repo">Инсталиране от хранилище</string>
+    <string name="addons_more">Още добавки</string>
+    <string name="addons_more_summary">YouTube, сайтове за стрийминг и други</string>
     <string name="addons_repos">Хранилища</string>
     <string name="addons_repo_add">Добавяне на хранилище</string>
     <string name="addons_repo">owner/name или URL адрес в GitHub</string>

@@ -372,7 +372,8 @@
     <string name="settings_addons">アドオン</string>
     <string name="addons_builtin">内蔵</string>
     <string name="addons_settings">設定</string>
-    <string name="addons_install_repo">リポジトリーからインストール</string>
+    <string name="addons_more">アドオンを追加</string>
+    <string name="addons_more_summary">YouTube、動画配信サイトなど</string>
     <string name="addons_repos">リポジトリー</string>
     <string name="addons_repo_add">リポジトリーを追加</string>
     <string name="addons_repo">owner/nameまたはGitHubのURL</string>

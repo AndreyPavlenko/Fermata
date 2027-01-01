@@ -387,7 +387,8 @@
     <string name="settings_addons">Complementos</string>
     <string name="addons_builtin">Integrado</string>
     <string name="addons_settings">Definições</string>
-    <string name="addons_install_repo">Instalar a partir de um repositório</string>
+    <string name="addons_more">Obter mais complementos</string>
+    <string name="addons_more_summary">YouTube, sites de streaming e mais</string>
     <string name="addons_repos">Repositórios</string>
     <string name="addons_repo_add">Adicionar repositório</string>
     <string name="addons_repo">owner/name ou URL do GitHub</string>

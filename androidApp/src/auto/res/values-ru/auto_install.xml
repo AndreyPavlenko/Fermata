@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auto_install_title">Установка для Android Auto и обновления</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">Установка для Android Auto</string>
     <string name="auto_install_visible">Отображается в Android Auto</string>
     <string name="auto_install_not_visible">Не отображается в Android Auto</string>
     <string name="auto_install_source">Установщик: %1$s, инициатор: %2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">Номер сборки</string>
     <string name="auto_install_os_version">Версия ОС</string>
     <string name="auto_install_pair_with_code">Подключить устройство с помощью кода подключения</string>
-    <string name="auto_install_guide">Переустановить через отладку по Wi-Fi</string>
+    <string name="auto_install_guide_why">На этом телефоне %1$s отображается в Android Auto, только если приложение установлено через отладку по Wi-Fi.</string>
     <string name="auto_install_guide_text">Выполняйте шаги сверху вниз. После каждого возвращайтесь в Fermata: приложение проверит результат и покажет следующий шаг.</string>
     <string name="auto_install_step_turn_on">Включите «%1$s»</string>
     <string name="auto_install_permission_denied">Разрешите Fermata показывать уведомления: код подключения вводится в уведомлении.</string>
@@ -57,11 +56,15 @@
     <string name="auto_install_open_dev">Открыть «Для разработчиков»</string>
     <string name="auto_install_updates">Обновления</string>
     <string name="auto_install_version">Текущая версия</string>
+    <string name="auto_install_auto_check">Проверять автоматически</string>
+    <string name="auto_install_auto_check_summary">Раз в день при запуске Fermata</string>
     <string name="auto_install_prerelease">Предварительные версии</string>
     <string name="auto_install_prerelease_summary">Предлагать также предварительные сборки, которые могут работать нестабильно</string>
     <string name="auto_install_check">Проверить обновления</string>
     <string name="auto_install_checking">Проверка…</string>
     <string name="auto_install_up_to_date">Обновлений нет</string>
+    <string name="auto_install_plain">Обновить без Android Auto</string>
+    <string name="auto_install_plain_summary">%1$s исчезнет из Android Auto, пока вы не переустановите приложение.</string>
     <string name="auto_install_download">Скачать и установить %1$s v%2$s</string>
     <string name="auto_install_downloading">Скачивание: %1$d%%, нажмите для отмены</string>
     <string name="auto_install_update_available">Доступно обновление: %1$s v%2$s</string>
@@ -75,10 +78,10 @@
     <string name="auto_install_dismiss">Закрыть</string>
     <string name="auto_install_setup">Настройка для Android Auto</string>
     <string name="auto_install_setup_action">Настроить</string>
-    <string name="auto_install_setup_text">Android Auto пока не показывает Fermata. Переустановите Fermata, чтобы она появилась. Ваши настройки и данные сохранятся.</string>
+    <string name="auto_install_setup_text">Android Auto пока не показывает Fermata. Переустановите Fermata, чтобы она появилась. Ваши настройки и данные сохранятся. Если вы не пользуетесь Android Auto, нажмите «Не нужно». Включить это снова можно в разделе «Настройки» &gt; «Дополнения».</string>
     <string name="auto_install_stripped_text">Стандартная переустановка на этом телефоне не сработала. Fermata пошагово проведёт вас через другой способ.</string>
     <string name="auto_install_continue">Продолжить</string>
-    <string name="auto_install_dont_ask">Больше не показывать</string>
+    <string name="auto_install_not_needed">Не нужно</string>
     <string name="auto_install_unsupported_title">Не поддерживается на этом устройстве</string>
     <string name="auto_install_ok">ОК</string>
 

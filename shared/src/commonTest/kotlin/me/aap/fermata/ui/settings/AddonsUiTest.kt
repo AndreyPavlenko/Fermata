@@ -2,11 +2,13 @@ package me.aap.fermata.ui.settings
 
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.compose.ui.test.waitUntilExactlyOneExists
@@ -70,7 +72,8 @@ class AddonsUiTest {
 			override fun EntryProviderScope<Route>.screens(nav: Navigator) = Unit
 
 			override val createRoute = FolderPickerRoute()
-			override val repoRoute = FolderPickerRoute()
+			override val catalogRoute = FolderPickerRoute()
+			override val reposRoute = FolderPickerRoute()
 
 			override fun editRoute(a: Addon) = null
 
@@ -171,6 +174,22 @@ class AddonsUiTest {
 		onNodeWithText("Retry").performClick()
 		waitUntilExactlyOneExists(hasText(FAILED))
 		assertEquals(2, reloads)
+	}
+
+	@Test
+	fun failureOfBottomActionIsInView() = runComposeUiTest {
+		val all =
+			List(30) { i ->
+				object : Addon by addon {
+					override val id = "test$i"
+				}
+			}
+		setContent { AddonsScreen(addons(all), {}, {}) }
+		onNodeWithText("Reload").performScrollTo().performClick()
+		reload.completeExceptionally(IllegalStateException("boom"))
+		waitUntilExactlyOneExists(hasText(FAILED))
+		onNodeWithText(FAILED).assertIsDisplayed()
+		onNodeWithText("Reload").assertIsDisplayed()
 	}
 
 	@Test

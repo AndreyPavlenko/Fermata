@@ -372,7 +372,8 @@
     <string name="settings_addons">附加元件</string>
     <string name="addons_builtin">內建</string>
     <string name="addons_settings">設定</string>
-    <string name="addons_install_repo">從存放庫安裝</string>
+    <string name="addons_more">取得更多附加元件</string>
+    <string name="addons_more_summary">YouTube、串流網站等</string>
     <string name="addons_repos">存放庫</string>
     <string name="addons_repo_add">新增存放庫</string>
     <string name="addons_repo">owner/name 或 GitHub 網址</string>

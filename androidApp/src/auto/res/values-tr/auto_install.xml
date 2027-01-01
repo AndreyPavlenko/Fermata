@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auto_install_title">Android Auto için kurulum ve güncellemeler</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">Android Auto için kurulum</string>
     <string name="auto_install_visible">Android Auto’da görünüyor</string>
     <string name="auto_install_not_visible">Android Auto’da görünmüyor</string>
     <string name="auto_install_source">Yükleyici: %1$s, yüklemeyi başlatan: %2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">Derleme numarası</string>
     <string name="auto_install_os_version">İşletim sistemi sürümü</string>
     <string name="auto_install_pair_with_code">Cihazı eşleme koduyla eşle</string>
-    <string name="auto_install_guide">Kablosuz hata ayıklama ile yeniden yükle</string>
+    <string name="auto_install_guide_why">Bu telefonda %1$s, yalnızca kablosuz hata ayıklama ile yüklenirse Android Auto’da görünür.</string>
     <string name="auto_install_guide_text">Adımları yukarıdan aşağıya sırayla uygulayın. Her adımdan sonra Fermata’ya dönün. Fermata adımı kontrol edip bir sonrakini gösterir.</string>
     <string name="auto_install_step_turn_on">“%1$s” özelliğini açın</string>
     <string name="auto_install_permission_denied">Fermata bildirimlerine izin verin. Eşleme kodunu bir bildirime gireceksiniz.</string>
@@ -57,11 +56,15 @@
     <string name="auto_install_open_dev">Geliştirici seçeneklerini aç</string>
     <string name="auto_install_updates">Güncellemeler</string>
     <string name="auto_install_version">Mevcut sürüm</string>
+    <string name="auto_install_auto_check">Otomatik kontrol et</string>
+    <string name="auto_install_auto_check_summary">Günde bir kez, Fermata başlatıldığında</string>
     <string name="auto_install_prerelease">Ön sürüm güncellemeleri</string>
     <string name="auto_install_prerelease_summary">Kararsız olabilecek ön sürümleri de öner</string>
     <string name="auto_install_check">Güncellemeleri kontrol et</string>
     <string name="auto_install_checking">Kontrol ediliyor…</string>
     <string name="auto_install_up_to_date">Güncel</string>
+    <string name="auto_install_plain">Android Auto olmadan güncelle</string>
+    <string name="auto_install_plain_summary">%1$s, yeniden yükleyene kadar Android Auto’da görünmez.</string>
     <string name="auto_install_download">İndir ve yükle: %1$s v%2$s</string>
     <string name="auto_install_downloading">İndiriliyor: %1$d%%. İptal etmek için dokunun</string>
     <string name="auto_install_update_available">%1$s için v%2$s güncellemesi var</string>
@@ -75,10 +78,10 @@
     <string name="auto_install_dismiss">Kapat</string>
     <string name="auto_install_setup">Android Auto için kurulum</string>
     <string name="auto_install_setup_action">Kur</string>
-    <string name="auto_install_setup_text">Fermata henüz Android Auto’da görünmüyor. Görünmesi için Fermata’yı yeniden yükleyin. Ayarlarınız ve verileriniz korunur.</string>
+    <string name="auto_install_setup_text">Fermata henüz Android Auto’da görünmüyor. Görünmesi için Fermata’yı yeniden yükleyin. Ayarlarınız ve verileriniz korunur. Android Auto kullanmıyorsanız “Gerekli değil” seçeneğine dokunun. Bunu Ayarlar &gt; Eklentiler bölümünden yeniden açabilirsiniz.</string>
     <string name="auto_install_stripped_text">Standart yöntemle yeniden yükleme bu telefonda işe yaramadı. Fermata size başka bir yöntemi adım adım gösterecek.</string>
     <string name="auto_install_continue">Devam et</string>
-    <string name="auto_install_dont_ask">Bir daha gösterme</string>
+    <string name="auto_install_not_needed">Gerekli değil</string>
     <string name="auto_install_unsupported_title">Bu cihazda desteklenmiyor</string>
     <string name="auto_install_ok">Tamam</string>
 

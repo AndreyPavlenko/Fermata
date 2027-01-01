@@ -381,7 +381,8 @@
     <string name="settings_addons">Tiện ích bổ sung</string>
     <string name="addons_builtin">Tích hợp sẵn</string>
     <string name="addons_settings">Cài đặt</string>
-    <string name="addons_install_repo">Cài đặt từ kho lưu trữ</string>
+    <string name="addons_more">Tải thêm tiện ích bổ sung</string>
+    <string name="addons_more_summary">YouTube, các trang phát trực tuyến và hơn thế nữa</string>
     <string name="addons_repos">Các kho lưu trữ</string>
     <string name="addons_repo_add">Thêm kho lưu trữ</string>
     <string name="addons_repo">owner/name hoặc URL GitHub</string>

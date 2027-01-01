@@ -14,6 +14,7 @@ import android.provider.Settings
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import java.io.IOException
+import me.aap.fermata.R
 import me.aap.fermata.auto.install.ApkProvider.Companion.APK_MIME
 import me.aap.fermata.auto.install.adb.AdbShell
 import me.aap.fermata.core.prefs.FilePrefStore
@@ -25,6 +26,7 @@ data class InstallState(
 	val pendingMethod: InstallMethod? = null,
 	val pendingUpdateTime: Long = 0L,
 	val pendingLaunchMs: Long = 0L,
+	val pendingReinstall: Boolean = false,
 	val preferredMethod: InstallMethod? = null,
 	val classicStripped: Boolean = false,
 	val adbFailed: Boolean = false,
@@ -100,7 +102,15 @@ fun isValidInstallSource(
 	initiating != selfPkg &&
 	(initiating == VENDING || initiating in systemInstallers)
 
-private fun InstallState.clearPending() = copy(pendingMethod = null, pendingUpdateTime = 0L, pendingLaunchMs = 0L)
+private fun InstallState.clearPending() =
+	copy(pendingMethod = null, pendingUpdateTime = 0L, pendingLaunchMs = 0L, pendingReinstall = false)
+
+/**
+ * After a launch by [method], null for one that does not keep the visibility in Android Auto: nothing is pending then,
+ * as its result says nothing about the methods. [reinstall]: started by the user to become visible.
+ */
+fun InstallState.launched(method: InstallMethod?, reinstall: Boolean, updateTime: Long, nowMs: Long) =
+	if (method == null) clearPending() else copy(method, updateTime, nowMs, reinstall)
 
 /** Attributes an update to the pending launch only if it happened within [SETTLE_WINDOW_MS] of the launch. */
 fun settleInstall(state: InstallState, currentUpdateTime: Long, isAa: Boolean, nowMs: Long): InstallState {
@@ -135,6 +145,13 @@ fun selectUpdateMethod(sdk: Int, state: InstallState): InstallMethod =
 		InstallMethod.CLASSIC
 	}
 
+/**
+ * The method keeping Fermata visible in Android Auto, or null if there is nothing to keep: it is not visible, or the
+ * user has chosen a [plain] update.
+ */
+fun selectUpdateMethod(sdk: Int, isAa: Boolean, state: InstallState, plain: Boolean = false): InstallMethod? =
+	if (isAa && !plain) selectUpdateMethod(sdk, state) else null
+
 fun resolveUiState(sdk: Int, isAa: Boolean, state: InstallState): AutoInstallUiState {
 	val adb = sdk >= 34 && !state.adbFailed
 	return AutoInstallUiState(
@@ -149,6 +166,30 @@ fun resolveUiState(sdk: Int, isAa: Boolean, state: InstallState): AutoInstallUiS
 		showAdbOption = !isAa && adb,
 		showAdbFailedNote = !isAa && sdk >= 34 && state.adbFailed
 	)
+}
+
+/** A startup dialog; [action] opens the addon page. */
+enum class Prompt(@StringRes val title: Int, @StringRes val text: Int, @StringRes val action: Int? = null) {
+	Setup(R.string.auto_install_setup, R.string.auto_install_setup_text, R.string.auto_install_setup_action),
+	Stripped(R.string.auto_install_setup, R.string.auto_install_stripped_text, R.string.auto_install_continue),
+	AdbFailed(R.string.auto_install_setup, R.string.auto_install_adb_failed, R.string.auto_install_continue),
+	Unsupported(R.string.auto_install_unsupported_title, R.string.auto_install_unsupported),
+	Done(R.string.auto_install_done, R.string.auto_install_done_text)
+}
+
+/** The outcome of a reinstall, else the setup if never offered. [new] is settled from [old]. */
+fun startupPrompt(sdk: Int, isAa: Boolean, old: InstallState, new: InstallState): Prompt? {
+	val stripped = new.classicStripped && !old.classicStripped
+	val adbFailed = new.adbFailed && !old.adbFailed
+	val unsupported = resolveUiState(sdk, isAa, new).mode == UiMode.UNSUPPORTED
+	return when {
+		isAa -> Prompt.Done.takeIf { old.pendingReinstall }
+		old.pendingReinstall && (stripped || adbFailed) && unsupported -> Prompt.Unsupported
+		old.pendingReinstall && stripped -> Prompt.Stripped
+		old.pendingReinstall && adbFailed -> Prompt.AdbFailed
+		new.dontAskAgain || unsupported -> null
+		else -> Prompt.Setup
+	}
 }
 
 private fun String.shellQuote() = "'${replace("'", "'\\''")}'"
@@ -224,8 +265,15 @@ fun getInstallSourceSnapshot(context: Context): InstallSourceSnapshot {
 
 private fun noInstaller() = LaunchResult.Failed(ActivityNotFoundException("No system package installer"))
 
+/** [method] is null for an update that does not have to keep the visibility in Android Auto, see [launched]. */
 @Suppress("DEPRECATION")
-fun launchClassic(context: Context, uri: Uri, prefs: PrefStore): LaunchResult {
+fun launchClassic(
+	context: Context,
+	uri: Uri,
+	prefs: PrefStore,
+	method: InstallMethod?,
+	reinstall: Boolean
+): LaunchResult {
 	if (!context.packageManager.canRequestPackageInstalls()) {
 		return try {
 			context.startActivity(
@@ -239,13 +287,7 @@ fun launchClassic(context: Context, uri: Uri, prefs: PrefStore): LaunchResult {
 	}
 	val (action, cmp) = resolveSystemInstaller(context, uri) ?: return noInstaller()
 	val state = prefs.installState()
-	prefs.saveInstallState(
-		state.copy(
-			pendingMethod = InstallMethod.CLASSIC,
-			pendingUpdateTime = lastUpdateTime(context),
-			pendingLaunchMs = System.currentTimeMillis()
-		)
-	)
+	prefs.saveInstallState(state.launched(method, reinstall, lastUpdateTime(context), System.currentTimeMillis()))
 	return try {
 		context.startActivity(
 			Intent(action).apply {
@@ -264,7 +306,7 @@ fun launchClassic(context: Context, uri: Uri, prefs: PrefStore): LaunchResult {
 }
 
 @RequiresApi(34)
-suspend fun launchAdb(context: Context, uri: Uri, prefs: PrefStore): LaunchResult {
+suspend fun launchAdb(context: Context, uri: Uri, prefs: PrefStore, reinstall: Boolean): LaunchResult {
 	val (_, cmp) = resolveSystemInstaller(context, uri) ?: return noInstaller()
 	listOf(SHELL, cmp.packageName).forEach { context.grantUriPermission(it, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
 	var launched = false
@@ -276,11 +318,8 @@ suspend fun launchAdb(context: Context, uri: Uri, prefs: PrefStore): LaunchResul
 			return LaunchResult.Failed(IOException(res.trim()))
 		}
 		prefs.saveInstallState(
-			prefs.installState().copy(
-				pendingMethod = InstallMethod.ADB,
-				pendingUpdateTime = lastUpdateTime(context),
-				pendingLaunchMs = System.currentTimeMillis()
-			)
+			prefs.installState()
+				.launched(InstallMethod.ADB, reinstall, lastUpdateTime(context), System.currentTimeMillis())
 		)
 		launched = true
 		return LaunchResult.Launched
@@ -302,6 +341,7 @@ fun clearPendingAndRevoke(context: Context, prefs: PrefStore) {
 private const val PENDING_METHOD = "pending_method"
 private const val PENDING_UPDATE_TIME = "pending_update_time"
 private const val PENDING_LAUNCH_MS = "pending_launch_ms"
+private const val PENDING_REINSTALL = "pending_reinstall"
 private const val PREFERRED_METHOD = "preferred_method"
 private const val CLASSIC_STRIPPED = "classic_stripped"
 private const val ADB_FAILED = "adb_failed"
@@ -320,6 +360,7 @@ fun PrefStore.installState() = InstallState(
 	pendingMethod = method(PENDING_METHOD),
 	pendingUpdateTime = long(PENDING_UPDATE_TIME),
 	pendingLaunchMs = long(PENDING_LAUNCH_MS),
+	pendingReinstall = bool(PENDING_REINSTALL),
 	preferredMethod = method(PREFERRED_METHOD),
 	classicStripped = bool(CLASSIC_STRIPPED),
 	adbFailed = bool(ADB_FAILED),
@@ -331,6 +372,7 @@ fun PrefStore.saveInstallState(state: InstallState) {
 	put(PENDING_METHOD, state.pendingMethod)
 	put(PENDING_UPDATE_TIME, state.pendingUpdateTime.takeIf { it != 0L })
 	put(PENDING_LAUNCH_MS, state.pendingLaunchMs.takeIf { it != 0L })
+	put(PENDING_REINSTALL, state.pendingReinstall.takeIf { it })
 	put(PREFERRED_METHOD, state.preferredMethod)
 	put(CLASSIC_STRIPPED, state.classicStripped.takeIf { it })
 	put(ADB_FAILED, state.adbFailed.takeIf { it })

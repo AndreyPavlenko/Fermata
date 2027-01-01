@@ -372,7 +372,8 @@
     <string name="settings_addons">부가 기능</string>
     <string name="addons_builtin">내장</string>
     <string name="addons_settings">설정</string>
-    <string name="addons_install_repo">저장소에서 설치</string>
+    <string name="addons_more">부가 기능 더 받기</string>
+    <string name="addons_more_summary">YouTube, 스트리밍 사이트 등</string>
     <string name="addons_repos">저장소</string>
     <string name="addons_repo_add">저장소 추가</string>
     <string name="addons_repo">owner/name 또는 GitHub URL</string>

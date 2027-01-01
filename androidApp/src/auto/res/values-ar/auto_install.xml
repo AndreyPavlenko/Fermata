@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auto_install_title">التثبيت لاستخدام Android Auto والتحديثات</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">التثبيت لاستخدام Android Auto</string>
     <string name="auto_install_visible">يظهر في Android Auto</string>
     <string name="auto_install_not_visible">لا يظهر في Android Auto</string>
     <string name="auto_install_source">تطبيق التثبيت: %1$s، التطبيق الذي طلب التثبيت: %2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">رقم الإصدار</string>
     <string name="auto_install_os_version">إصدار نظام التشغيل</string>
     <string name="auto_install_pair_with_code">إقران الجهاز باستخدام رمز الإقران</string>
-    <string name="auto_install_guide">إعادة التثبيت عبر تصحيح الأخطاء اللاسلكي</string>
+    <string name="auto_install_guide_why">على هذا الهاتف، لا يظهر %1$s في Android Auto إلا إذا ثُبّت عبر تصحيح الأخطاء اللاسلكي.</string>
     <string name="auto_install_guide_text">اتّبع الخطوات بالترتيب من الأعلى إلى الأسفل. بعد كل خطوة، عُد إلى Fermata ليتحقق من إتمامها ويعرض الخطوة التالية.</string>
     <string name="auto_install_step_turn_on">تفعيل «%1$s»</string>
     <string name="auto_install_permission_denied">اسمح بإشعارات Fermata، فستُدخل رمز الإقران في إشعار.</string>
@@ -57,11 +56,15 @@
     <string name="auto_install_open_dev">فتح «خيارات المطوّرين»</string>
     <string name="auto_install_updates">التحديثات</string>
     <string name="auto_install_version">الإصدار الحالي</string>
+    <string name="auto_install_auto_check">التحقق تلقائيًا</string>
+    <string name="auto_install_auto_check_summary">مرة واحدة يوميًا عند بدء تشغيل Fermata</string>
     <string name="auto_install_prerelease">تحديثات تجريبية</string>
     <string name="auto_install_prerelease_summary">عرض الإصدارات التجريبية أيضًا، وقد تكون غير مستقرة</string>
     <string name="auto_install_check">البحث عن تحديثات</string>
     <string name="auto_install_checking">جارٍ التحقق…</string>
     <string name="auto_install_up_to_date">لا توجد تحديثات جديدة</string>
+    <string name="auto_install_plain">التحديث بدون Android Auto</string>
+    <string name="auto_install_plain_summary">سيختفي %1$s من Android Auto إلى أن تعيد تثبيته.</string>
     <string name="auto_install_download">تنزيل %1$s بالإصدار %2$s وتثبيته</string>
     <string name="auto_install_downloading">جارٍ التنزيل %1$d%%، انقر للإلغاء</string>
     <string name="auto_install_update_available">يتوفر تحديث لتطبيق %1$s إلى الإصدار %2$s</string>
@@ -75,10 +78,10 @@
     <string name="auto_install_dismiss">إغلاق</string>
     <string name="auto_install_setup">الإعداد لاستخدام Android Auto</string>
     <string name="auto_install_setup_action">بدء الإعداد</string>
-    <string name="auto_install_setup_text">لا يظهر Fermata في Android Auto بعد. أعد تثبيت Fermata ليظهر. ستُحفظ إعداداتك وبياناتك.</string>
+    <string name="auto_install_setup_text">لا يظهر Fermata في Android Auto بعد. أعد تثبيت Fermata ليظهر. ستُحفظ إعداداتك وبياناتك. إذا كنت لا تستخدم Android Auto، فانقر على «لا أحتاج إليه». يمكنك تفعيله لاحقًا من الإعدادات &gt; الإضافات.</string>
     <string name="auto_install_stripped_text">تجاهل هذا الهاتف إعادة التثبيت بالطريقة العادية. سيرشدك Fermata إلى طريقة أخرى خطوة بخطوة.</string>
     <string name="auto_install_continue">متابعة</string>
-    <string name="auto_install_dont_ask">عدم العرض مجددًا</string>
+    <string name="auto_install_not_needed">لا أحتاج إليه</string>
     <string name="auto_install_unsupported_title">غير مدعوم على هذا الجهاز</string>
     <string name="auto_install_ok">موافق</string>
 

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auto_install_title">Instalação para o Android Auto e atualizações</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">Instalação para o Android Auto</string>
     <string name="auto_install_visible">Visível no Android Auto</string>
     <string name="auto_install_not_visible">Não visível no Android Auto</string>
     <string name="auto_install_source">Instalador: %1$s, instalação iniciada por: %2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">Número de compilação</string>
     <string name="auto_install_os_version">Versão do SO</string>
     <string name="auto_install_pair_with_code">Emparelhar dispositivo com código de emparelhamento</string>
-    <string name="auto_install_guide">Reinstalar por depuração sem fios</string>
+    <string name="auto_install_guide_why">Neste telemóvel, a aplicação %1$s só aparece no Android Auto se for instalada por depuração sem fios.</string>
     <string name="auto_install_guide_text">Siga os passos de cima para baixo. Após cada passo, volte ao Fermata para que este verifique se o concluiu e mostre o seguinte.</string>
     <string name="auto_install_step_turn_on">Ativar «%1$s»</string>
     <string name="auto_install_permission_denied">Permita as notificações do Fermata. É numa notificação que vai introduzir o código de emparelhamento.</string>
@@ -57,11 +56,15 @@
     <string name="auto_install_open_dev">Abrir «Opções de programador»</string>
     <string name="auto_install_updates">Atualizações</string>
     <string name="auto_install_version">Versão atual</string>
+    <string name="auto_install_auto_check">Procurar automaticamente</string>
+    <string name="auto_install_auto_check_summary">Uma vez por dia, ao iniciar o Fermata</string>
     <string name="auto_install_prerelease">Atualizações de pré-lançamento</string>
     <string name="auto_install_prerelease_summary">Disponibilizar também versões de pré-lançamento, que podem ser instáveis</string>
     <string name="auto_install_check">Procurar atualizações</string>
     <string name="auto_install_checking">A verificar…</string>
     <string name="auto_install_up_to_date">Tudo atualizado</string>
+    <string name="auto_install_plain">Atualizar sem o Android Auto</string>
+    <string name="auto_install_plain_summary">A aplicação %1$s desaparecerá do Android Auto até a reinstalar.</string>
     <string name="auto_install_download">Transferir e instalar %1$s v%2$s</string>
     <string name="auto_install_downloading">A transferir: %1$d%%. Toque para cancelar</string>
     <string name="auto_install_update_available">%1$s: atualização v%2$s disponível</string>
@@ -75,10 +78,10 @@
     <string name="auto_install_dismiss">Fechar</string>
     <string name="auto_install_setup">Configuração para o Android Auto</string>
     <string name="auto_install_setup_action">Configurar</string>
-    <string name="auto_install_setup_text">O Android Auto ainda não mostra o Fermata. Reinstale o Fermata para o tornar visível. As suas definições e os seus dados serão mantidos.</string>
+    <string name="auto_install_setup_text">O Android Auto ainda não mostra o Fermata. Reinstale o Fermata para o tornar visível. As suas definições e os seus dados serão mantidos. Se não utiliza o Android Auto, toque em «Não é necessário». Pode voltar a ativar esta opção em Definições &gt; Complementos.</string>
     <string name="auto_install_stripped_text">Este telemóvel ignorou a reinstalação padrão. O Fermata vai mostrar-lhe outro método, passo a passo.</string>
     <string name="auto_install_continue">Continuar</string>
-    <string name="auto_install_dont_ask">Não voltar a mostrar</string>
+    <string name="auto_install_not_needed">Não é necessário</string>
     <string name="auto_install_unsupported_title">Não suportado neste dispositivo</string>
     <string name="auto_install_ok">OK</string>
 

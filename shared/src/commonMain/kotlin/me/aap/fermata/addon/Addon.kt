@@ -157,13 +157,16 @@ interface AddonInstaller {
 
 	suspend fun uninstall(a: Addon)
 
-	/** Of [createRoute], [repoRoute], [editRoute] and [folderPickerRoute]. */
+	/** Of [createRoute], [catalogRoute], [reposRoute], [editRoute] and [folderPickerRoute]. */
 	fun EntryProviderScope<Route>.screens(nav: Navigator)
 
 	val createRoute: Route
 
+	/** The addons available in the repositories. */
+	val catalogRoute: Route
+
 	/** The addon repositories. */
-	val repoRoute: Route
+	val reposRoute: Route
 
 	/** Null if [a] is not editable. */
 	fun editRoute(a: Addon): Route?

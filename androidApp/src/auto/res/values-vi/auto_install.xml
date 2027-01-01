@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auto_install_title">Cài đặt &amp; cập nhật cho Android Auto</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">Cài đặt cho Android Auto</string>
     <string name="auto_install_visible">Hiển thị trong Android Auto</string>
     <string name="auto_install_not_visible">Không hiển thị trong Android Auto</string>
     <string name="auto_install_source">Trình cài đặt: %1$s, ứng dụng yêu cầu cài đặt: %2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">Số bản dựng</string>
     <string name="auto_install_os_version">Phiên bản hệ điều hành</string>
     <string name="auto_install_pair_with_code">Ghép nối thiết bị bằng mã ghép nối</string>
-    <string name="auto_install_guide">Cài đặt lại bằng tính năng gỡ lỗi qua mạng không dây</string>
+    <string name="auto_install_guide_why">Trên điện thoại này, %1$s chỉ hiển thị trong Android Auto nếu được cài đặt qua tính năng gỡ lỗi qua mạng không dây.</string>
     <string name="auto_install_guide_text">Làm theo thứ tự từ trên xuống. Sau mỗi bước, hãy quay lại Fermata để ứng dụng kiểm tra và hiển thị bước tiếp theo.</string>
     <string name="auto_install_step_turn_on">Bật “%1$s”</string>
     <string name="auto_install_permission_denied">Hãy cho phép Fermata gửi thông báo để bạn có thể nhập mã ghép nối ngay trong thông báo.</string>
@@ -57,11 +56,15 @@
     <string name="auto_install_open_dev">Mở “Tùy chọn cho nhà phát triển”</string>
     <string name="auto_install_updates">Bản cập nhật</string>
     <string name="auto_install_version">Phiên bản hiện tại</string>
+    <string name="auto_install_auto_check">Tự động kiểm tra</string>
+    <string name="auto_install_auto_check_summary">Mỗi ngày một lần khi mở Fermata</string>
     <string name="auto_install_prerelease">Bản cập nhật thử nghiệm</string>
     <string name="auto_install_prerelease_summary">Đề xuất cả các bản thử nghiệm có thể chưa ổn định</string>
     <string name="auto_install_check">Kiểm tra bản cập nhật</string>
     <string name="auto_install_checking">Đang kiểm tra…</string>
     <string name="auto_install_up_to_date">Đã cập nhật lên bản mới nhất</string>
+    <string name="auto_install_plain">Cập nhật không kèm Android Auto</string>
+    <string name="auto_install_plain_summary">%1$s sẽ biến mất khỏi Android Auto cho đến khi bạn cài đặt lại.</string>
     <string name="auto_install_download">Tải xuống &amp; cài đặt %1$s v%2$s</string>
     <string name="auto_install_downloading">Đang tải xuống %1$d%%, nhấn để hủy</string>
     <string name="auto_install_update_available">Đã có bản cập nhật %1$s v%2$s</string>
@@ -75,10 +78,10 @@
     <string name="auto_install_dismiss">Bỏ qua</string>
     <string name="auto_install_setup">Thiết lập cho Android Auto</string>
     <string name="auto_install_setup_action">Thiết lập</string>
-    <string name="auto_install_setup_text">Android Auto chưa hiển thị Fermata. Hãy cài đặt lại Fermata để ứng dụng xuất hiện. Cài đặt và dữ liệu của bạn sẽ được giữ nguyên.</string>
+    <string name="auto_install_setup_text">Android Auto chưa hiển thị Fermata. Hãy cài đặt lại Fermata để ứng dụng xuất hiện. Cài đặt và dữ liệu của bạn sẽ được giữ nguyên. Nếu bạn không dùng Android Auto, hãy nhấn “Không cần”. Bạn có thể bật lại trong Cài đặt &gt; Tiện ích bổ sung.</string>
     <string name="auto_install_stripped_text">Điện thoại này đã bỏ qua yêu cầu cài đặt lại theo cách tiêu chuẩn. Fermata sẽ hướng dẫn bạn từng bước theo cách khác.</string>
     <string name="auto_install_continue">Tiếp tục</string>
-    <string name="auto_install_dont_ask">Không hiện lại</string>
+    <string name="auto_install_not_needed">Không cần</string>
     <string name="auto_install_unsupported_title">Không hỗ trợ thiết bị này</string>
     <string name="auto_install_ok">Đồng ý</string>
 

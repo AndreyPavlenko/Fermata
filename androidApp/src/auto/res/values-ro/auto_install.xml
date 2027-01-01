@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auto_install_title">Instalare pentru Android Auto și actualizări</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">Instalare pentru Android Auto</string>
     <string name="auto_install_visible">Vizibilă în Android Auto</string>
     <string name="auto_install_not_visible">Nu este vizibilă în Android Auto</string>
     <string name="auto_install_source">Aplicația de instalare: %1$s, aplicația inițiatoare: %2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">Numărul versiunii</string>
     <string name="auto_install_os_version">Versiunea sistemului de operare</string>
     <string name="auto_install_pair_with_code">Asociați dispozitivul folosind codul de asociere</string>
-    <string name="auto_install_guide">Reinstalați prin depanare wireless</string>
+    <string name="auto_install_guide_why">Pe acest telefon, %1$s apare în Android Auto numai dacă aplicația este instalată prin depanare wireless.</string>
     <string name="auto_install_guide_text">Urmați pașii de sus în jos. După fiecare pas, reveniți la Fermata. Aplicația verifică dacă ați finalizat pasul și îl afișează pe următorul.</string>
     <string name="auto_install_step_turn_on">Activați „%1$s”</string>
     <string name="auto_install_permission_denied">Permiteți notificările de la Fermata: codul de asociere se introduce într-o notificare.</string>
@@ -57,11 +56,15 @@
     <string name="auto_install_open_dev">Deschideți „Opțiuni pentru dezvoltatori”</string>
     <string name="auto_install_updates">Actualizări</string>
     <string name="auto_install_version">Versiunea curentă</string>
+    <string name="auto_install_auto_check">Căutați automat</string>
+    <string name="auto_install_auto_check_summary">O dată pe zi, la pornirea Fermata</string>
     <string name="auto_install_prerelease">Actualizări înainte de lansare</string>
     <string name="auto_install_prerelease_summary">Include și versiunile preliminare, care pot fi instabile</string>
     <string name="auto_install_check">Căutați actualizări</string>
     <string name="auto_install_checking">Se verifică…</string>
     <string name="auto_install_up_to_date">La zi</string>
+    <string name="auto_install_plain">Actualizați fără Android Auto</string>
+    <string name="auto_install_plain_summary">%1$s va dispărea din Android Auto până când reinstalați aplicația.</string>
     <string name="auto_install_download">Descărcați și instalați %1$s v%2$s</string>
     <string name="auto_install_downloading">Se descarcă: %1$d%%. Atingeți pentru a anula.</string>
     <string name="auto_install_update_available">Actualizare disponibilă: %1$s v%2$s</string>
@@ -75,10 +78,10 @@
     <string name="auto_install_dismiss">Închideți</string>
     <string name="auto_install_setup">Configurare pentru Android Auto</string>
     <string name="auto_install_setup_action">Configurați</string>
-    <string name="auto_install_setup_text">Android Auto nu afișează încă aplicația Fermata. Reinstalați Fermata pentru a o face vizibilă. Setările și datele se păstrează.</string>
+    <string name="auto_install_setup_text">Android Auto nu afișează încă aplicația Fermata. Reinstalați Fermata pentru a o face vizibilă. Setările și datele se păstrează. Dacă nu folosiți Android Auto, atingeți „Nu este necesar”. Puteți reactiva această opțiune din Setări &gt; Extensii.</string>
     <string name="auto_install_stripped_text">Telefonul a ignorat reinstalarea standard. Fermata vă va ghida pas cu pas printr-o altă metodă.</string>
     <string name="auto_install_continue">Continuați</string>
-    <string name="auto_install_dont_ask">Nu mai afișați</string>
+    <string name="auto_install_not_needed">Nu este necesar</string>
     <string name="auto_install_unsupported_title">Funcție neacceptată pe acest dispozitiv</string>
     <string name="auto_install_ok">OK</string>
 

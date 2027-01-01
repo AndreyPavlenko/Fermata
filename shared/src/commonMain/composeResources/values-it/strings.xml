@@ -379,7 +379,8 @@
     <string name="settings_addons">Estensioni</string>
     <string name="addons_builtin">Integrata</string>
     <string name="addons_settings">Impostazioni</string>
-    <string name="addons_install_repo">Installa da repository</string>
+    <string name="addons_more">Ottieni altre estensioni</string>
+    <string name="addons_more_summary">YouTube, siti di streaming e altro</string>
     <string name="addons_repos">Elenco dei repository</string>
     <string name="addons_repo_add">Aggiungi repository</string>
     <string name="addons_repo">owner/name o URL di GitHub</string>

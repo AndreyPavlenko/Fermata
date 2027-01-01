@@ -1,12 +1,15 @@
 package me.aap.fermata.ui.settings
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -17,6 +20,7 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Source
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -55,9 +59,11 @@ import fermata.shared.generated.resources.addons_folder
 import fermata.shared.generated.resources.addons_folder_none
 import fermata.shared.generated.resources.addons_install
 import fermata.shared.generated.resources.addons_install_file
-import fermata.shared.generated.resources.addons_install_repo
 import fermata.shared.generated.resources.addons_install_url
+import fermata.shared.generated.resources.addons_more
+import fermata.shared.generated.resources.addons_more_summary
 import fermata.shared.generated.resources.addons_reload
+import fermata.shared.generated.resources.addons_repos
 import fermata.shared.generated.resources.addons_retry
 import fermata.shared.generated.resources.addons_settings
 import fermata.shared.generated.resources.addons_uninstall
@@ -65,6 +71,7 @@ import fermata.shared.generated.resources.addons_uninstall_confirm
 import fermata.shared.generated.resources.addons_url
 import fermata.shared.generated.resources.nav_menu
 import fermata.shared.generated.resources.settings_addons
+import fermata.shared.generated.resources.tv_advanced
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -130,7 +137,7 @@ fun AddonsScreen(addons: AddonManager, onOpenPage: (Route) -> Unit, onNavigateBa
 			}
 		}
 
-	PreferenceScreen(stringResource(Res.string.settings_addons), onNavigateBack) {
+	PreferenceScreen(stringResource(Res.string.settings_addons), onNavigateBack, scrollable = false) {
 		if (jobs > 0) LinearProgressIndicator(Modifier.fillMaxWidth())
 		failed?.let { retry ->
 			Surface(
@@ -152,90 +159,100 @@ fun AddonsScreen(addons: AddonManager, onOpenPage: (Route) -> Unit, onNavigateBa
 				}
 			}
 		}
-		Spacer(Modifier.height(8.dp))
-		all.forEach { a ->
-			val settings = pages.firstOrNull { it.addon == a.id }?.route
-			val edit = installer?.editRoute(a)
-			PreferenceRow(
-				leading = { LauncherIcon(a.icon, null, MaterialTheme.colorScheme.primary, Modifier.size(20.dp)) },
-				title = a.name,
-				summary =
-					listOf(a.version, installer?.kind(a) ?: stringResource(Res.string.addons_builtin))
-						.filter(String::isNotEmpty)
-						.joinToString(" · "),
-				onClick = settings?.let { { onOpenPage(it) } },
-				trailing = {
-					// Optional buttons first: settings and the switch stay aligned across rows.
-					Row(verticalAlignment = Alignment.CenterVertically) {
-						val uninstall = installer?.canUninstall(a) == true
-						if (uninstall || edit != null) {
-							Box {
-								var open by remember { mutableStateOf(false) }
-								IconButton({ open = true }) { Icon(Icons.Filled.MoreVert, stringResource(Res.string.nav_menu)) }
-								if (open) BlockNativeSurfaces()
-								DropdownMenu(open, { open = false }) {
-									if (edit != null) {
-										DropdownMenuItem(
-											{ Text(stringResource(Res.string.addons_edit)) },
-											{
-												open = false
-												onOpenPage(edit)
-											},
-											leadingIcon = { Icon(Icons.Filled.Edit, null) }
-										)
-									}
-									if (uninstall) {
-										DropdownMenuItem(
-											{ Text(stringResource(Res.string.addons_uninstall)) },
-											{
-												open = false
-												uninstalling = a
-											},
-											leadingIcon = { Icon(Icons.Filled.Delete, null) }
-										)
-									}
-								}
-							}
-						}
-						if (settings != null) {
-							IconButton({ onOpenPage(settings) }) {
-								Icon(Icons.Filled.Settings, stringResource(Res.string.addons_settings))
-							}
-						}
-						Switch(a in active, { addons.setEnabled(a, it) }, Modifier.semantics { contentDescription = a.name })
-					}
-				}
-			)
-		}
-		if (installer != null) {
-			PreferenceGroup(stringResource(Res.string.addons_install)) {
-				LinkPreferenceRow(Icons.Filled.Storefront, stringResource(Res.string.addons_install_repo)) {
-					onOpenPage(installer.repoRoute)
-				}
-				LinkPreferenceRow(Icons.Filled.FileOpen, stringResource(Res.string.addons_install_file), onClick = pickFile)
-				LinkPreferenceRow(Icons.Filled.Link, stringResource(Res.string.addons_install_url)) { askUrl = true }
-				LinkPreferenceRow(Icons.Filled.Add, stringResource(Res.string.addons_create)) { onOpenPage(installer.createRoute) }
-				val dir by installer.folder.collectAsState()
-				// Android: SAF returns the picked folder directly. Other platforms return null: open the in-app picker.
-				val pick =
-					getPlatform().folderPicker { p ->
-						if (p != null) run { setFolder(p) } else onOpenPage(installer.folderPickerRoute)
-					}
+		// Only the rows scroll: the progress and the error above stay in view.
+		Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+			Spacer(Modifier.height(8.dp))
+			if (installer != null) {
+				LinkPreferenceRow(
+					Icons.Filled.Storefront,
+					stringResource(Res.string.addons_more),
+					stringResource(Res.string.addons_more_summary)
+				) { onOpenPage(installer.catalogRoute) }
+			}
+			all.forEach { a ->
+				val settings = pages.firstOrNull { it.addon == a.id }?.route
+				val edit = installer?.editRoute(a)
 				PreferenceRow(
-					Icons.Filled.FolderOpen,
-					stringResource(Res.string.addons_folder),
-					summary = dir?.let(getPlatform()::displayName) ?: stringResource(Res.string.addons_folder_none),
-					onClick = pick,
-					trailing =
-						dir?.let {
-							{
-								Row {
-									TextButton({ run { reload() } }) { Text(stringResource(Res.string.addons_reload)) }
-									TextButton({ run { setFolder(null) } }) { Text(stringResource(Res.string.addons_clear)) }
+					leading = { LauncherIcon(a.icon, null, MaterialTheme.colorScheme.primary, Modifier.size(20.dp)) },
+					title = a.name,
+					summary =
+						listOf(a.version, installer?.kind(a) ?: stringResource(Res.string.addons_builtin))
+							.filter(String::isNotEmpty)
+							.joinToString(" · "),
+					onClick = settings?.let { { onOpenPage(it) } },
+					trailing = {
+						// Optional buttons first: settings and the switch stay aligned across rows.
+						Row(verticalAlignment = Alignment.CenterVertically) {
+							val uninstall = installer?.canUninstall(a) == true
+							if (uninstall || edit != null) {
+								Box {
+									var open by remember { mutableStateOf(false) }
+									IconButton({ open = true }) { Icon(Icons.Filled.MoreVert, stringResource(Res.string.nav_menu)) }
+									if (open) BlockNativeSurfaces()
+									DropdownMenu(open, { open = false }) {
+										if (edit != null) {
+											DropdownMenuItem(
+												{ Text(stringResource(Res.string.addons_edit)) },
+												{
+													open = false
+													onOpenPage(edit)
+												},
+												leadingIcon = { Icon(Icons.Filled.Edit, null) }
+											)
+										}
+										if (uninstall) {
+											DropdownMenuItem(
+												{ Text(stringResource(Res.string.addons_uninstall)) },
+												{
+													open = false
+													uninstalling = a
+												},
+												leadingIcon = { Icon(Icons.Filled.Delete, null) }
+											)
+										}
+									}
 								}
 							}
+							if (settings != null) {
+								IconButton({ onOpenPage(settings) }) {
+									Icon(Icons.Filled.Settings, stringResource(Res.string.addons_settings))
+								}
+							}
+							Switch(a in active, { addons.setEnabled(a, it) }, Modifier.semantics { contentDescription = a.name })
 						}
+					}
 				)
+			}
+			if (installer != null) {
+				PreferenceGroup(stringResource(Res.string.tv_advanced)) {
+					LinkPreferenceRow(Icons.Filled.Source, stringResource(Res.string.addons_repos)) {
+						onOpenPage(installer.reposRoute)
+					}
+					LinkPreferenceRow(Icons.Filled.FileOpen, stringResource(Res.string.addons_install_file), onClick = pickFile)
+					LinkPreferenceRow(Icons.Filled.Link, stringResource(Res.string.addons_install_url)) { askUrl = true }
+					LinkPreferenceRow(Icons.Filled.Add, stringResource(Res.string.addons_create)) { onOpenPage(installer.createRoute) }
+					val dir by installer.folder.collectAsState()
+					// Android: SAF returns the picked folder directly. Other platforms return null: open the in-app picker.
+					val pick =
+						getPlatform().folderPicker { p ->
+							if (p != null) run { setFolder(p) } else onOpenPage(installer.folderPickerRoute)
+						}
+					PreferenceRow(
+						Icons.Filled.FolderOpen,
+						stringResource(Res.string.addons_folder),
+						summary = dir?.let(getPlatform()::displayName) ?: stringResource(Res.string.addons_folder_none),
+						onClick = pick,
+						trailing =
+							dir?.let {
+								{
+									Row {
+										TextButton({ run { reload() } }) { Text(stringResource(Res.string.addons_reload)) }
+										TextButton({ run { setFolder(null) } }) { Text(stringResource(Res.string.addons_clear)) }
+									}
+								}
+							}
+					)
+				}
 			}
 		}
 	}

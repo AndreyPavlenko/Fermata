@@ -1,6 +1,5 @@
 <resources>
-    <string name="auto_install_title">Installazione per Android Auto e aggiornamenti</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">Installazione per Android Auto</string>
     <string name="auto_install_visible">Visibile in Android Auto</string>
     <string name="auto_install_not_visible">Non visibile in Android Auto</string>
     <string name="auto_install_source">Programma di installazione: %1$s, installazione avviata da: %2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">Numero build</string>
     <string name="auto_install_os_version">Versione del sistema operativo</string>
     <string name="auto_install_pair_with_code">Associa dispositivo con codice di accoppiamento</string>
-    <string name="auto_install_guide">Reinstalla tramite debug wireless</string>
+    <string name="auto_install_guide_why">Su questo telefono, %1$s appare in Android Auto solo se viene installata tramite debug wireless.</string>
     <string name="auto_install_guide_text">Segui i passaggi dall’alto verso il basso. Dopo ogni passaggio torna a Fermata, che ne verifica il completamento e mostra il successivo.</string>
     <string name="auto_install_step_turn_on">Attiva «%1$s»</string>
     <string name="auto_install_permission_denied">Consenti le notifiche di Fermata: dovrai inserire il codice di accoppiamento in una notifica.</string>
@@ -58,11 +57,15 @@
 
     <string name="auto_install_updates">Aggiornamenti</string>
     <string name="auto_install_version">Versione attuale</string>
+    <string name="auto_install_auto_check">Cerca automaticamente</string>
+    <string name="auto_install_auto_check_summary">Una volta al giorno, all’avvio di Fermata</string>
     <string name="auto_install_prerelease">Aggiornamenti in anteprima</string>
     <string name="auto_install_prerelease_summary">Proponi anche le versioni preliminari, che potrebbero essere instabili</string>
     <string name="auto_install_check">Cerca aggiornamenti</string>
     <string name="auto_install_checking">Verifica in corso…</string>
     <string name="auto_install_up_to_date">Tutto aggiornato</string>
+    <string name="auto_install_plain">Aggiorna senza Android Auto</string>
+    <string name="auto_install_plain_summary">%1$s scomparirà da Android Auto finché non la reinstalli.</string>
     <string name="auto_install_download">Scarica e installa %1$s v%2$s</string>
     <string name="auto_install_downloading">Download al %1$d%%, tocca per annullare</string>
     <string name="auto_install_update_available">Aggiornamento disponibile: %1$s v%2$s</string>
@@ -76,10 +79,10 @@
     <string name="auto_install_dismiss">Chiudi</string>
     <string name="auto_install_setup">Configurazione per Android Auto</string>
     <string name="auto_install_setup_action">Configura</string>
-    <string name="auto_install_setup_text">Android Auto non mostra ancora Fermata. Reinstalla Fermata per renderla visibile. Le impostazioni e i dati verranno conservati.</string>
+    <string name="auto_install_setup_text">Android Auto non mostra ancora Fermata. Reinstalla Fermata per renderla visibile. Le impostazioni e i dati verranno conservati. Se non usi Android Auto, tocca «Non mi serve». Puoi riattivare questa funzione in Impostazioni &gt; Estensioni.</string>
     <string name="auto_install_stripped_text">Il telefono ha ignorato la reinstallazione standard. Fermata ti guiderà passo passo con un altro metodo.</string>
     <string name="auto_install_continue">Continua</string>
-    <string name="auto_install_dont_ask">Non mostrare più</string>
+    <string name="auto_install_not_needed">Non mi serve</string>
     <string name="auto_install_unsupported_title">Funzione non supportata su questo dispositivo</string>
     <string name="auto_install_ok">OK</string>
 

@@ -22,6 +22,7 @@ const val RELEASE_REPO = "AndreyPavlenko/Fermata"
 const val CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L
 
 private const val LAST_CHECK = "last_update_check_ms"
+private const val AUTO_CHECK = "update_auto_check"
 private const val PRERELEASE = "update_prerelease"
 private const val UPDATE_DIR = "update"
 private const val APK = "Fermata.apk"
@@ -44,6 +45,11 @@ data class ReleaseInfo(
 	val sizeBytes: Long,
 	val created: String
 )
+
+/** Check every [CHECK_INTERVAL_MS]. */
+var PrefStore.autoCheck: Boolean
+	get() = get(AUTO_CHECK, String::toBoolean) ?: true
+	set(value) = put(AUTO_CHECK, value.takeIf { !it })
 
 /** Offer pre-release builds too. A change makes the next check due. */
 var PrefStore.prerelease: Boolean
@@ -135,6 +141,10 @@ private fun List<JSONObject>.builds(pkg: String, name: String, file: String, abi
 	)
 }
 
+/** Also if Fermata was [updated] since the [last] check: that restarts it and loses the found updates of other apps. */
+fun isCheckDue(auto: Boolean, now: Long, last: Long, updated: Long) =
+	auto && (now - last !in 0 until CHECK_INTERVAL_MS || last <= updated)
+
 /** The newest build of [app], installed or not. Fails if there is none. */
 suspend fun findRelease(app: ExtraApp, prefs: PrefStore): Result<ReleaseInfo> = withContext(Dispatchers.IO) {
 	runCatching {
@@ -144,15 +154,15 @@ suspend fun findRelease(app: ExtraApp, prefs: PrefStore): Result<ReleaseInfo> = 
 }
 
 /**
- * The updates of Fermata and of the installed [EXTRA_APPS]. Empty if checked within [CHECK_INTERVAL_MS], unless [force]
- * or Fermata was updated since: the update restarts the app, which loses the found updates of the other apps.
+ * The updates of Fermata and of the installed [EXTRA_APPS]. Empty if the check is not due, see [isCheckDue], unless
+ * [force].
  */
 suspend fun checkForUpdates(context: Context, prefs: PrefStore, force: Boolean = false): Result<List<ReleaseInfo>> =
 	withContext(Dispatchers.IO) {
 		runCatching {
 			val now = System.currentTimeMillis()
 			val last = prefs.get(LAST_CHECK, String::toLongOrNull) ?: 0L
-			if (!force && now - last in 0 until CHECK_INTERVAL_MS && last > lastUpdateTime(context)) {
+			if (!force && !isCheckDue(prefs.autoCheck, now, last, lastUpdateTime(context))) {
 				return@runCatching emptyList()
 			}
 			val assets = fetchAssets(prefs.prerelease)

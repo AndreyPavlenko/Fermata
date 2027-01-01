@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auto_install_title">Instalacija za Android Auto i ažuriranja</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">Instalacija za Android Auto</string>
     <string name="auto_install_visible">Vidljiva u sustavu Android Auto</string>
     <string name="auto_install_not_visible">Nije vidljiva u sustavu Android Auto</string>
     <string name="auto_install_source">Instalacijski program: %1$s, pokretač instalacije: %2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">Broj međuverzije</string>
     <string name="auto_install_os_version">Verzija OS-a</string>
     <string name="auto_install_pair_with_code">Upari uređaj pomoću koda za uparivanje</string>
-    <string name="auto_install_guide">Ponovna instalacija putem bežičnog otklanjanja pogrešaka</string>
+    <string name="auto_install_guide_why">Na ovom telefonu aplikacija %1$s prikazuje se u sustavu Android Auto samo ako je instalirana putem bežičnog otklanjanja pogrešaka.</string>
     <string name="auto_install_guide_text">Slijedite korake odozgo prema dolje. Nakon svakog koraka vratite se u aplikaciju Fermata. Ona će provjeriti je li korak dovršen i prikazati sljedeći.</string>
     <string name="auto_install_step_turn_on">Uključite „%1$s”</string>
     <string name="auto_install_permission_denied">Dopustite obavijesti za aplikaciju Fermata jer se kod za uparivanje unosi u obavijesti.</string>
@@ -57,11 +56,15 @@
     <string name="auto_install_open_dev">Otvori „Opcije za razvojne programere”</string>
     <string name="auto_install_updates">Ažuriranja</string>
     <string name="auto_install_version">Trenutačna verzija</string>
+    <string name="auto_install_auto_check">Provjeravaj automatski</string>
+    <string name="auto_install_auto_check_summary">Jednom dnevno, pri pokretanju aplikacije Fermata</string>
     <string name="auto_install_prerelease">Probna izdanja</string>
     <string name="auto_install_prerelease_summary">Ponudi i probna izdanja koja mogu biti nestabilna</string>
     <string name="auto_install_check">Provjeri ima li ažuriranja</string>
     <string name="auto_install_checking">Provjera…</string>
     <string name="auto_install_up_to_date">Sve je ažurno</string>
+    <string name="auto_install_plain">Ažuriraj bez sustava Android Auto</string>
+    <string name="auto_install_plain_summary">Aplikacija %1$s nestat će iz sustava Android Auto dok je ponovno ne instalirate.</string>
     <string name="auto_install_download">Preuzmi i instaliraj aplikaciju %1$s v%2$s</string>
     <string name="auto_install_downloading">Preuzimanje %1$d%%, dodirnite za otkazivanje</string>
     <string name="auto_install_update_available">%1$s: dostupno je ažuriranje v%2$s</string>
@@ -75,10 +78,10 @@
     <string name="auto_install_dismiss">Zatvori</string>
     <string name="auto_install_setup">Postavljanje za Android Auto</string>
     <string name="auto_install_setup_action">Postavi</string>
-    <string name="auto_install_setup_text">Android Auto još ne prikazuje aplikaciju Fermata. Ponovno je instalirajte kako bi postala vidljiva. Vaše postavke i podaci ostat će sačuvani.</string>
+    <string name="auto_install_setup_text">Android Auto još ne prikazuje aplikaciju Fermata. Ponovno je instalirajte kako bi postala vidljiva. Vaše postavke i podaci ostat će sačuvani. Ako ne koristite Android Auto, dodirnite „Nije potrebno”. To možete ponovno uključiti u izborniku Postavke &gt; Dodaci.</string>
     <string name="auto_install_stripped_text">Standardna ponovna instalacija na ovom telefonu nije imala učinka. Fermata će vas korak po korak provesti kroz drugi postupak.</string>
     <string name="auto_install_continue">Nastavi</string>
-    <string name="auto_install_dont_ask">Ne prikazuj više</string>
+    <string name="auto_install_not_needed">Nije potrebno</string>
     <string name="auto_install_unsupported_title">Nije podržano na ovom uređaju</string>
     <string name="auto_install_ok">U redu</string>
 

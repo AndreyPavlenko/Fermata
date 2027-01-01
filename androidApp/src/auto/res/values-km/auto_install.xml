@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auto_install_title">ការដំឡើងសម្រាប់ Android Auto &amp; បច្ចុប្បន្នភាព</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">ការដំឡើងសម្រាប់ Android Auto</string>
     <string name="auto_install_visible">បង្ហាញក្នុង Android Auto</string>
     <string name="auto_install_not_visible">មិនបង្ហាញក្នុង Android Auto ទេ</string>
     <string name="auto_install_source">កម្មវិធីដំឡើង៖ %1$s ស្នើឱ្យដំឡើងដោយ៖ %2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">លេខកំណែបង្កើត</string>
     <string name="auto_install_os_version">កំណែប្រព័ន្ធប្រតិបត្តិការ</string>
     <string name="auto_install_pair_with_code">ផ្គូផ្គងឧបករណ៍ដោយប្រើលេខកូដផ្គូផ្គង</string>
-    <string name="auto_install_guide">ដំឡើងឡើងវិញតាមការកែកំហុសឥតខ្សែ</string>
+    <string name="auto_install_guide_why">លើទូរសព្ទនេះ %1$s បង្ហាញក្នុង Android Auto លុះត្រាតែដំឡើងតាមការកែកំហុសឥតខ្សែ។</string>
     <string name="auto_install_guide_text">សូមធ្វើតាមជំហានពីលើចុះក្រោម។ ក្រោយបញ្ចប់ជំហាននីមួយៗ សូមត្រឡប់ទៅ Fermata ដើម្បីឱ្យកម្មវិធីពិនិត្យ រួចបង្ហាញជំហានបន្ទាប់។</string>
     <string name="auto_install_step_turn_on">បើក «%1$s»</string>
     <string name="auto_install_permission_denied">សូមអនុញ្ញាតឱ្យ Fermata ផ្ញើការជូនដំណឹង ព្រោះអ្នកត្រូវបញ្ចូលលេខកូដផ្គូផ្គងក្នុងការជូនដំណឹង។</string>
@@ -57,11 +56,15 @@
     <string name="auto_install_open_dev">បើក «ជម្រើសសម្រាប់អ្នកអភិវឌ្ឍន៍»</string>
     <string name="auto_install_updates">បច្ចុប្បន្នភាព</string>
     <string name="auto_install_version">កំណែបច្ចុប្បន្ន</string>
+    <string name="auto_install_auto_check">ពិនិត្យដោយស្វ័យប្រវត្តិ</string>
+    <string name="auto_install_auto_check_summary">ម្ដងក្នុងមួយថ្ងៃ ពេលបើក Fermata</string>
     <string name="auto_install_prerelease">បច្ចុប្បន្នភាពមុនចេញផ្សាយផ្លូវការ</string>
     <string name="auto_install_prerelease_summary">ផ្ដល់ជម្រើសកំណែសាកល្បងផងដែរ។ កំណែទាំងនេះអាចដំណើរការមិនស្ថិតស្ថេរ</string>
     <string name="auto_install_check">ពិនិត្យរកបច្ចុប្បន្នភាព</string>
     <string name="auto_install_checking">កំពុងពិនិត្យ…</string>
     <string name="auto_install_up_to_date">ជាកំណែចុងក្រោយហើយ</string>
+    <string name="auto_install_plain">ធ្វើបច្ចុប្បន្នភាពដោយគ្មាន Android Auto</string>
+    <string name="auto_install_plain_summary">%1$s នឹងបាត់ពី Android Auto រហូតដល់អ្នកដំឡើងវាឡើងវិញ។</string>
     <string name="auto_install_download">ទាញយក &amp; ដំឡើង %1$s v%2$s</string>
     <string name="auto_install_downloading">កំពុងទាញយក %1$d%% ប៉ះដើម្បីបោះបង់</string>
     <string name="auto_install_update_available">%1$s មានកំណែថ្មី v%2$s</string>
@@ -75,10 +78,10 @@
     <string name="auto_install_dismiss">បិទសារ</string>
     <string name="auto_install_setup">ការរៀបចំសម្រាប់ Android Auto</string>
     <string name="auto_install_setup_action">រៀបចំ</string>
-    <string name="auto_install_setup_text">Android Auto មិនទាន់បង្ហាញ Fermata ទេ។ សូមដំឡើង Fermata ឡើងវិញដើម្បីឱ្យវាបង្ហាញ។ ការកំណត់ និងទិន្នន័យរបស់អ្នកនឹងនៅដដែល។</string>
+    <string name="auto_install_setup_text">Android Auto មិនទាន់បង្ហាញ Fermata ទេ។ សូមដំឡើង Fermata ឡើងវិញដើម្បីឱ្យវាបង្ហាញ។ ការកំណត់ និងទិន្នន័យរបស់អ្នកនឹងនៅដដែល។ បើអ្នកមិនប្រើ Android Auto សូមប៉ះ «មិនត្រូវការ»។ អ្នកអាចបើកវាឡើងវិញក្នុង ការកំណត់ &gt; កម្មវិធីបន្ថែម។</string>
     <string name="auto_install_stripped_text">ការដំឡើងឡើងវិញតាមវិធីស្តង់ដារមិនបានផលលើទូរសព្ទនេះទេ។ Fermata នឹងណែនាំអ្នកឱ្យប្រើវិធីផ្សេងមួយជំហានម្ដងៗ។</string>
     <string name="auto_install_continue">បន្ត</string>
-    <string name="auto_install_dont_ask">កុំបង្ហាញម្ដងទៀត</string>
+    <string name="auto_install_not_needed">មិនត្រូវការ</string>
     <string name="auto_install_unsupported_title">ឧបករណ៍នេះមិនគាំទ្រទេ</string>
     <string name="auto_install_ok">យល់ព្រម</string>
 

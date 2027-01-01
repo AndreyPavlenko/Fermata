@@ -61,6 +61,7 @@ import me.aap.fermata.app.builtInAddons
 import me.aap.fermata.app.installApp
 import me.aap.fermata.core.fs.VfsServers
 import me.aap.fermata.core.model.installDownloader
+import me.aap.fermata.core.platform.AppUpdater
 import me.aap.fermata.core.platform.AudioFocus
 import me.aap.fermata.core.platform.Platform
 import me.aap.fermata.core.secrets.SecretStore
@@ -232,6 +233,7 @@ object AndroidPlatform : Platform {
 				.toPath()
 	override val fileSystem: FileSystem = SafFileSystem(AndroidApp.get().contentResolver)
 	override val secrets: SecretStore by lazy { VaultSecretStore(configDirPath / "secrets.bin", AndroidVaultKey) }
+	override val updater: AppUpdater? get() = flavorUpdater
 	override val roots: List<Path> get() = (fileSystem as SafFileSystem).mountedRoots
 	override val savedRoots: List<Path> get() = roots
 

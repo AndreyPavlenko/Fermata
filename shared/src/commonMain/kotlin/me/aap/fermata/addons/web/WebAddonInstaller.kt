@@ -52,8 +52,9 @@ import me.aap.fermata.addons.web.data.isSafePath
 import me.aap.fermata.addons.web.data.parseManifest
 import me.aap.fermata.addons.web.data.unzip
 import me.aap.fermata.addons.web.ui.ConsentDialog
+import me.aap.fermata.addons.web.ui.WebAddonCatalogScreen
 import me.aap.fermata.addons.web.ui.WebAddonEditScreen
-import me.aap.fermata.addons.web.ui.WebAddonRepoScreen
+import me.aap.fermata.addons.web.ui.WebAddonReposScreen
 import me.aap.fermata.core.platform.getPlatform
 import me.aap.fermata.core.prefs.Codec
 import me.aap.fermata.core.prefs.appPrefs
@@ -96,7 +97,7 @@ class RepoEntry internal constructor(
 	internal val src: RepoAddon,
 	internal val token: String?
 ) : InstallEntry(manifest, state, old) {
-	val path get() = src.path
+	val key get() = "${src.repo}/${src.path}"
 	val icon = manifest.iconRef { GitHub.read(src, it, token, cache = true) }
 }
 
@@ -140,9 +141,13 @@ data class WebAddonEditRoute(val id: String? = null) : Route
 @Serializable
 data class WebAddonFolderRoute(val path: String? = null) : Route
 
-/** The repositories; with [repo] its categories; with [category] too, its addons. */
+/** The addons of the repositories. */
 @Serializable
-data class WebAddonRepoRoute(val repo: String? = null, val category: String? = null) : Route
+data object WebAddonCatalogRoute : Route
+
+/** The repositories. */
+@Serializable
+data object WebAddonReposRoute : Route
 
 /** `icon.<ext>` of a custom addon icon; null if not PNG, JPEG or vector XML. */
 internal fun iconExt(b: ByteArray) = when {
@@ -192,7 +197,8 @@ class WebAddonInstaller(internal val manager: AddonManager) : AddonInstaller {
 	override val folder = _folder.asStateFlow()
 	override val createRoute: Route = WebAddonEditRoute()
 	override val folderPickerRoute: Route = WebAddonFolderRoute()
-	override val repoRoute: Route = WebAddonRepoRoute()
+	override val catalogRoute: Route = WebAddonCatalogRoute
+	override val reposRoute: Route = WebAddonReposRoute
 
 	/** See [locked]. */
 	private val lock = Mutex()
@@ -217,7 +223,8 @@ class WebAddonInstaller(internal val manager: AddonManager) : AddonInstaller {
 		subclass(WebAddonSettingsRoute::class, WebAddonSettingsRoute.serializer())
 		subclass(WebAddonEditRoute::class, WebAddonEditRoute.serializer())
 		subclass(WebAddonFolderRoute::class, WebAddonFolderRoute.serializer())
-		subclass(WebAddonRepoRoute::class, WebAddonRepoRoute.serializer())
+		subclass(WebAddonCatalogRoute::class, WebAddonCatalogRoute.serializer())
+		subclass(WebAddonReposRoute::class, WebAddonReposRoute.serializer())
 	}
 
 	override fun kind(a: Addon) = if (a is WebAddon) "Web addon" else null
@@ -258,7 +265,8 @@ class WebAddonInstaller(internal val manager: AddonManager) : AddonInstaller {
 				nav.pop()
 			}
 		}
-		entry<WebAddonRepoRoute> { r -> WebAddonRepoScreen(this@WebAddonInstaller, r, nav::push, nav::back) }
+		entry<WebAddonCatalogRoute> { WebAddonCatalogScreen(this@WebAddonInstaller, nav::back) }
+		entry<WebAddonReposRoute> { WebAddonReposScreen(this@WebAddonInstaller, nav::back) }
 	}
 
 	/** Without the ids of the other addons. */
@@ -346,16 +354,11 @@ class WebAddonInstaller(internal val manager: AddonManager) : AddonInstaller {
 		appPrefs.set(REPOS_KEY, l, Codec.stringList.encode)
 	}
 
-	/** In the repository order. */
-	suspend fun categories(repo: String) = GitHub.addons(repo, token(repo)).map(RepoAddon::category).distinct()
-
-	/** The installable addons of [category]; the others, and the ones failing to load, are skipped. */
-	suspend fun addons(repo: String, category: String) = coroutineScope {
+	/** The installable addons of [repo], in its order; the others, and the ones failing to load, are skipped. */
+	suspend fun addons(repo: String) = coroutineScope {
 		GitHub
 			.addons(repo, token(repo))
-			.filter {
-				it.category == category
-			}.map { async { entry(it) } }
+			.map { async { entry(it) } }
 			.awaitAll()
 			.filterNotNull()
 	}

@@ -83,6 +83,7 @@ import me.aap.fermata.nav.Route
 import me.aap.fermata.nav.ServicesRoute
 import me.aap.fermata.nav.SubtitlesRoute
 import me.aap.fermata.nav.ThemeRoute
+import me.aap.fermata.nav.UpdatesRoute
 import me.aap.fermata.ui.KeyAction
 import me.aap.fermata.ui.KeyBinding
 import me.aap.fermata.ui.KeyBindings
@@ -90,6 +91,7 @@ import me.aap.fermata.ui.KeyGesture
 import me.aap.fermata.ui.component.DonateDialog
 import me.aap.fermata.ui.component.DropdownPreferenceRow
 import me.aap.fermata.ui.component.LinkPreferenceRow
+import me.aap.fermata.ui.component.LocalCarKeyboard
 import me.aap.fermata.ui.component.PreferenceGroup
 import me.aap.fermata.ui.component.PreferenceRow
 import me.aap.fermata.ui.component.PreferenceScreen
@@ -163,6 +165,7 @@ fun SettingsScreen(
 			}
 		}
 		PreferenceGroup(stringResource(Res.string.settings_group_about)) {
+			if (LocalCarKeyboard.current == null) getPlatform().updater?.SettingsRow { onOpen(UpdatesRoute) }
 			LinkPreferenceRow(Icons.AutoMirrored.Filled.Subject, stringResource(Res.string.settings_log)) { onOpen(LogRoute) }
 			LinkPreferenceRow(Icons.Filled.Gavel, stringResource(Res.string.settings_licenses)) { onOpen(LicensesRoute) }
 			if (BuildConfig.DONATE) {

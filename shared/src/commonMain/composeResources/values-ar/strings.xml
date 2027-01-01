@@ -387,7 +387,8 @@
     <string name="settings_addons">الإضافات</string>
     <string name="addons_builtin">مدمجة</string>
     <string name="addons_settings">الإعدادات</string>
-    <string name="addons_install_repo">تثبيت من مستودع</string>
+    <string name="addons_more">الحصول على المزيد من الإضافات</string>
+    <string name="addons_more_summary">YouTube ومواقع البث والمزيد</string>
     <string name="addons_repos">المستودعات</string>
     <string name="addons_repo_add">إضافة مستودع</string>
     <string name="addons_repo">owner/name أو رابط GitHub</string>

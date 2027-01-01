@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auto_install_title">Instalación y actualizaciones para Android Auto</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">Instalación para Android Auto</string>
     <string name="auto_install_visible">Visible en Android Auto</string>
     <string name="auto_install_not_visible">No aparece en Android Auto</string>
     <string name="auto_install_source">Instalador: %1$s. Instalación iniciada por: %2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">Número de compilación</string>
     <string name="auto_install_os_version">Versión del sistema operativo</string>
     <string name="auto_install_pair_with_code">Vincular dispositivo con código de vinculación</string>
-    <string name="auto_install_guide">Reinstalar mediante depuración inalámbrica</string>
+    <string name="auto_install_guide_why">En este teléfono, %1$s solo aparece en Android Auto si se instala mediante depuración inalámbrica.</string>
     <string name="auto_install_guide_text">Sigue los pasos de arriba abajo. Después de cada paso, vuelve a Fermata para que lo compruebe y te muestre el siguiente.</string>
     <string name="auto_install_step_turn_on">Activar «%1$s»</string>
     <string name="auto_install_permission_denied">Permite que Fermata muestre notificaciones: tendrás que introducir el código de vinculación en una notificación.</string>
@@ -57,11 +56,15 @@
     <string name="auto_install_open_dev">Abrir «Opciones de desarrollador»</string>
     <string name="auto_install_updates">Actualizaciones</string>
     <string name="auto_install_version">Versión actual</string>
+    <string name="auto_install_auto_check">Buscar automáticamente</string>
+    <string name="auto_install_auto_check_summary">Una vez al día, al iniciar Fermata</string>
     <string name="auto_install_prerelease">Versiones preliminares</string>
     <string name="auto_install_prerelease_summary">Ofrecer también versiones preliminares, que pueden ser inestables</string>
     <string name="auto_install_check">Buscar actualizaciones</string>
     <string name="auto_install_checking">Comprobando…</string>
     <string name="auto_install_up_to_date">Todo al día</string>
+    <string name="auto_install_plain">Actualizar sin Android Auto</string>
+    <string name="auto_install_plain_summary">%1$s desaparecerá de Android Auto hasta que la reinstales.</string>
     <string name="auto_install_download">Descargar e instalar %1$s v%2$s</string>
     <string name="auto_install_downloading">Descargando: %1$d%%. Toca para cancelar</string>
     <string name="auto_install_update_available">Actualización disponible: %1$s v%2$s</string>
@@ -75,10 +78,10 @@
     <string name="auto_install_dismiss">Cerrar</string>
     <string name="auto_install_setup">Configuración para Android Auto</string>
     <string name="auto_install_setup_action">Configurar</string>
-    <string name="auto_install_setup_text">Android Auto aún no muestra Fermata. Reinstala Fermata para que aparezca. Se conservarán tus ajustes y datos.</string>
+    <string name="auto_install_setup_text">Android Auto aún no muestra Fermata. Reinstala Fermata para que aparezca. Se conservarán tus ajustes y datos. Si no usas Android Auto, toca «No lo necesito». Puedes volver a activarlo en Ajustes &gt; Complementos.</string>
     <string name="auto_install_stripped_text">Este teléfono ignoró la reinstalación estándar. Fermata te guiará paso a paso para usar otro método.</string>
     <string name="auto_install_continue">Continuar</string>
-    <string name="auto_install_dont_ask">No volver a mostrar</string>
+    <string name="auto_install_not_needed">No lo necesito</string>
     <string name="auto_install_unsupported_title">No compatible con este dispositivo</string>
     <string name="auto_install_ok">Aceptar</string>
 

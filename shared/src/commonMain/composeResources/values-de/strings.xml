@@ -375,7 +375,8 @@
     <string name="settings_addons">Erweiterungen</string>
     <string name="addons_builtin">Integriert</string>
     <string name="addons_settings">Einstellungen</string>
-    <string name="addons_install_repo">Aus Repository installieren</string>
+    <string name="addons_more">Weitere Erweiterungen</string>
+    <string name="addons_more_summary">YouTube, Streaming-Seiten und mehr</string>
     <string name="addons_repos">Repositories</string>
     <string name="addons_repo_add">Repository hinzufügen</string>
     <string name="addons_repo">owner/name oder GitHub-URL</string>

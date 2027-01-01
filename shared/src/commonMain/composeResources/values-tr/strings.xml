@@ -375,7 +375,8 @@
     <string name="settings_addons">Eklentiler</string>
     <string name="addons_builtin">Yerleşik</string>
     <string name="addons_settings">Ayarlar</string>
-    <string name="addons_install_repo">Depodan yükle</string>
+    <string name="addons_more">Daha fazla eklenti edinin</string>
+    <string name="addons_more_summary">YouTube, yayın siteleri ve daha fazlası</string>
     <string name="addons_repos">Depolar</string>
     <string name="addons_repo_add">Depo ekle</string>
     <string name="addons_repo">owner/name veya GitHub URL’si</string>

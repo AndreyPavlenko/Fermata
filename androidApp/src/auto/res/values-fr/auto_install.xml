@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auto_install_title">Installation et mises à jour pour Android Auto</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">Installation pour Android Auto</string>
     <string name="auto_install_visible">Visible dans Android Auto</string>
     <string name="auto_install_not_visible">Non visible dans Android Auto</string>
     <string name="auto_install_source">Programme d’installation : %1$s, à la demande de : %2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">Numéro de build</string>
     <string name="auto_install_os_version">Version du système d’exploitation</string>
     <string name="auto_install_pair_with_code">Associer l’appareil avec un code d’association</string>
-    <string name="auto_install_guide">Réinstaller via le débogage sans fil</string>
+    <string name="auto_install_guide_why">Sur ce téléphone, %1$s n’apparaît dans Android Auto que si l’application est installée via le débogage sans fil.</string>
     <string name="auto_install_guide_text">Suivez les étapes de haut en bas. Après chaque étape, revenez dans Fermata pour que l’application vérifie que l’étape est terminée et affiche la suivante.</string>
     <string name="auto_install_step_turn_on">Activer « %1$s »</string>
     <string name="auto_install_permission_denied">Autorisez les notifications de Fermata : le code d’association se saisit dans une notification.</string>
@@ -57,11 +56,15 @@
     <string name="auto_install_open_dev">Ouvrir les options pour les développeurs</string>
     <string name="auto_install_updates">Mises à jour</string>
     <string name="auto_install_version">Version actuelle</string>
+    <string name="auto_install_auto_check">Rechercher automatiquement</string>
+    <string name="auto_install_auto_check_summary">Une fois par jour, au démarrage de Fermata</string>
     <string name="auto_install_prerelease">Versions préliminaires</string>
     <string name="auto_install_prerelease_summary">Proposer aussi les versions préliminaires, qui peuvent être instables</string>
     <string name="auto_install_check">Rechercher des mises à jour</string>
     <string name="auto_install_checking">Vérification…</string>
     <string name="auto_install_up_to_date">À jour</string>
+    <string name="auto_install_plain">Mettre à jour sans Android Auto</string>
+    <string name="auto_install_plain_summary">%1$s disparaîtra d’Android Auto jusqu’à sa réinstallation.</string>
     <string name="auto_install_download">Télécharger et installer %1$s v%2$s</string>
     <string name="auto_install_downloading">Téléchargement : %1$d%%, appuyez pour annuler</string>
     <string name="auto_install_update_available">%1$s : mise à jour v%2$s disponible</string>
@@ -75,10 +78,10 @@
     <string name="auto_install_dismiss">Fermer</string>
     <string name="auto_install_setup">Configuration pour Android Auto</string>
     <string name="auto_install_setup_action">Configurer</string>
-    <string name="auto_install_setup_text">Fermata n’apparaît pas encore dans Android Auto. Réinstallez Fermata pour le rendre visible. Vos paramètres et vos données seront conservés.</string>
+    <string name="auto_install_setup_text">Fermata n’apparaît pas encore dans Android Auto. Réinstallez Fermata pour le rendre visible. Vos paramètres et vos données seront conservés. Si vous n’utilisez pas Android Auto, appuyez sur « Pas nécessaire ». Vous pourrez réactiver cette option dans Paramètres &gt; Extensions.</string>
     <string name="auto_install_stripped_text">Ce téléphone n’a pas pris en compte la réinstallation standard. Fermata va vous guider pas à pas pour utiliser une autre méthode.</string>
     <string name="auto_install_continue">Continuer</string>
-    <string name="auto_install_dont_ask">Ne plus afficher</string>
+    <string name="auto_install_not_needed">Pas nécessaire</string>
     <string name="auto_install_unsupported_title">Fonction non prise en charge sur cet appareil</string>
     <string name="auto_install_ok">OK</string>
 

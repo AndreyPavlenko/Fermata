@@ -387,7 +387,8 @@
     <string name="settings_addons">Extensii</string>
     <string name="addons_builtin">Integrată</string>
     <string name="addons_settings">Setări</string>
-    <string name="addons_install_repo">Instalați dintr-un depozit</string>
+    <string name="addons_more">Obțineți mai multe extensii</string>
+    <string name="addons_more_summary">YouTube, site-uri de streaming și altele</string>
     <string name="addons_repos">Depozite</string>
     <string name="addons_repo_add">Adăugați un depozit</string>
     <string name="addons_repo">owner/name sau adresă URL GitHub</string>

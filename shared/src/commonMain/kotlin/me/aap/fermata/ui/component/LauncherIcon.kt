@@ -1,6 +1,7 @@
 package me.aap.fermata.ui.component
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,7 +42,7 @@ fun LauncherIcon(icon: IconRef, description: String?, tint: Color, modifier: Mod
 		when (val i = image) {
 			is ImageVector -> Icon(rememberVectorPainter(i), description, modifier, tint)
 			is ImageBitmap -> Image(i, description, modifier)
-			else -> Unit
+			else -> Spacer(modifier) // Keeps the layout stable while loading.
 		}
 	}
 }

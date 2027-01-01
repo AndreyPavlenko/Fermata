@@ -1,8 +1,13 @@
 package me.aap.fermata.ui.settings
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -18,7 +23,11 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import me.aap.fermata.core.platform.AppLocale
+import me.aap.fermata.core.platform.AppUpdater
+import me.aap.fermata.core.platform.Platform
 import me.aap.fermata.core.platform.applyAppLanguage
+import me.aap.fermata.core.platform.getPlatform
+import me.aap.fermata.core.platform.installPlatform
 import me.aap.fermata.core.prefs.appPrefs
 import me.aap.fermata.core.service.ServiceProvider
 import me.aap.fermata.core.service.ServiceType
@@ -37,6 +46,7 @@ import me.aap.fermata.nav.Route
 import me.aap.fermata.nav.ServicesRoute
 import me.aap.fermata.nav.SubtitlesRoute
 import me.aap.fermata.nav.ThemeRoute
+import me.aap.fermata.nav.UpdatesRoute
 import me.aap.fermata.player.AudioSelector
 import me.aap.fermata.player.SubtitleScale
 import me.aap.fermata.test.installTestPlatform
@@ -44,6 +54,8 @@ import me.aap.fermata.ui.KeyAction
 import me.aap.fermata.ui.KeyBinding
 import me.aap.fermata.ui.KeyBindings
 import me.aap.fermata.ui.KeyGesture
+import me.aap.fermata.ui.component.LinkPreferenceRow
+import me.aap.fermata.ui.component.LocalCarKeyboard
 import me.aap.fermata.ui.theme.ThemeSpec
 
 @OptIn(ExperimentalTestApi::class)
@@ -95,6 +107,51 @@ class SettingsUiTest {
 			assertEquals(route, opened.last())
 		}
 		assertEquals(9, opened.size)
+	}
+
+	@Test
+	fun updatesLinkShownWithUpdaterOutsideOfCar() = runComposeUiTest {
+		val opened = mutableListOf<Route>()
+		var car by mutableStateOf(false)
+		var hasUpdater by mutableStateOf(false)
+		val fakeUpdater =
+			object : AppUpdater {
+				@Composable
+				override fun SettingsRow(onOpen: () -> Unit) = LinkPreferenceRow(Icons.Filled.Refresh, "Updates", onClick = onOpen)
+
+				@Composable
+				override fun Screen(onNavigateBack: () -> Unit) = Unit
+
+				@Composable
+				override fun Overlay(onOpen: () -> Unit) = Unit
+			}
+		installPlatform(
+			object : Platform by getPlatform() {
+				override val updater get() = fakeUpdater.takeIf { hasUpdater }
+			}
+		)
+		val keyboard =
+			object : SoftwareKeyboardController {
+				override fun show() = Unit
+
+				override fun hide() = Unit
+			}
+		setContent {
+			CompositionLocalProvider(LocalCarKeyboard provides keyboard.takeIf { car }) {
+				SettingsScreen({ opened += it }, onNavigateBack = {})
+			}
+		}
+		onNodeWithText("Updates").assertDoesNotExist()
+
+		hasUpdater = true
+		waitForIdle()
+		onNodeWithText("Updates").performScrollTo().performClick()
+		waitForIdle()
+		assertEquals(listOf<Route>(UpdatesRoute), opened)
+
+		car = true
+		waitForIdle()
+		onNodeWithText("Updates").assertDoesNotExist()
 	}
 
 	@Test

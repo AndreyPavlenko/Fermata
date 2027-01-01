@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import me.aap.fermata.addon.AddonManager
+import me.aap.fermata.addons.web.data.RepoAddon
 import me.aap.fermata.addons.web.data.WebAddonApp
 import me.aap.fermata.addons.web.data.WebAddonHomeConfig
 import me.aap.fermata.addons.web.data.WebAddonManifest
@@ -29,6 +30,7 @@ import me.aap.fermata.addons.web.data.WebAddonSearchConfig
 import me.aap.fermata.addons.web.data.WebAddonSetting
 import me.aap.fermata.addons.web.data.WebAddonSite
 import me.aap.fermata.addons.web.data.parseManifest
+import me.aap.fermata.addons.web.ui.catalogSections
 import me.aap.fermata.api.AppActions
 import me.aap.fermata.api.AppApi
 import me.aap.fermata.core.platform.Platform
@@ -331,6 +333,23 @@ class WebAddonInstallerTest {
 						}
 					}
 			}
+		)
+	}
+
+	@Test
+	fun catalogSections() {
+		fun entry(path: String, old: WebAddonManifest? = null) = RepoEntry(
+			WebAddonManifest(path.substringAfter('/'), 1, path, permissions = listOf("microphone")),
+			if (old == null) RepoEntryState.NOT_INSTALLED else RepoEntryState.UPDATE,
+			old,
+			RepoAddon("owner/name", "", path, "", emptyMap()),
+			null
+		)
+		val old = WebAddonManifest("d", 1, "d")
+		val l = listOf(entry("Examples/a"), entry("Video/b"), entry("Music/c"), entry("Video/d", old))
+		assertEquals(
+			listOf("Pending" to listOf(l[3]), "Video" to listOf(l[1]), "Music" to listOf(l[2]), "Examples" to listOf(l[0])),
+			catalogSections(l, "Pending").toList()
 		)
 	}
 

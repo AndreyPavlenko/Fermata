@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auto_install_title">Android Auto向けインストール&amp;更新</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">Android Auto向けインストール</string>
     <string name="auto_install_visible">Android Autoに表示されます</string>
     <string name="auto_install_not_visible">Android Autoに表示されません</string>
     <string name="auto_install_source">インストーラー：%1$s、要求元：%2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">ビルド番号</string>
     <string name="auto_install_os_version">OSバージョン</string>
     <string name="auto_install_pair_with_code">ペア設定コードによるデバイスのペア設定</string>
-    <string name="auto_install_guide">ワイヤレスデバッグで再インストール</string>
+    <string name="auto_install_guide_why">この端末では、ワイヤレスデバッグでインストールした場合にのみ%1$sがAndroid Autoに表示されます。</string>
     <string name="auto_install_guide_text">上から順に操作してください。各手順が終わるたびにFermataに戻ると、結果を確認して次の手順を表示します。</string>
     <string name="auto_install_step_turn_on">「%1$s」をオンにする</string>
     <string name="auto_install_permission_denied">通知からペア設定コードを入力するため、Fermataの通知を許可してください。</string>
@@ -57,11 +56,15 @@
     <string name="auto_install_open_dev">開発者向けオプションを開く</string>
     <string name="auto_install_updates">更新</string>
     <string name="auto_install_version">現在のバージョン</string>
+    <string name="auto_install_auto_check">自動的に確認</string>
+    <string name="auto_install_auto_check_summary">1日1回、Fermataの起動時</string>
     <string name="auto_install_prerelease">プレリリース版への更新</string>
     <string name="auto_install_prerelease_summary">プレリリース版も更新候補に含めます。動作が不安定な場合があります。</string>
     <string name="auto_install_check">更新を確認</string>
     <string name="auto_install_checking">確認中…</string>
     <string name="auto_install_up_to_date">最新です</string>
+    <string name="auto_install_plain">Android Autoなしで更新</string>
+    <string name="auto_install_plain_summary">%1$sは、再インストールするまでAndroid Autoに表示されなくなります。</string>
     <string name="auto_install_download">%1$s v%2$sをダウンロード&amp;インストール</string>
     <string name="auto_install_downloading">ダウンロード中：%1$d%%、タップでキャンセル</string>
     <string name="auto_install_update_available">%1$s v%2$sに更新できます</string>
@@ -75,10 +78,10 @@
     <string name="auto_install_dismiss">閉じる</string>
     <string name="auto_install_setup">Android Auto用の設定</string>
     <string name="auto_install_setup_action">設定する</string>
-    <string name="auto_install_setup_text">Android AutoにFermataがまだ表示されていません。表示するにはFermataを再インストールしてください。設定とデータは保持されます。</string>
+    <string name="auto_install_setup_text">Android AutoにFermataがまだ表示されていません。表示するにはFermataを再インストールしてください。設定とデータは保持されます。Android Autoを使わない場合は「使用しない」をタップしてください。[設定] &gt; [アドオン]でいつでも有効に戻せます。</string>
     <string name="auto_install_stripped_text">このスマートフォンでは標準の再インストールが反映されませんでした。Fermataが別の方法を手順ごとにご案内します。</string>
     <string name="auto_install_continue">続行</string>
-    <string name="auto_install_dont_ask">今後表示しない</string>
+    <string name="auto_install_not_needed">使用しない</string>
     <string name="auto_install_unsupported_title">この端末には対応していません</string>
     <string name="auto_install_ok">OK</string>
 

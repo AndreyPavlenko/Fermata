@@ -106,6 +106,7 @@ import me.aap.fermata.nav.ThemeEditRoute
 import me.aap.fermata.nav.ThemeRoute
 import me.aap.fermata.nav.TranslatorRoute
 import me.aap.fermata.nav.TtsRoute
+import me.aap.fermata.nav.UpdatesRoute
 import me.aap.fermata.nav.menuDefaults
 import me.aap.fermata.player.Player
 import me.aap.fermata.ui.AppKeyInput
@@ -119,6 +120,7 @@ import me.aap.fermata.ui.LocalKeyHost
 import me.aap.fermata.ui.component.AlertDialog
 import me.aap.fermata.ui.component.DonateDialog
 import me.aap.fermata.ui.component.LocalBack
+import me.aap.fermata.ui.component.LocalCarKeyboard
 import me.aap.fermata.ui.component.LocalNativeSurfaceGuard
 import me.aap.fermata.ui.component.NativeSurfaceGuard
 import me.aap.fermata.ui.component.NavFocus
@@ -348,6 +350,7 @@ fun FermataApp(config: AppConfig) {
 				entry<SttRoute> { SpeechToTextScreen(navigator::back) }
 				entry<TtsRoute> { TextToSpeechScreen(navigator::back) }
 				entry<AddonsRoute> { AddonsScreen(addons, navigator::push, navigator::back) }
+				getPlatform().updater?.let { entry<UpdatesRoute> { _ -> it.Screen(navigator::back) } }
 				addons.installer?.let { with(it) { screens(navigator) } }
 				entry<PlayerRoute> { route ->
 					currentMedia?.takeIf { it.id == route.id }?.let { media ->
@@ -567,6 +570,12 @@ fun FermataApp(config: AppConfig) {
 							Alignment.BottomCenter
 						) {
 							Column(horizontalAlignment = Alignment.CenterHorizontally) {
+								if (LocalCarKeyboard.current == null) {
+									getPlatform().updater?.Overlay {
+										control.push(SettingsRoute)
+										control.push(UpdatesRoute)
+									}
+								}
 								overlays.forEach { if (it.slot == OverlaySlot.Bottom) it.content() }
 							}
 						}

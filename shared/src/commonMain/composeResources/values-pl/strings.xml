@@ -390,7 +390,8 @@
     <string name="settings_addons">Dodatki</string>
     <string name="addons_builtin">Wbudowany</string>
     <string name="addons_settings">Ustawienia</string>
-    <string name="addons_install_repo">Zainstaluj z repozytorium</string>
+    <string name="addons_more">Pobierz więcej dodatków</string>
+    <string name="addons_more_summary">YouTube, serwisy streamingowe i inne</string>
     <string name="addons_repos">Repozytoria</string>
     <string name="addons_repo_add">Dodaj repozytorium</string>
     <string name="addons_repo">owner/name lub adres URL w serwisie GitHub</string>

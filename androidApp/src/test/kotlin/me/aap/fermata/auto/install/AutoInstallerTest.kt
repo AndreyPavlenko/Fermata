@@ -3,6 +3,7 @@ package me.aap.fermata.auto.install
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class AutoInstallerTest {
@@ -12,8 +13,24 @@ class AutoInstallerTest {
 	private fun pending(method: InstallMethod, base: InstallState = InstallState()) =
 		base.copy(pendingMethod = method, pendingUpdateTime = updated, pendingLaunchMs = launch)
 
-	private fun assertNoPending(s: InstallState) =
+	private fun assertNoPending(s: InstallState) {
 		assertEquals(Triple(null, 0L, 0L), Triple(s.pendingMethod, s.pendingUpdateTime, s.pendingLaunchMs))
+		assertFalse(s.pendingReinstall)
+	}
+
+	/** The dialog of the start after an install launched from [state], [replaced] unless cancelled. */
+	private fun promptAfter(
+		state: InstallState,
+		method: InstallMethod?,
+		reinstall: Boolean,
+		isAa: Boolean,
+		sdk: Int = 34,
+		replaced: Boolean = true
+	): Prompt? {
+		val old = state.launched(method, reinstall, updated, launch)
+		val now = launch + if (replaced) 1 else SETTLE_WINDOW_MS + 1
+		return startupPrompt(sdk, isAa, old, settleInstall(old, if (replaced) now else updated, isAa, now))
+	}
 
 	@Test
 	fun amStartCommand() {
@@ -131,6 +148,91 @@ class AutoInstallerTest {
 			InstallMethod.CLASSIC,
 			selectUpdateMethod(34, InstallState(preferredMethod = InstallMethod.ADB, classicStripped = true, adbFailed = true))
 		)
+	}
+
+	@Test
+	fun notVisibleUpdatesPlainly() {
+		listOf(
+			InstallState(),
+			InstallState(classicStripped = true),
+			InstallState(preferredMethod = InstallMethod.ADB, classicStripped = true)
+		).forEach { s ->
+			listOf(30, 34).forEach { assertNull(selectUpdateMethod(it, false, s)) }
+			// Nothing is recorded, so the update does not change the later ones.
+			val launched = s.launched(null, false, updated, launch)
+			assertEquals(s, launched)
+			assertEquals(s, settleInstall(launched, launch + 1, false, launch + 1))
+		}
+	}
+
+	@Test
+	fun visibleKeepsMethod() {
+		assertEquals(InstallMethod.CLASSIC, selectUpdateMethod(34, true, InstallState()))
+		assertEquals(InstallMethod.ADB, selectUpdateMethod(34, true, InstallState(classicStripped = true)))
+		val s = InstallState(preferredMethod = InstallMethod.ADB)
+		assertEquals(InstallMethod.ADB, selectUpdateMethod(34, true, s))
+		assertEquals(pending(InstallMethod.ADB, s), s.launched(InstallMethod.ADB, false, updated, launch))
+	}
+
+	@Test
+	fun plainUpdateOptsOut() {
+		val s = InstallState(preferredMethod = InstallMethod.ADB, classicStripped = true)
+		assertNull(selectUpdateMethod(34, true, s, plain = true))
+		// Also drops the pending launch of an abandoned attempt.
+		assertEquals(s, pending(InstallMethod.ADB, s).launched(null, false, updated, launch))
+	}
+
+	@Test
+	fun setupIsOfferedOnce() {
+		val s = InstallState()
+		assertEquals(Prompt.Setup, startupPrompt(34, false, s, s))
+		val asked = s.copy(dontAskAgain = true)
+		assertNull(startupPrompt(34, false, asked, asked))
+		assertNull(startupPrompt(34, true, s, s))
+		val unsupported = InstallState(classicStripped = true, adbFailed = true)
+		assertNull(startupPrompt(34, false, unsupported, unsupported))
+	}
+
+	@Test
+	fun reinstallIsFollowedUp() {
+		val s = InstallState(dontAskAgain = true)
+		val stripped = s.copy(classicStripped = true)
+		InstallMethod.entries.forEach { assertEquals(Prompt.Done, promptAfter(s, it, reinstall = true, isAa = true)) }
+		assertEquals(Prompt.Stripped, promptAfter(s, InstallMethod.CLASSIC, reinstall = true, isAa = false))
+		assertEquals(Prompt.Unsupported, promptAfter(s, InstallMethod.CLASSIC, reinstall = true, isAa = false, sdk = 33))
+		assertEquals(Prompt.AdbFailed, promptAfter(s, InstallMethod.ADB, reinstall = true, isAa = false))
+		assertEquals(Prompt.Unsupported, promptAfter(stripped, InstallMethod.ADB, reinstall = true, isAa = false))
+		// Cancelled.
+		InstallMethod.entries.forEach {
+			assertNull(promptAfter(s, it, reinstall = true, isAa = false, replaced = false))
+		}
+	}
+
+	@Test
+	fun updateIsNotFollowedUp() {
+		val s = InstallState(dontAskAgain = true)
+		listOf(null, InstallMethod.CLASSIC, InstallMethod.ADB).forEach { m ->
+			listOf(true, false).forEach { assertNull(promptAfter(s, m, reinstall = false, isAa = it)) }
+		}
+	}
+
+	@Test
+	fun stateIsSaved() {
+		val prefs = MapPrefs()
+		val s = InstallState(
+			InstallMethod.ADB,
+			updated,
+			launch,
+			pendingReinstall = true,
+			InstallMethod.CLASSIC,
+			classicStripped = true,
+			adbFailed = true,
+			dontAskAgain = true
+		)
+		prefs.saveInstallState(s)
+		assertEquals(s, prefs.installState())
+		prefs.saveInstallState(InstallState())
+		assertTrue(prefs.map.isEmpty())
 	}
 
 	@Test

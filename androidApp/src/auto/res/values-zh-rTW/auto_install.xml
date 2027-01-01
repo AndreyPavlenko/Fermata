@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auto_install_title">Android Auto 安裝與更新</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">Android Auto 安裝</string>
     <string name="auto_install_visible">Android Auto 中已顯示 Fermata</string>
     <string name="auto_install_not_visible">Android Auto 中未顯示 Fermata</string>
     <string name="auto_install_source">安裝程式：%1$s，發起安裝的應用程式：%2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">版本號碼</string>
     <string name="auto_install_os_version">作業系統版本</string>
     <string name="auto_install_pair_with_code">使用配對碼配對裝置</string>
-    <string name="auto_install_guide">透過無線偵錯重新安裝</string>
+    <string name="auto_install_guide_why">在這支手機上，%1$s 必須透過無線偵錯安裝，才會顯示在 Android Auto 中。</string>
     <string name="auto_install_guide_text">請由上往下依序操作。每完成一個步驟，請返回 Fermata，讓程式確認進度並顯示下一個步驟。</string>
     <string name="auto_install_step_turn_on">開啟「%1$s」</string>
     <string name="auto_install_permission_denied">請允許 Fermata 傳送通知，因為需要在通知中輸入配對碼。</string>
@@ -57,11 +56,15 @@
     <string name="auto_install_open_dev">開啟「開發人員選項」</string>
     <string name="auto_install_updates">更新</string>
     <string name="auto_install_version">目前版本</string>
+    <string name="auto_install_auto_check">自動檢查</string>
+    <string name="auto_install_auto_check_summary">每天一次，在 Fermata 啟動時</string>
     <string name="auto_install_prerelease">預覽版更新</string>
     <string name="auto_install_prerelease_summary">同時提供預覽版更新，這些版本可能不穩定</string>
     <string name="auto_install_check">檢查更新</string>
     <string name="auto_install_checking">正在檢查…</string>
     <string name="auto_install_up_to_date">已是最新版本</string>
+    <string name="auto_install_plain">更新但不保留 Android Auto</string>
+    <string name="auto_install_plain_summary">%1$s 會從 Android Auto 中消失，直到您重新安裝為止。</string>
     <string name="auto_install_download">下載並安裝 %1$s v%2$s</string>
     <string name="auto_install_downloading">正在下載 %1$d%%，輕觸即可取消</string>
     <string name="auto_install_update_available">%1$s 有新版本 v%2$s 可供更新</string>
@@ -75,10 +78,10 @@
     <string name="auto_install_dismiss">關閉</string>
     <string name="auto_install_setup">設定 Fermata 以搭配 Android Auto 使用</string>
     <string name="auto_install_setup_action">設定</string>
-    <string name="auto_install_setup_text">Android Auto 尚未顯示 Fermata。請重新安裝 Fermata 讓它顯示在 Android Auto 中。原有的設定和資料都會保留。</string>
+    <string name="auto_install_setup_text">Android Auto 尚未顯示 Fermata。請重新安裝 Fermata 讓它顯示在 Android Auto 中。原有的設定和資料都會保留。如果您不使用 Android Auto，請輕觸「不需要」。之後可以在「設定」&gt;「附加元件」中重新開啟。</string>
     <string name="auto_install_stripped_text">用標準方式重新安裝在這支手機上沒有生效。Fermata 會逐步引導您改用其他方式安裝。</string>
     <string name="auto_install_continue">繼續</string>
-    <string name="auto_install_dont_ask">不再顯示</string>
+    <string name="auto_install_not_needed">不需要</string>
     <string name="auto_install_unsupported_title">這部裝置不支援此功能</string>
     <string name="auto_install_ok">確定</string>
 

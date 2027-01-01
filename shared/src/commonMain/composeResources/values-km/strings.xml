@@ -373,7 +373,8 @@
     <string name="settings_addons">កម្មវិធីបន្ថែម</string>
     <string name="addons_builtin">មានស្រាប់</string>
     <string name="addons_settings">ការកំណត់</string>
-    <string name="addons_install_repo">ដំឡើងពីឃ្លាំង</string>
+    <string name="addons_more">ទទួលបានកម្មវិធីបន្ថែមច្រើនទៀត</string>
+    <string name="addons_more_summary">YouTube គេហទំព័រផ្សាយវីដេអូ និងច្រើនទៀត</string>
     <string name="addons_repos">ឃ្លាំងកម្មវិធីបន្ថែម</string>
     <string name="addons_repo_add">បន្ថែមឃ្លាំង</string>
     <string name="addons_repo">owner/name ឬ URL របស់ GitHub</string>

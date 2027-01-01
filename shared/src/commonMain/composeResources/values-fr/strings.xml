@@ -378,7 +378,8 @@
     <string name="settings_addons">Extensions</string>
     <string name="addons_builtin">Intégrée</string>
     <string name="addons_settings">Paramètres</string>
-    <string name="addons_install_repo">Installer depuis un dépôt</string>
+    <string name="addons_more">Obtenir plus d’extensions</string>
+    <string name="addons_more_summary">YouTube, sites de streaming et plus</string>
     <string name="addons_repos">Dépôts</string>
     <string name="addons_repo_add">Ajouter un dépôt</string>
     <string name="addons_repo">owner/name ou URL GitHub</string>

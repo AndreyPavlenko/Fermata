@@ -9,29 +9,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Source
-import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -42,7 +35,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -73,6 +65,7 @@ import fermata.shared.generated.resources.addons_empty
 import fermata.shared.generated.resources.addons_install
 import fermata.shared.generated.resources.addons_install_failed
 import fermata.shared.generated.resources.addons_installed
+import fermata.shared.generated.resources.addons_more
 import fermata.shared.generated.resources.addons_pending
 import fermata.shared.generated.resources.addons_remove
 import fermata.shared.generated.resources.addons_repo
@@ -88,142 +81,166 @@ import kotlinx.coroutines.launch
 import me.aap.fermata.addons.web.InstallEntry
 import me.aap.fermata.addons.web.RepoEntry
 import me.aap.fermata.addons.web.RepoEntryState
-import me.aap.fermata.addons.web.WebAddon
 import me.aap.fermata.addons.web.WebAddonInstaller
-import me.aap.fermata.addons.web.WebAddonRepoRoute
 import me.aap.fermata.addons.web.ZipEntry
 import me.aap.fermata.addons.web.data.WebAddonManifest
 import me.aap.fermata.core.util.Log
-import me.aap.fermata.nav.Route
 import me.aap.fermata.ui.component.AlertDialog
-import me.aap.fermata.ui.component.FermataTopBar
 import me.aap.fermata.ui.component.LauncherIcon
 import me.aap.fermata.ui.component.LinkPreferenceRow
 import me.aap.fermata.ui.component.LoadError
-import me.aap.fermata.ui.component.LocalBack
 import me.aap.fermata.ui.component.PreferenceHeader
 import me.aap.fermata.ui.component.PreferenceRow
+import me.aap.fermata.ui.component.PreferenceScreen
 import me.aap.fermata.ui.component.rememberTextFieldState
 import me.aap.fermata.ui.excludeKeyBindingsOnFocus
 import me.aap.fermata.ui.focusOnOpen
 import org.jetbrains.compose.resources.stringResource
 
-/** The repositories, the categories of [WebAddonRepoRoute.repo] or the addons of [WebAddonRepoRoute.category]. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Sections by title: [pending] of the updates to approve, then the categories, `Examples` last. */
+internal fun catalogSections(l: List<RepoEntry>, pending: String): Map<String, List<RepoEntry>> = l
+	.sortedBy {
+		when {
+			it.widens -> 0
+			it.src.category == "Examples" -> 2
+			else -> 1
+		}
+	}.groupBy { if (it.widens) pending else it.src.category }
+
+/** The addons of all the repositories; each repository is shown as soon as it loads. */
 @Composable
-internal fun WebAddonRepoScreen(
-	installer: WebAddonInstaller,
-	route: WebAddonRepoRoute,
-	onOpen: (Route) -> Unit,
-	onNavigateBack: () -> Unit
-) {
-	val repo = route.repo
-	val category = route.category
-	val bar = TopAppBarDefaults.pinnedScrollBehavior()
-	Scaffold(
-		Modifier.nestedScroll(bar.nestedScrollConnection),
-		topBar = {
-			CompositionLocalProvider(LocalBack provides onNavigateBack) {
-				FermataTopBar(category ?: repo ?: stringResource(Res.string.addons_repos), scrollBehavior = bar)
+internal fun WebAddonCatalogScreen(installer: WebAddonInstaller, onNavigateBack: () -> Unit) {
+	val repos by installer.repos.collectAsState()
+	val scope = rememberCoroutineScope()
+	var gen by remember { mutableIntStateOf(0) }
+	var loaded by remember { mutableStateOf(emptyMap<String, List<RepoEntry>>()) }
+	// By the repository failed to load.
+	var errors by remember { mutableStateOf(emptyMap<String, String>()) }
+	var busy by remember { mutableStateOf(emptySet<String>()) }
+	var failed by remember { mutableStateOf<String?>(null) }
+	var consent by remember { mutableStateOf<RepoEntry?>(null) }
+
+	LaunchedEffect(gen, repos) {
+		errors = emptyMap()
+		repos.forEach { r ->
+			launch {
+				try {
+					val l = installer.addons(r)
+					loaded += r to l
+				} catch (e: CancellationException) {
+					throw e
+				} catch (e: Exception) {
+					Log.e(e) { "Failed to load the repository $r" }
+					errors += r to (e.message ?: e.toString())
+				}
 			}
 		}
-	) { padding ->
-		val mod = Modifier.fillMaxSize().padding(padding)
+	}
+
+	fun install(e: RepoEntry) {
+		if (e.key in busy) return
+		busy += e.key
+		failed = null
+		scope.launch {
+			try {
+				installer.install(e)
+				gen++
+			} catch (ex: CancellationException) {
+				throw ex
+			} catch (ex: Exception) {
+				Log.e(ex) { "Addon installation failed" }
+				failed = ex.message ?: ex.toString()
+			} finally {
+				busy -= e.key
+			}
+		}
+	}
+
+	val pending = stringResource(Res.string.addons_pending)
+	val sections = remember(repos, loaded, pending) { catalogSections(repos.flatMap { loaded[it].orEmpty() }, pending) }
+	val loading = repos.any { it !in loaded && it !in errors }
+	val error = errors.entries.joinToString("\n") { (r, e) -> "$r: $e" }
+	PreferenceScreen(stringResource(Res.string.addons_more), onNavigateBack, scrollable = false) {
+		if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+		failed?.let {
+			Text(
+				stringResource(Res.string.addons_install_failed, it),
+				Modifier.padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite },
+				MaterialTheme.colorScheme.error,
+				style = MaterialTheme.typography.bodyMedium
+			)
+		}
 		when {
-			repo == null -> {
-				Repos(installer, mod, onOpen)
+			sections.isNotEmpty() -> {
+				if (errors.isNotEmpty()) {
+					Row(
+						Modifier.padding(start = 16.dp, end = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+						verticalAlignment = Alignment.CenterVertically
+					) {
+						Text(
+							error,
+							Modifier.weight(1f),
+							MaterialTheme.colorScheme.error,
+							maxLines = 3,
+							overflow = TextOverflow.Ellipsis,
+							style = MaterialTheme.typography.bodyMedium
+						)
+						TextButton({ gen++ }) { Text(stringResource(Res.string.addons_retry)) }
+					}
+				}
+				LazyColumn(Modifier.weight(1f)) {
+					sections.forEach { (title, l) ->
+						item { PreferenceHeader(title) }
+						items(l, RepoEntry::key) { e ->
+							AddonRow(e, repos.size > 1, e.key in busy) { if (e.needsConsent) consent = e else install(e) }
+						}
+					}
+				}
 			}
 
-			category == null -> {
-				Loaded(mod, { installer.categories(repo) }) { l, _ ->
-					items(l, { it }) { c -> LinkPreferenceRow(Icons.Filled.Category, c) { onOpen(WebAddonRepoRoute(repo, c)) } }
-				}
+			loading -> {}
+
+			errors.isNotEmpty() -> {
+				LoadError(error, { gen++ }, Modifier.fillMaxSize())
 			}
 
 			else -> {
-				val scope = rememberCoroutineScope()
-				var busy by remember { mutableStateOf(emptySet<String>()) }
-				var error by remember { mutableStateOf<String?>(null) }
-				var consent by remember { mutableStateOf<Pair<RepoEntry, () -> Unit>?>(null) }
-				Loaded(mod, { installer.addons(repo, category) }) { l, reload ->
-					error?.let {
-						item {
-							Text(
-								stringResource(Res.string.addons_install_failed, it),
-								Modifier.padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite },
-								MaterialTheme.colorScheme.error,
-								style = MaterialTheme.typography.bodyMedium
-							)
-						}
-					}
-					items(l, RepoEntry::path) { e ->
-						AddonRow(e, e.path in busy) {
-							val install: () -> Unit = {
-								if (e.path !in busy) {
-									busy += e.path
-									error = null
-									scope.launch {
-										try {
-											installer.install(e)
-											reload()
-										} catch (ex: CancellationException) {
-											throw ex
-										} catch (ex: Exception) {
-											Log.e(ex) { "Addon installation failed" }
-											error = ex.message ?: ex.toString()
-										} finally {
-											busy -= e.path
-										}
-									}
-								}
-							}
-							if (e.needsConsent) consent = e to install else install()
-						}
-					}
-				}
-				consent?.let { (e, install) ->
-					ConsentDialog(e, { consent = null }) {
-						consent = null
-						install()
-					}
+				Column(
+					Modifier.fillMaxSize().padding(24.dp),
+					Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+					Alignment.CenterHorizontally
+				) {
+					Icon(Icons.Filled.Source, null, Modifier.size(48.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+					Text(
+						stringResource(Res.string.addons_empty),
+						style = MaterialTheme.typography.titleMedium,
+						color = MaterialTheme.colorScheme.onSurfaceVariant,
+						textAlign = TextAlign.Center
+					)
 				}
 			}
+		}
+	}
+	consent?.let { e ->
+		ConsentDialog(e, { consent = null }) {
+			consent = null
+			install(e)
 		}
 	}
 }
 
 @Composable
-private fun Repos(installer: WebAddonInstaller, modifier: Modifier, onOpen: (Route) -> Unit) {
+internal fun WebAddonReposScreen(installer: WebAddonInstaller, onNavigateBack: () -> Unit) {
 	val repos by installer.repos.collectAsState()
-	val pending by installer.pending.collectAsState()
-	val addons by installer.manager.all.collectAsState()
 	var adding by remember { mutableStateOf(false) }
 	var removing by remember { mutableStateOf<String?>(null) }
-	// The category of a pending update, where its consent is asked.
-	val reviews =
-		remember(addons, pending, repos) {
-			addons.mapNotNull { a ->
-				val o = (a as? WebAddon)?.takeIf { it.id in pending }?.origin ?: return@mapNotNull null
-				repos.firstOrNull { it.equals(o.repo, ignoreCase = true) }?.let { r ->
-					a to
-						WebAddonRepoRoute(r, o.path.substringBefore('/'))
-				}
-			}
-		}
-	LazyColumn(modifier) {
-		if (reviews.isNotEmpty()) {
-			item { PreferenceHeader(stringResource(Res.string.addons_pending)) }
-			items(reviews, { it.first.id }) { (a, route) ->
-				LinkPreferenceRow(Icons.Filled.Update, a.name, route.category) { onOpen(route) }
-			}
-			item { PreferenceHeader(stringResource(Res.string.addons_repos)) }
-		}
-		items(repos, { it }) { r ->
-			PreferenceRow(Icons.Filled.Source, r, onClick = { onOpen(WebAddonRepoRoute(r)) }) {
+	PreferenceScreen(stringResource(Res.string.addons_repos), onNavigateBack) {
+		repos.forEach { r ->
+			PreferenceRow(Icons.Filled.Source, r) {
 				IconButton({ removing = r }) { Icon(Icons.Filled.Delete, stringResource(Res.string.addons_remove)) }
 			}
 		}
-		item { LinkPreferenceRow(Icons.Filled.Add, stringResource(Res.string.addons_repo_add)) { adding = true } }
+		LinkPreferenceRow(Icons.Filled.Add, stringResource(Res.string.addons_repo_add)) { adding = true }
 	}
 	if (adding) {
 		var input by remember { mutableStateOf("") }
@@ -289,72 +306,8 @@ private fun Repos(installer: WebAddonInstaller, modifier: Modifier, onOpen: (Rou
 	}
 }
 
-/** Shows the progress, the error with Retry or the empty state of [load], then [content]; `reload` keeps the items shown. */
 @Composable
-private fun <T> Loaded(
-	modifier: Modifier,
-	load: suspend () -> List<T>,
-	content: LazyListScope.(List<T>, reload: () -> Unit) -> Unit
-) {
-	var gen by remember { mutableIntStateOf(0) }
-	var items by remember { mutableStateOf<List<T>?>(null) }
-	var error by remember { mutableStateOf<String?>(null) }
-	LaunchedEffect(gen) {
-		error = null
-		try {
-			items = load()
-		} catch (e: CancellationException) {
-			throw e
-		} catch (e: Exception) {
-			Log.e(e) { "Failed to load the repository" }
-			error = e.message ?: e.toString()
-		}
-	}
-	LazyColumn(modifier) {
-		val l = items
-		val err = error
-		when {
-			err != null && l == null -> {
-				item { LoadError(err, { gen++ }, Modifier.fillParentMaxSize()) }
-			}
-
-			err != null -> {
-				item {
-					Column(Modifier.padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
-						Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-						TextButton({ gen++ }) { Text(stringResource(Res.string.addons_retry)) }
-					}
-				}
-			}
-
-			l == null -> {
-				item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-			}
-
-			l.isEmpty() -> {
-				item {
-					Column(
-						Modifier.fillParentMaxSize().padding(24.dp),
-						Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-						Alignment.CenterHorizontally
-					) {
-						Icon(Icons.Filled.Source, null, Modifier.size(48.dp), MaterialTheme.colorScheme.onSurfaceVariant)
-						Text(
-							stringResource(Res.string.addons_empty),
-							style = MaterialTheme.typography.titleMedium,
-							color = MaterialTheme.colorScheme.onSurfaceVariant,
-							textAlign = TextAlign.Center
-						)
-					}
-				}
-			}
-		}
-		if (l != null) content(l) { gen++ }
-	}
-}
-
-@Composable
-private fun AddonRow(e: RepoEntry, busy: Boolean, onInstall: () -> Unit) {
+private fun AddonRow(e: RepoEntry, showRepo: Boolean, busy: Boolean, onInstall: () -> Unit) {
 	val m = e.manifest
 	Row(
 		Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -363,7 +316,7 @@ private fun AddonRow(e: RepoEntry, busy: Boolean, onInstall: () -> Unit) {
 		LauncherIcon(e.icon, null, MaterialTheme.colorScheme.primary, Modifier.size(32.dp))
 		Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
 			Text(m.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-			listOf(m.description, m.version).filter(String::isNotEmpty).forEach {
+			listOf(m.description, m.version, if (showRepo) e.src.repo else "").filter(String::isNotEmpty).forEach {
 				Text(
 					it,
 					style = MaterialTheme.typography.bodySmall,

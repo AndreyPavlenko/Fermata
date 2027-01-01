@@ -24,6 +24,9 @@ interface Platform {
 	/** The OS-protected storage of the app secrets. */
 	val secrets: SecretStore get() = throw UnsupportedOperationException("No secret storage")
 
+	/** Null if the app is updated by a store or a package manager. */
+	val updater: AppUpdater? get() = null
+
 	fun displayName(path: Path): String = path.name
 
 	fun displayPath(path: Path): String? = path.toString()

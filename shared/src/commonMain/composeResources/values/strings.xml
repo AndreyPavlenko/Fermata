@@ -384,7 +384,8 @@
     <string name="settings_addons">Addons</string>
     <string name="addons_builtin">Built-in</string>
     <string name="addons_settings">Settings</string>
-    <string name="addons_install_repo">Install from repository</string>
+    <string name="addons_more">Get more addons</string>
+    <string name="addons_more_summary">YouTube, streaming sites and more</string>
     <string name="addons_repos">Repositories</string>
     <string name="addons_repo_add">Add repository</string>
     <string name="addons_repo">owner/name or GitHub URL</string>

@@ -44,7 +44,7 @@ class SettingsTest {
 		page("Licenses", "https://github.com/AndreyPavlenko/Fermata")
 		page("Addons", "Folders") {
 			page("AI Agent", "Provider")
-			page("Install from repository", "Add repository", "Repositories")
+			page("Repositories", "Add repository")
 			page("Create addon", "Entry URL")
 			page("Addons folder", "Local Storage", "Select Folder")
 		}

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auto_install_title">Android Auto용 설치 &amp; 업데이트</string>
-    <string name="auto_install_aa">Android Auto</string>
+    <string name="auto_install_title">Android Auto용 설치</string>
     <string name="auto_install_visible">Android Auto에 표시됨</string>
     <string name="auto_install_not_visible">Android Auto에 표시되지 않음</string>
     <string name="auto_install_source">설치 앱: %1$s, 설치를 요청한 앱: %2$s</string>
@@ -23,7 +22,7 @@
     <string name="auto_install_build_number">빌드 번호</string>
     <string name="auto_install_os_version">OS 버전</string>
     <string name="auto_install_pair_with_code">페어링 코드로 기기 페어링</string>
-    <string name="auto_install_guide">무선 디버깅으로 재설치</string>
+    <string name="auto_install_guide_why">이 휴대전화에서는 무선 디버깅으로 설치해야만 %1$s 앱이 Android Auto에 표시됩니다.</string>
     <string name="auto_install_guide_text">위에서부터 순서대로 진행하세요. 각 단계를 마칠 때마다 Fermata로 돌아오면 완료 여부를 확인하고 다음 단계를 표시합니다.</string>
     <string name="auto_install_step_turn_on">‘%1$s’ 켜기</string>
     <string name="auto_install_permission_denied">Fermata 알림을 허용하세요. 알림에서 페어링 코드를 입력해야 합니다.</string>
@@ -57,11 +56,15 @@
     <string name="auto_install_open_dev">개발자 옵션 열기</string>
     <string name="auto_install_updates">업데이트</string>
     <string name="auto_install_version">현재 버전</string>
+    <string name="auto_install_auto_check">자동으로 확인</string>
+    <string name="auto_install_auto_check_summary">하루에 한 번, Fermata를 시작할 때</string>
     <string name="auto_install_prerelease">사전 출시 버전 업데이트</string>
     <string name="auto_install_prerelease_summary">불안정할 수 있는 사전 출시 버전도 업데이트에 포함합니다.</string>
     <string name="auto_install_check">업데이트 확인</string>
     <string name="auto_install_checking">확인 중…</string>
     <string name="auto_install_up_to_date">최신 버전입니다.</string>
+    <string name="auto_install_plain">Android Auto 없이 업데이트</string>
+    <string name="auto_install_plain_summary">%1$s 앱은 재설치할 때까지 Android Auto에 표시되지 않습니다.</string>
     <string name="auto_install_download">%1$s v%2$s 다운로드 &amp; 설치</string>
     <string name="auto_install_downloading">다운로드 중 %1$d%%, 취소하려면 탭하세요.</string>
     <string name="auto_install_update_available">%1$s v%2$s 업데이트가 있습니다.</string>
@@ -75,10 +78,10 @@
     <string name="auto_install_dismiss">닫기</string>
     <string name="auto_install_setup">Android Auto용 설정</string>
     <string name="auto_install_setup_action">설정하기</string>
-    <string name="auto_install_setup_text">아직 Android Auto에 Fermata가 표시되지 않습니다. 표시하려면 Fermata를 재설치하세요. 설정과 데이터는 유지됩니다.</string>
+    <string name="auto_install_setup_text">아직 Android Auto에 Fermata가 표시되지 않습니다. 표시하려면 Fermata를 재설치하세요. 설정과 데이터는 유지됩니다. Android Auto를 사용하지 않으면 ‘필요 없음’을 탭하세요. 설정 &gt; 부가 기능에서 다시 켤 수 있습니다.</string>
     <string name="auto_install_stripped_text">이 휴대전화에서는 기본 방식으로 재설치해도 변경 사항이 적용되지 않았습니다. Fermata가 다른 방법을 단계별로 안내합니다.</string>
     <string name="auto_install_continue">계속</string>
-    <string name="auto_install_dont_ask">다시 표시하지 않음</string>
+    <string name="auto_install_not_needed">필요 없음</string>
     <string name="auto_install_unsupported_title">이 기기에서는 지원되지 않음</string>
     <string name="auto_install_ok">확인</string>
 
