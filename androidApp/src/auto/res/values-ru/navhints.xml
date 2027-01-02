@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navhints_title">Подсказки навигации</string>
+    <string name="navhints_position">Положение на экране автомобиля</string>
+    <string name="navhints_x">По горизонтали</string>
+    <string name="navhints_y">По вертикали</string>
+    <string name="navhints_show">Когда показывать</string>
+    <string name="navhints_fullscreen">Только в полноэкранном режиме</string>
+    <string name="navhints_far">Вдали от манёвра</string>
+    <string name="navhints_far_card">Полная карточка</string>
+    <string name="navhints_far_chip">Маленькая плашка</string>
+    <string name="navhints_far_none">Ничего</string>
+    <string name="navhints_distance">Полная карточка: расстояние</string>
+    <string name="navhints_time">Полная карточка: время</string>
+    <string name="navhints_time_hint">Смотря что наступит раньше</string>
+    <string name="navhints_seconds">%1$d с</string>
+</resources>

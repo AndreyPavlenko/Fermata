@@ -26,8 +26,10 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -289,7 +291,7 @@ internal fun <T> MultiChoicePreferenceRow(
 	)
 }
 
-/** [onChange] is called when the drag ends, or on every step if [live]. */
+/** [onChange] is called when the drag ends, or on every step if [live]. The [buttons] are for a step, on a wide range. */
 @Composable
 fun SliderPreferenceRow(
 	icon: ImageVector,
@@ -299,6 +301,7 @@ fun SliderPreferenceRow(
 	valueLabel: @Composable (Int) -> String,
 	summary: String? = null,
 	live: Boolean = false,
+	buttons: Boolean = false,
 	onChange: (Int) -> Unit
 ) {
 	val s =
@@ -315,15 +318,23 @@ fun SliderPreferenceRow(
 	Column(Modifier.fillMaxWidth()) {
 		PreferenceRow(icon, title, summary = summary) { ValueText(valueLabel(s.value.roundToInt())) }
 		// Start aligned with the title: ListItem start padding + icon badge + gap.
-		Slider(
-			s,
-			{
-				s.value = it
-				if (live) onChange(it.roundToInt())
-			},
-			Modifier.padding(start = 62.dp, end = 16.dp),
-			onValueChangeFinished = { if (!live) onChange(s.value.roundToInt()) }
-		)
+		Row(Modifier.padding(start = 62.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+			if (buttons) {
+				IconButton({ onChange(value - 1) }, enabled = value > range.first) { Icon(Icons.Filled.Remove, "$title −1") }
+			}
+			Slider(
+				s,
+				{
+					s.value = it
+					if (live) onChange(it.roundToInt())
+				},
+				Modifier.weight(1f),
+				onValueChangeFinished = { if (!live) onChange(s.value.roundToInt()) }
+			)
+			if (buttons) {
+				IconButton({ onChange(value + 1) }, enabled = value < range.last) { Icon(Icons.Filled.Add, "$title +1") }
+			}
+		}
 	}
 }
 

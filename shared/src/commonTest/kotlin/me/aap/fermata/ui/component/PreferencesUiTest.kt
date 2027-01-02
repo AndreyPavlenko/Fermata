@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.click
@@ -173,6 +174,19 @@ class PreferencesUiTest {
 		assertTrue(value in 20..25, "$value")
 		value = 3
 		onNodeWithText("3 dp").assertExists()
+	}
+
+	@Test
+	fun sliderButtonsStepWithinTheRange() = runComposeUiTest {
+		var value by mutableStateOf(99)
+		setContent {
+			SliderPreferenceRow(Icons.Filled.Settings, "X", value, 0..100, { "$it %" }, buttons = true) { value = it }
+		}
+		onNodeWithContentDescription("X +1").performClick()
+		onNodeWithText("100 %").assertExists()
+		onNodeWithContentDescription("X +1").assertIsNotEnabled()
+		onNodeWithContentDescription("X −1").performClick()
+		onNodeWithText("99 %").assertExists()
 	}
 
 	@Test
