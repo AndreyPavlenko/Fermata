@@ -134,7 +134,7 @@ internal class ProxyAlert(private val app: Context) {
 	}
 
 	private inline fun send(extras: Intent.() -> Unit) =
-		runCatching { app.sendBroadcast(Intent(ACTION).setPackage(PKG).apply(extras)) }
+		runCatching { app.sendBroadcast(Intent(ACTION).setPackage(PKG).addFlags(FLAGS).apply(extras)) }
 			.onFailure { Log.e(it) { "Failed to send the speed camera alert to $PKG" } }
 
 	private fun draw(a: Alert, look: Look): Bitmap {
@@ -222,8 +222,11 @@ internal class ProxyAlert(private val app: Context) {
 		const val EXTRA_HEIGHT = "height"
 		const val EXTRA_DPI = "dpi"
 
-		/** The maximum: hidden explicitly. */
-		const val TIMEOUT = 300_000L
+		/** Background broadcasts may be held for a minute with the screen off; of the held ones only the last matters. */
+		const val FLAGS = Intent.FLAG_RECEIVER_FOREGROUND or Intent.FLAG_RECEIVER_REPLACE_PENDING
+
+		/** The maximum aa-proxy accepts: hidden explicitly. */
+		const val TIMEOUT = 60_000L
 
 		/** Minimum between changed images. */
 		const val INTERVAL = 1_000L
