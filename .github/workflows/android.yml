@@ -34,6 +34,8 @@ jobs:
   apk:
     runs-on: ubuntu-26.04
     timeout-minutes: 350
+    outputs:
+      apks: ${{ steps.verify.outputs.apks }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,19 +61,6 @@ jobs:
             echo "COMPANION=$COMPANION"
             echo "MIRROR=$MIRROR"
           } >> "$GITHUB_ENV"
-
-      # Without secrets, signs with the public test key in .github/signing (not for distribution).
-      - name: Check signing secrets
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          [ "$GITHUB_REF_TYPE" = tag ] || [ -n "$ANDROID_KEYSTORE_BASE64$ANDROID_STORE_PASSWORD$ANDROID_KEY_ALIAS$ANDROID_KEY_PASSWORD" ] || exit 0
-          for name in ANDROID_KEYSTORE_BASE64 ANDROID_STORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
-            [ -n "${!name}" ] || { echo "::error::Signing secret $name is empty"; exit 1; }
-          done
 
       - id: setup
         uses: ./.github/actions/setup-build
@@ -105,26 +94,15 @@ jobs:
             depends/install/onnxruntime
           tasks: ${{ env.DEPENDS_TASKS }}
 
+      # Gradle runs third-party code, so it only gets the public test key. The sign job replaces the signatures.
       - name: Write signing configuration
-        env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD || 'android' }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'fermata-test' }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || 'android' }}
         run: |
-          umask 077
-          keystore="$RUNNER_TEMP/release.jks"
-          if [ -n "$KEYSTORE" ]; then
-            base64 -d <<< "$KEYSTORE" > "$keystore"
-          else
-            cp .github/signing/test.jks "$keystore"
-          fi
           {
-            printf 'sdk.dir=%s\n' "${ANDROID_HOME//\\/\\\\}"
-            printf 'storeFile=%s\n' "${keystore//\\/\\\\}"
-            printf 'storePassword=%s\n' "${STORE_PASSWORD//\\/\\\\}"
-            printf 'keyAlias=%s\n' "${KEY_ALIAS//\\/\\\\}"
-            printf 'keyPassword=%s\n' "${KEY_PASSWORD//\\/\\\\}"
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "storeFile=$GITHUB_WORKSPACE/.github/signing/test.jks"
+            echo "storePassword=android"
+            echo "keyAlias=fermata-test"
+            echo "keyPassword=android"
           } > local.properties
 
       - name: Print runner resources
@@ -144,11 +122,8 @@ jobs:
           [ "$MIRROR" = true ] && tasks+=(:androidMirrorApp:assembleRelease)
           ./gradlew "${tasks[@]}" "${args[@]}"
 
-      - name: Remove signing configuration
-        if: always()
-        run: rm -f "$RUNNER_TEMP/release.jks" local.properties
-
       - name: Verify APK
+        id: verify
         run: |
           apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)/apksigner
           for abi in ${ABIS//,/ }; do
@@ -171,39 +146,105 @@ jobs:
               "$apksigner" verify --print-certs "$mirror"
             done
           fi
+          apks=(Fermata*.apk)
+          echo "apks=${apks[*]}" >> "$GITHUB_OUTPUT"
 
-      - if: contains(env.ABIS, 'arm64-v8a')
-        uses: ./.github/actions/upload
+      - uses: ./.github/actions/upload
         with:
-          name: android-arm64-v8a
-          path: Fermata-${{ env.VERSION }}-arm64-v8a.apk
-
-      - if: contains(env.ABIS, 'x86_64')
-        uses: ./.github/actions/upload
-        with:
-          name: android-x86_64
-          path: Fermata-${{ env.VERSION }}-x86_64.apk
-
-      - if: env.COMPANION == 'true'
-        uses: ./.github/actions/upload
-        with:
-          name: android-companion
-          path: FermataCompanion-${{ env.VERSION }}.apk
-
-      - if: env.MIRROR == 'true'
-        uses: ./.github/actions/upload
-        with:
-          name: android-mirror
-          path: FermataMirror-${{ env.VERSION }}.apk
-
-      - if: env.MIRROR == 'true'
-        uses: ./.github/actions/upload
-        with:
-          name: android-mirror-fs
-          path: FermataMirrorFS-${{ env.VERSION }}.apk
+          name: test-signed-apks
+          path: Fermata*.apk
+          archive: true
 
       - if: always() && steps.setup.outcome == 'success'
         uses: ./.github/actions/save-ccache
         with:
           cache-name: android
           job-status: ${{ job.status }}
+
+  # Never add a checkout here: no repository or build code may run next to the release key.
+  sign:
+    needs: apk
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    environment: android-signing
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-signed-apks
+
+      - name: Sign APKs
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_STORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            [ -n "${!name}" ] || { echo "::error::Signing secret $name is empty"; exit 1; }
+          done
+          umask 077
+          keystore="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$keystore"' EXIT
+          base64 -d <<< "$ANDROID_KEYSTORE_BASE64" > "$keystore"
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)/apksigner
+          for apk in Fermata*.apk; do
+            "$apksigner" sign --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+              --ks-pass env:ANDROID_STORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD "$apk"
+            "$apksigner" verify --print-certs "$apk"
+          done
+
+      # Unarchived artifacts hold a single file. Unselected APKs are missing.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: Fermata-*-arm64-v8a.apk
+          archive: false
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: Fermata-*-x86_64.apk
+          archive: false
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: FermataCompanion-*.apk
+          archive: false
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: FermataMirror-*.apk
+          archive: false
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: FermataMirrorFS-*.apk
+          archive: false
+          if-no-files-found: ignore
+
+  prune:
+    needs: [apk, sign]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+
+      - uses: ./.github/actions/prune
+        with:
+          artifact: ${{ needs.apk.outputs.apks }}
+
+      - name: Delete the test signed APKs of this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/artifacts?name=test-signed-apks" --jq '.artifacts[].id' |
+            xargs -r -I{} gh api -X DELETE "repos/$GH_REPO/actions/artifacts/{}" ||
+            echo "::warning::Failed to delete the test signed APKs"

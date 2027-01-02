@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   # Keep main's caches warm: they are evicted after 7 idle days, and pull requests and tags only see main's.
   push:
     branches: [main]
@@ -16,16 +17,30 @@ permissions:
   actions: write # Called workflows prune older artifacts and caches. Read-only for forks.
   contents: read
 
-concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
   android:
+    if: >-
+      github.event.label.name == 'build-android' || github.event.action != 'labeled' &&
+      (!github.event.pull_request.head.repo.fork || contains(github.event.pull_request.labels.*.name, 'build-android'))
+    concurrency:
+      group: ci-android-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     uses: ./.github/workflows/android.yml
 
   linux:
+    if: >-
+      github.event.label.name == 'build-linux' || github.event.action != 'labeled' &&
+      (!github.event.pull_request.head.repo.fork || contains(github.event.pull_request.labels.*.name, 'build-linux'))
+    concurrency:
+      group: ci-linux-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     uses: ./.github/workflows/linux.yml
 
   windows:
+    if: >-
+      github.event.label.name == 'build-windows' || github.event.action != 'labeled' &&
+      (!github.event.pull_request.head.repo.fork || contains(github.event.pull_request.labels.*.name, 'build-windows'))
+    concurrency:
+      group: ci-windows-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     uses: ./.github/workflows/windows.yml

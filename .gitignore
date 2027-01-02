@@ -15,7 +15,7 @@ replay_pid*.log
 *.jks
 *.keystore
 *.p12
-# Public test key: CI signs with it when no signing secrets are set.
+# Public test key: signs every CI build, releases and manual builds are then signed again with the release key.
 !.github/signing/test.jks
 __pycache__/
 
