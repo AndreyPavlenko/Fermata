@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -53,17 +54,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.aap.fermata.ui.theme.tnum
 
-/** Looks like the card of Google Maps. In the top end corner, below the speed camera alert if [alert] is shown: it may be as wide as the screen. */
+/**
+ * Looks like the card of Google Maps. At [x] and [y] percent of the free space, below the speed camera alert if
+ * [alert] is shown: it may be as wide as the screen. The [chip] is small, with only the maneuver and the distance.
+ */
 @Composable
-internal fun NavOverlay(hint: NavHint?, alert: Boolean) {
+internal fun NavOverlay(hint: NavHint?, chip: Boolean, alert: Boolean, x: Int, y: Int) {
 	if (hint == null) return
 	val type = MaterialTheme.typography
 	// The height of SpeedCamOverlay: 8 dp margin, 12 dp paddings, up to four lines of 84 sp, and an 8 dp gap.
 	val top = if (alert) with(LocalDensity.current) { 40.dp + 84.sp.toDp().coerceAtLeast(56.dp) } else 8.dp
 	Box(
-		Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(8.dp, top, 8.dp),
-		Alignment.TopEnd
+		Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(8.dp, top, 8.dp, 8.dp),
+		BiasAlignment(x / 50f - 1, y / 50f - 1)
 	) {
+		if (chip) return@Box Chip(hint)
 		// Not a Card, which takes the touches of what is below.
 		Row(
 			Modifier
@@ -115,6 +120,28 @@ internal fun NavOverlay(hint: NavHint?, alert: Boolean) {
 				}
 			}
 		}
+	}
+}
+
+/** Between the maneuvers: the next one and its distance, in a line. */
+@Composable
+private fun Chip(hint: NavHint) = Row(
+	Modifier
+		.shadow(4.dp, MaterialTheme.shapes.medium)
+		.background(CardColor)
+		.padding(8.dp)
+		.semantics(mergeDescendants = true) {},
+	Arrangement.spacedBy(8.dp),
+	Alignment.CenterVertically
+) {
+	Icon(maneuverIcon(hint.maneuver), null, Modifier.size(28.dp), Color.White)
+	hint.distance?.let {
+		Text(
+			it,
+			color = Color.White,
+			style = MaterialTheme.typography.titleLarge.tnum.copy(textDirection = TextDirection.Content),
+			maxLines = 1
+		)
 	}
 }
 

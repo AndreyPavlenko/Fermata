@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="navhints_title">Navigation hints</string>
+    <string name="navhints_position">Position on the car screen</string>
+    <string name="navhints_x">Horizontal</string>
+    <string name="navhints_y">Vertical</string>
+    <string name="navhints_show">When to show</string>
+    <string name="navhints_fullscreen">Only in full screen</string>
+    <string name="navhints_far">Far from the maneuver</string>
+    <string name="navhints_far_card">Full card</string>
+    <string name="navhints_far_chip">Small chip</string>
+    <string name="navhints_far_none">Nothing</string>
+    <string name="navhints_distance">Full card: distance</string>
+    <string name="navhints_time">Full card: time</string>
+    <string name="navhints_time_hint">Whichever comes first</string>
+    <string name="navhints_seconds">%1$d s</string>
+</resources>

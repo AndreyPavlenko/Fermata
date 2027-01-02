@@ -17,12 +17,17 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.transformLatest
+import kotlinx.serialization.modules.PolymorphicModuleBuilder
+import kotlinx.serialization.modules.subclass
 import me.aap.fermata.AndroidApp
 import me.aap.fermata.addon.Addon
 import me.aap.fermata.addon.AddonContext
 import me.aap.fermata.addon.OverlaySlot
 import me.aap.fermata.auto.addons.speedcam.SpeedCamAddon
+import me.aap.fermata.core.platform.fullscreenState
+import me.aap.fermata.core.prefs.PrefStore
 import me.aap.fermata.nav.IconRef
+import me.aap.fermata.nav.Route
 import me.aap.fermata.ui.component.isCar
 
 /** Turn-by-turn hints of the navigation app, from aa-proxy, over the car screen. */
@@ -31,29 +36,75 @@ object NavAddon : Addon {
 	override val name = "Navigation hints"
 	override val icon = IconRef.Image { ICON.encodeToByteArray() }
 
+	override fun PolymorphicModuleBuilder<Route>.routes() {
+		subclass(NavSettingsRoute::class, NavSettingsRoute.serializer())
+	}
+
 	override fun start(ctx: AddonContext) {
+		val prefs = NavPrefs(ctx.prefs)
 		val hints = navHints(AndroidApp.get())
+		ctx.settingsPage(NavSettingsRoute)
+		ctx.screens { navEntries(it, prefs) }
 		ctx.overlay(OverlaySlot.Free) {
 			// The car screen only, while it is resumed: paused while another app is on it.
 			if (isCar) {
+				val hint = hints.collectAsStateWithLifecycle(null, minActiveState = Lifecycle.State.RESUMED).value
+				val fullscreen = fullscreenState.collectAsState().value
+				val look = hint?.let { prefs.look(it, fullscreen) }
 				NavOverlay(
-					hints.collectAsStateWithLifecycle(null, minActiveState = Lifecycle.State.RESUMED).value,
-					SpeedCamAddon.cam?.alert?.collectAsState()?.value != null
+					hint.takeIf { look != NavLook.None },
+					look == NavLook.Chip,
+					SpeedCamAddon.cam?.alert?.collectAsState()?.value != null,
+					prefs.x,
+					prefs.y
 				)
 			}
 		}
 	}
 }
 
-/** [maneuver] is `androidx.car.app.navigation.model.Maneuver.TYPE_*`, [exit] is of a roundabout, 0 if unknown. */
+/** Names are persisted in the prefs. */
+internal enum class NavLook { Card, Chip, None }
+
+/** Compose-observable; stored in the app-private addon prefs. */
+internal class NavPrefs(store: PrefStore) {
+	/** Of the card, percent of the free width from the start and of the free height from the top. */
+	var x by store(100)
+	var y by store(0)
+
+	/** Only in full screen. */
+	var fullscreen by store(false)
+
+	/** Until within [distance], metres, or [seconds] of the maneuver. */
+	var far by store(NavLook.Card)
+	var distance by store(500)
+	var seconds by store(60)
+
+	fun look(hint: NavHint, fullscreen: Boolean) = when {
+		this.fullscreen && !fullscreen -> NavLook.None
+		hint.isNear(distance, seconds) -> NavLook.Card
+		else -> far
+	}
+}
+
+/**
+ * [maneuver] is `androidx.car.app.navigation.model.Maneuver.TYPE_*`, [exit] is of a roundabout, 0 if unknown.
+ * [meters] and [seconds] to the maneuver are -1 if unknown.
+ */
 internal data class NavHint(
 	val age: Long,
 	val rerouting: Boolean,
 	val maneuver: Int,
 	val exit: Int,
 	val distance: String?,
-	val road: String?
-)
+	val road: String?,
+	val meters: Int = -1,
+	val seconds: Int = -1
+) {
+	/** Rerouting has no distance: it is always near. */
+	fun isNear(meters: Int, seconds: Int) =
+		rerouting || (distance != null && (this.meters in 0..meters || this.seconds in 1..seconds))
+}
 
 private fun navHints(ctx: Context): Flow<NavHint?> = callbackFlow {
 	val receiver =
@@ -96,7 +147,9 @@ private fun Intent.hint(): NavHint? {
 		maneuver,
 		getIntExtra("exit", 0),
 		distance,
-		getStringExtra("road") ?: getStringExtra("cue")
+		getStringExtra("road") ?: getStringExtra("cue"),
+		getIntExtra("meters", -1),
+		getIntExtra("seconds", -1)
 	)
 }
 
