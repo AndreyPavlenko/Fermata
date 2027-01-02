@@ -37,6 +37,7 @@ using Deadline = Clock::time_point;
 
 constexpr size_t IDLE = 4;				// pooled connections per share
 constexpr int64_t SLICE_MS = 100; // the cancel latency
+constexpr int MAX_LINKS = 16;			// followed per path
 
 Deadline deadline() { return Clock::now() + timeout(); }
 
@@ -53,9 +54,17 @@ struct Call {
 	bool done = false;
 	int status = 0;
 	void *data = nullptr;
+	std::string link;
 };
 
-void onDone(smb2_context *, int status, void *data, void *call) { *static_cast<Call *>(call) = {true, status, data}; }
+void onDone(smb2_context *, int status, void *data, void *call) {
+	*static_cast<Call *>(call) = {true, status, data, {}};
+}
+
+// The link target is freed after the callback.
+void onLink(smb2_context *, int status, void *data, void *call) {
+	*static_cast<Call *>(call) = {true, status, nullptr, data ? static_cast<const char *>(data) : ""};
+}
 
 // The Fs.h code of libsmb2's errno e.
 int codeOf(smb2_context *c, int e) {
@@ -66,6 +75,8 @@ int codeOf(smb2_context *c, int e) {
 		return EISDIR; // EPERM in libsmb2
 	case SMB2_STATUS_BAD_NETWORK_NAME:
 		return ENOENT; // missing share
+	case SMB2_STATUS_STOPPED_ON_SYMLINK:
+		return ENOLINK;
 	}
 	switch (e) {
 	case ENOENT:
@@ -81,6 +92,7 @@ int codeOf(smb2_context *c, int e) {
 	case ECONNREFUSED:
 	case EHOSTUNREACH:
 	case ENOTSUP:
+	case ENOLINK:
 		return e;
 	case EPERM:
 	case EROFS:
@@ -103,7 +115,8 @@ int pollFds(std::vector<pollfd> &fds, int ms) {
 }
 
 Stat statOf(const smb2_stat_64 &st) {
-	return {st.smb2_type == SMB2_TYPE_DIRECTORY, st.smb2_size,
+	// Not smb2_type: it is a link for junctions and directory symlinks.
+	return {(st.smb2_attributes & SMB2_FILE_ATTRIBUTE_DIRECTORY) != 0, st.smb2_size,
 					int64_t(st.smb2_mtime) * 1000 + int64_t(st.smb2_mtime_nsec / 1000000)};
 }
 
@@ -220,6 +233,61 @@ struct Conn {
 	}
 };
 
+// Replaces the first symlink in path with its target; false if none can be followed: an absolute target is a path on
+// the server's disks. So is the one of a junction, but the server follows junctions itself.
+bool followLink(Conn &c, const Uri &uri, Deadline dl, const File *f, std::string &path) {
+	for (size_t start = 0, end = 0; end != std::string::npos; start = end + 1) {
+		end = path.find('/', start);
+		std::string link;
+		try {
+			link = c.run(uri, dl, f, [p = path.substr(0, end)](auto *ctx, auto, void *call) {
+								return smb2_readlink_async(ctx, p.c_str(), onLink, call);
+							}).link;
+		} catch (const Error &e) {
+			if (!c.alive()) throw;
+			if (e.code != EINVAL) return false;
+			continue; // not a link
+		}
+		std::ranges::replace(link, '\\', '/');
+		if (link.empty() || link[0] == '/' || link[1] == ':' || link.starts_with("Volume{")) continue;
+		// Servers reject "..".
+		std::string target = path.substr(0, start);
+		for (size_t b = 0, e; b < link.size(); b = e + 1) {
+			e = std::min(link.find('/', b), link.size());
+			auto name = std::string_view(link).substr(b, e - b);
+			if (name.empty() || name == ".") continue;
+			if (name != "..") {
+				target.append(name) += '/';
+			} else if (target.empty()) {
+				return false; // outside the share
+			} else {
+				target.pop_back();
+				target.erase(target.rfind('/') + 1);
+			}
+		}
+		if (end != std::string::npos) {
+			target.append(path, end + 1);
+		} else if (!target.empty()) {
+			target.pop_back();
+		}
+		path = std::move(target);
+		return true;
+	}
+	return false;
+}
+
+// Runs op(path), again for each followed symlink: Windows servers leave them to the client. libsmb2 follows them only
+// on open and without resolving "..", which fails with various errors: a file to open, f, is checked on any error.
+template <class Op> auto follow(Conn &c, const Uri &uri, Deadline dl, const File *f, std::string path, Op &&op) {
+	for (int n = 0;; ++n) {
+		try {
+			return op(path.c_str());
+		} catch (const Error &e) {
+			if (!c.alive() || n == MAX_LINKS || (!f && e.code != ENOLINK) || !followLink(c, uri, dl, f, path)) throw;
+		}
+	}
+}
+
 struct Pool {
 	std::mutex mtx;
 	std::unordered_map<std::string, std::vector<Conn>> idle; // by Uri::server() + '/' + share
@@ -289,7 +357,10 @@ class SmbFile final : public File {
 					fh = nullptr;
 					lease.reset();
 					lease.emplace(pool, uri, loc.first, dl, this, !retry);
-					fh = static_cast<smb2fh *>(lease->conn.run(uri, dl, this, smb2_open_async, loc.second, flags).data);
+					auto &c = lease->conn;
+					fh = follow(c, uri, dl, this, loc.second, [&](const char *p) {
+						return static_cast<smb2fh *>(c.run(uri, dl, this, smb2_open_async, p, flags).data);
+					});
 					flags &= ~O_TRUNC; // a reopen keeps what was written
 				}
 				return f(lease->conn, dl);
@@ -347,13 +418,14 @@ public:
 class Smb final : public FileSystem {
 	Pool pool;
 
-	// Runs f(conn, path in the share, dl) on a pooled connection, retries once on a fresh one if it is dropped.
+	// Runs f(conn, path in the share, dl) on a pooled connection, retries once on a fresh one if it is dropped. Follows
+	// symlinks.
 	template <class F> auto with(const Uri &uri, Deadline dl, F &&f) {
 		auto [share, path] = split(uri);
 		for (bool retry = true;; retry = false) {
 			try {
 				Lease l(pool, uri, share, dl, nullptr, !retry);
-				return f(l.conn, path, dl);
+				return follow(l.conn, uri, dl, nullptr, path, [&](const char *p) { return f(l.conn, p, dl); });
 			} catch (const Dropped &) {
 				if (!retry) throw;
 			}
@@ -431,13 +503,25 @@ public:
 		auto ieq = [](char a, char b) { return std::tolower((unsigned char)a) == std::tolower((unsigned char)b); };
 		if (!*ts.second) fail(EINVAL, to, "not in a share");
 		if (from.server() != to.server() || !std::ranges::equal(fs.first, ts.first, ieq)) fail(EXDEV, from, to.str());
+		auto dirLen = [](std::string_view p) { return p.rfind('/') + 1; };
+		std::string_view fp = fs.second, tp = ts.second;
+		bool sameDir = fp.substr(0, dirLen(fp)) == tp.substr(0, dirLen(tp));
 		auto dl = deadline();
+		auto move = [&] {
+			if (!*fs.second) fail(EINVAL, from, "not in a share");
+			with(from, dl, [&](Conn &c, const char *p, Deadline dl) {
+				// shortcut: symlinks in to's directory are followed only if it is from's, when files are moved between
+				// directories
+				auto dst = sameDir ? std::string(p, dirLen(p)).append(tp.substr(dirLen(tp))) : std::string(tp);
+				c.run(from, dl, nullptr, smb2_rename_async, p, dst.c_str());
+			});
+		};
 		try {
-			exec(from, dl, smb2_rename_async, ts.second);
+			move();
 		} catch (const Error &e) {
 			if (e.code != EEXIST) throw;
 			exec(to, dl, smb2_unlink_async); // SMB renames replace nothing
-			exec(from, dl, smb2_rename_async, ts.second);
+			move();
 		}
 	}
 

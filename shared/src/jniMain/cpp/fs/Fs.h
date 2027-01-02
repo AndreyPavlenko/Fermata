@@ -16,7 +16,8 @@
 namespace fermata::fs {
 
 // code: POSIX errno: ENOENT, EEXIST, EACCES (authentication or permission), ENOTDIR, EISDIR, ENOTEMPTY, ENOSPC, EXDEV,
-// EINVAL (bad URI), ETIMEDOUT, ECANCELED, ECONNREFUSED/EHOSTUNREACH, ENOTSUP, EIO otherwise.
+// EINVAL (bad URI), ETIMEDOUT, ECANCELED, ECONNREFUSED/EHOSTUNREACH, ENOTSUP, ENOLINK (a symlink that can't be
+// followed), EIO otherwise.
 struct Error : std::runtime_error {
 	int code;
 
