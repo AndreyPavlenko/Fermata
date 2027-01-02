@@ -34,7 +34,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import me.aap.fermata.ui.component.DropdownPreferenceRow
 import me.aap.fermata.ui.component.LinkPreferenceRow
-import me.aap.fermata.ui.component.LocalCarKeyboard
 import me.aap.fermata.ui.component.PreferenceHeader
 import me.aap.fermata.ui.component.PreferenceNote
 import me.aap.fermata.ui.component.PreferenceRow
@@ -42,6 +41,7 @@ import me.aap.fermata.ui.component.PreferenceScreen
 import me.aap.fermata.ui.component.SliderPreferenceRow
 import me.aap.fermata.ui.component.SwitchPreferenceRow
 import me.aap.fermata.ui.component.TextPreferenceRow
+import me.aap.fermata.ui.component.isCar
 
 /** The settings content for a [PreferenceScreen], used by the car launcher and the phone settings page. */
 @Composable
@@ -146,7 +146,7 @@ fun MirrorSettings() {
 		),
 		!accessibility
 	)
-	if (LocalCarKeyboard.current == null) {
+	if (!isCar) {
 		// Opens by itself; null: the service is enabled, but not connected yet, or stopped by the system.
 		var setup by rememberSaveable { mutableStateOf(if (MirrorAccessibilityService.isEnabled(ctx)) null else true) }
 		LaunchedEffect(Unit) {

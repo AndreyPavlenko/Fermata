@@ -23,7 +23,7 @@ import me.aap.fermata.auto.CarLink
 import me.aap.fermata.core.util.Log
 import me.aap.fermata.nav.IconRef
 import me.aap.fermata.nav.Route
-import me.aap.fermata.ui.component.LocalCarKeyboard
+import me.aap.fermata.ui.component.isCar
 import me.aap.fermata.ui.theme.LocalThemeSpec
 
 object SpeedCamAddon : Addon {
@@ -48,7 +48,7 @@ object SpeedCamAddon : Addon {
 		ctx.screens { speedCamEntries(it, cam) }
 		ctx.overlay(OverlaySlot.Free) {
 			// Counted while the car screen is resumed: paused while another app is on it.
-			if (LocalCarKeyboard.current != null) {
+			if (isCar) {
 				val colors = MaterialTheme.colorScheme
 				val type = MaterialTheme.typography
 				val density = LocalDensity.current

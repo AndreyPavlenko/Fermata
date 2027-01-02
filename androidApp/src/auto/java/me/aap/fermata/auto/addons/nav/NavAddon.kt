@@ -23,7 +23,7 @@ import me.aap.fermata.addon.AddonContext
 import me.aap.fermata.addon.OverlaySlot
 import me.aap.fermata.auto.addons.speedcam.SpeedCamAddon
 import me.aap.fermata.nav.IconRef
-import me.aap.fermata.ui.component.LocalCarKeyboard
+import me.aap.fermata.ui.component.isCar
 
 /** Turn-by-turn hints of the navigation app, from aa-proxy, over the car screen. */
 object NavAddon : Addon {
@@ -35,7 +35,7 @@ object NavAddon : Addon {
 		val hints = navHints(AndroidApp.get())
 		ctx.overlay(OverlaySlot.Free) {
 			// The car screen only, while it is resumed: paused while another app is on it.
-			if (LocalCarKeyboard.current != null) {
+			if (isCar) {
 				NavOverlay(
 					hints.collectAsStateWithLifecycle(null, minActiveState = Lifecycle.State.RESUMED).value,
 					SpeedCamAddon.cam?.alert?.collectAsState()?.value != null

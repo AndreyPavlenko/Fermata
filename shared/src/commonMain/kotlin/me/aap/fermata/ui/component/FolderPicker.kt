@@ -51,6 +51,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,6 +77,7 @@ import fermata.shared.generated.resources.server_edit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import me.aap.fermata.core.fs.Vfs
@@ -112,6 +114,8 @@ internal fun FolderPickerScreen(
 	val local = stringResource(Res.string.folders_pick_local)
 	// A blank name is a file system root: the local one is titled, a remote one keeps its location.
 	val label = { fs: Vfs, l: String -> fs.displayName(l).ifBlank { if (fs === Vfs.local) local else l } }
+	val car = isCar
+	val scope = rememberCoroutineScope()
 	// Keyed on the servers too: editing one relists the same path, keeping the old entries until reloaded.
 	var attempt by remember(path) { mutableIntStateOf(0) }
 	val listing by key(path) {
@@ -125,6 +129,7 @@ internal fun FolderPickerScreen(
 								Entry(l, label(Vfs.local, l), true, getPlatform().displayPath(r))
 							}
 						} else {
+							if (!car && vfs !== Vfs.local) getPlatform().requestLocalNetwork()
 							vfs!!
 								.list(path)
 								.map { Entry(it.location, vfs.displayName(it.location), it.isDir) }
@@ -149,7 +154,7 @@ internal fun FolderPickerScreen(
 		if (chooser &&
 			getPlatform().isAndroid &&
 			!getPlatform().isTv &&
-			LocalCarKeyboard.current == null
+			!car
 		) {
 			getPlatform().folderPicker { p -> p?.let { onConfirm(it.toString()) } }
 		} else {
@@ -217,7 +222,12 @@ internal fun FolderPickerScreen(
 										server = VfsServers.servers.value.firstOrNull { it.uri.equals(uri, true) } ?: VfsServer(uri)
 									}, colors = action) { Text(stringResource(Res.string.server_edit)) }
 								}
-								TextButton({ attempt++ }, colors = action) { Text(stringResource(Res.string.player_retry)) }
+								TextButton({
+									scope.launch {
+										if (!car && vfs !== Vfs.local) getPlatform().requestLocalNetwork(retry = true)
+										attempt++
+									}
+								}, colors = action) { Text(stringResource(Res.string.player_retry)) }
 							}
 						}
 					}

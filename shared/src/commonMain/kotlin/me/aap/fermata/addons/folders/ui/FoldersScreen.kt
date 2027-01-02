@@ -46,6 +46,8 @@ import fermata.shared.generated.resources.sort_name
 import fermata.shared.generated.resources.sort_size
 import fermata.shared.generated.resources.tv_remove
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import me.aap.fermata.core.platform.getPlatform
 import me.aap.fermata.media.Browsable
 import me.aap.fermata.media.Media
 import me.aap.fermata.media.MediaLib
@@ -63,6 +65,7 @@ import me.aap.fermata.ui.component.MediaList
 import me.aap.fermata.ui.component.MediaSelection
 import me.aap.fermata.ui.component.PrimaryAction
 import me.aap.fermata.ui.component.SortMenu
+import me.aap.fermata.ui.component.isCar
 import me.aap.fermata.ui.component.mediaCount
 import me.aap.fermata.ui.component.rememberChildren
 import me.aap.fermata.ui.component.rememberFilterState
@@ -76,10 +79,12 @@ import org.jetbrains.compose.resources.stringResource
 internal fun FoldersScreen(id: String, onOpen: (Media) -> Unit, onOpenPicker: () -> Unit, onSettings: (Media) -> Unit) {
 	var pendingRemoval by remember { mutableStateOf<Folder?>(null) }
 	var attempt by remember { mutableIntStateOf(0) }
+	val askNetwork = !isCar && remember(id) { FileMediaProvider.isRemote(id) }
 	// Not rememberMedia(): it does not tell a failure from loading.
 	val found =
 		key(attempt) {
 			produceState<Result<Media>?>(null, id, MediaLib.version) {
+				if (askNetwork) getPlatform().requestLocalNetwork()
 				value =
 					runCatching { MediaLib.find(id) ?: throw FileNotFoundException(id) }
 						.onFailure { e -> if (e is CancellationException) throw e }
@@ -203,7 +208,14 @@ internal fun FoldersScreen(id: String, onOpen: (Media) -> Unit, onOpenPicker: ()
 		} else if (root) {
 			FoldersMainToolbar(onOpenPicker)
 		} else if (children?.isFailure == true) {
-			ActionBar { PrimaryAction(stringResource(Res.string.player_retry), Icons.Filled.Refresh, { attempt++ }) }
+			ActionBar {
+				PrimaryAction(stringResource(Res.string.player_retry), Icons.Filled.Refresh, {
+					scope.launch {
+						if (askNetwork) getPlatform().requestLocalNetwork(retry = true)
+						attempt++
+					}
+				})
+			}
 		}
 	}
 	pendingRemoval?.let { item ->

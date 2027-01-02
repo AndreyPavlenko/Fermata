@@ -112,7 +112,7 @@ import me.aap.fermata.playback.PlaybackService
 import me.aap.fermata.playback.Timeline
 import me.aap.fermata.player.Player
 import me.aap.fermata.player.Player.State.Status
-import me.aap.fermata.ui.component.LocalCarKeyboard
+import me.aap.fermata.ui.component.isCar
 import me.aap.fermata.ui.focusRing
 import me.aap.fermata.ui.theme.checkedTonal
 import me.aap.fermata.ui.theme.tnum
@@ -454,7 +454,7 @@ internal fun VolumeRow(controls: PlayerControls, modifier: Modifier = Modifier) 
 
 /** The height of the player's action group buttons; enlarged in the car. */
 @Composable
-internal fun actionSize(): Dp = if (LocalCarKeyboard.current != null) 56.dp else 48.dp
+internal fun actionSize(): Dp = if (isCar) 56.dp else 48.dp
 
 /**
  * [actions] and, when there is room, stop: one centered group of tonal buttons, horizontally scrollable when it

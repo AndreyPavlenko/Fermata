@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
 import me.aap.fermata.api.AppControl
 import me.aap.fermata.core.platform.getPlatform
 import me.aap.fermata.core.prefs.PrefStore
-import me.aap.fermata.ui.component.LocalCarKeyboard
+import me.aap.fermata.ui.component.isCar
 
 enum class KeyAction(val label: String) {
 	None("None"),
@@ -270,7 +270,7 @@ fun Modifier.excludeKeyBindingsOnFocus(): Modifier {
 	val focus = LocalFocusManager.current
 	DisposableEffect(token) { onDispose { host.editorFocus(token, false, focus) } }
 	val modifier = onFocusChanged { host.editorFocus(token, it.isFocused, focus) }
-	if (LocalCarKeyboard.current == null) return modifier
+	if (!isCar) return modifier
 	// Compose lets the D-pad out of a text field only if the key comes from an input device, which the car keys do not.
 	return modifier.onPreviewKeyEvent {
 		(it.key == Key.DirectionUp || it.key == Key.DirectionDown) && it.type == KeyEventType.KeyDown &&

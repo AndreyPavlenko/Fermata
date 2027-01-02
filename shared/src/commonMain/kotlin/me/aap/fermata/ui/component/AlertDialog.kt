@@ -20,6 +20,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,6 +46,11 @@ import me.aap.fermata.ui.PopupKeys
 
 /** Survives the popup window, which resets [LocalSoftwareKeyboardController] to its own. */
 val LocalCarKeyboard = staticCompositionLocalOf<SoftwareKeyboardController?> { null }
+
+/** True in the car. Not a platform property: the phone and the car may show the app at once. */
+val isCar: Boolean
+	@Composable @ReadOnlyComposable
+	get() = LocalCarKeyboard.current != null
 
 /** Tracks open modal dialogs/popups so desktop heavyweight native surfaces hide while covered. */
 class NativeSurfaceGuard {
@@ -103,7 +109,7 @@ fun AlertDialog(
 	text: @Composable (() -> Unit)? = null
 ) {
 	BlockNativeSurfaces()
-	if (LocalCarKeyboard.current == null) {
+	if (!isCar) {
 		androidx.compose.material3.AlertDialog(
 			onDismissRequest,
 			{

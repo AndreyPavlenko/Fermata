@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,9 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import me.aap.fermata.addon.DockState
 import me.aap.fermata.addon.PlayerControls
+import me.aap.fermata.core.platform.Platform
+import me.aap.fermata.core.platform.getPlatform
+import me.aap.fermata.core.platform.installPlatform
 import me.aap.fermata.media.Browsable
 import me.aap.fermata.media.Media
 import me.aap.fermata.media.MediaKind
@@ -52,6 +56,8 @@ import me.aap.fermata.media.MediaProvider
 import me.aap.fermata.media.Playable
 import me.aap.fermata.playback.PlaybackService
 import me.aap.fermata.player.AudioTrack
+import me.aap.fermata.player.CastDevice
+import me.aap.fermata.player.Caster
 import me.aap.fermata.player.Player.State.Status
 import me.aap.fermata.player.SubCue
 import me.aap.fermata.player.SubTrack
@@ -125,6 +131,41 @@ class PlayerControlsUiTest {
 
 	private fun status(s: Status) {
 		player.state.value = player.state.value.copy(status = s)
+	}
+
+	@Test
+	fun castButtonAsksForMissingLocalNetwork() = runComposeUiTest {
+		var asked = 0
+		installPlatform(
+			object : Platform by getPlatform() {
+				override val localNetworkMissing get() = asked == 0
+
+				override suspend fun requestLocalNetwork(retry: Boolean) {
+					asked++
+				}
+			}
+		)
+		val found = MutableStateFlow(emptyList<CastDevice>())
+		val caster =
+			object : Caster {
+				override val devices = found
+				override val target = MutableStateFlow<CastDevice?>(null)
+
+				override fun discover(enabled: Boolean) = Unit
+
+				override fun cast(device: CastDevice?) = Unit
+
+				override fun createPlayer(device: CastDevice) = player
+			}
+		show { CompositionLocalProvider(LocalCaster provides caster) { CastButton(false) } }
+		onNodeWithContentDescription("Cast").performClick()
+		waitForIdle()
+		assertEquals(1, asked)
+		onNodeWithContentDescription("Cast").assertDoesNotExist()
+		found.value = listOf(CastDevice("id", "TV", "host", 1, true))
+		onNodeWithContentDescription("Cast").performClick()
+		onNodeWithText("TV").assertExists()
+		assertEquals(1, asked)
 	}
 
 	@Test

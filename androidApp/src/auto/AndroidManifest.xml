@@ -17,7 +17,6 @@
     <uses-permission android:name="me.aap.aaproxy.permission.OVERLAY" />
     <!-- Self-install/update on the head unit: installer session, wireless adb pairing service. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 

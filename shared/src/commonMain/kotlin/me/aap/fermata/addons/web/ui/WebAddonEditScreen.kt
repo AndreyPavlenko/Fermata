@@ -70,7 +70,7 @@ import me.aap.fermata.nav.IconRef
 import me.aap.fermata.ui.component.FermataTopBar
 import me.aap.fermata.ui.component.LauncherIcon
 import me.aap.fermata.ui.component.LocalBack
-import me.aap.fermata.ui.component.LocalCarKeyboard
+import me.aap.fermata.ui.component.isCar
 import me.aap.fermata.ui.excludeKeyBindingsOnFocus
 import me.aap.fermata.web.originOf
 import okio.Path
@@ -211,7 +211,7 @@ internal fun WebAddonEditScreen(
 			Modifier
 				.fillMaxSize()
 				.padding(padding)
-				.then(if (LocalCarKeyboard.current == null) Modifier.imePadding() else Modifier)
+				.then(if (!isCar) Modifier.imePadding() else Modifier)
 				.verticalScroll(scroll)
 				.padding(bottom = 16.dp)
 		) {

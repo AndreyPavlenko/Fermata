@@ -108,8 +108,9 @@ internal fun VfsServerDialog(server: VfsServer, onDismiss: () -> Unit, onConnect
 	val auth = Vfs.remote.first { it.scheme == scheme }.auth
 	val hasPassword = VfsAuth.Password in auth
 	val hasKey = VfsAuth.Key in auth
+	val car = isCar
 	val loadKey =
-		if (LocalCarKeyboard.current == null && !getPlatform().isTv) {
+		if (!car && !getPlatform().isTv) {
 			getPlatform().filePicker { p ->
 				p ?: return@filePicker
 				scope.launch {
@@ -142,6 +143,7 @@ internal fun VfsServerDialog(server: VfsServer, onDismiss: () -> Unit, onConnect
 			val prev = VfsServers.servers.value.firstOrNull { it.uri.equals(normUri, true) }
 			var saved = false
 			try {
+				if (!car) getPlatform().requestLocalNetwork(retry = true)
 				vfs.setCredentials(normUri, candidate)
 				vfs.list(root)
 				if (server.uri.isNotEmpty() && !server.uri.equals(normUri, true)) VfsServers.remove(server.uri)

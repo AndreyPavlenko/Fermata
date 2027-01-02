@@ -27,9 +27,9 @@ import me.aap.fermata.media.Media
 import me.aap.fermata.services.requestPermissions
 import me.aap.fermata.ui.component.AddToPlaylistBar
 import me.aap.fermata.ui.component.FermataTopBar
-import me.aap.fermata.ui.component.LocalCarKeyboard
 import me.aap.fermata.ui.component.MediaList
 import me.aap.fermata.ui.component.MediaSelection
+import me.aap.fermata.ui.component.isCar
 import me.aap.fermata.ui.component.mediaCount
 import me.aap.fermata.ui.component.rememberChildren
 import me.aap.fermata.ui.component.rememberFilterState
@@ -53,7 +53,7 @@ internal fun MediaStoreScreen(id: String, onOpen: (Media) -> Unit, onSettings: (
 	val filter = rememberFilterState()
 	val selection = remember { MediaSelection(onSettings) }
 	// Not in the car: the prompt would open on the phone while driving.
-	if (!granted && LocalCarKeyboard.current == null) LaunchedEffect(Unit) { request() }
+	if (!granted && !isCar) LaunchedEffect(Unit) { request() }
 	val children = rememberChildren(folder?.takeIf { granted })
 	val items = children?.getOrNull()
 	Column(Modifier.fillMaxSize()) {

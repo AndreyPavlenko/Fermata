@@ -126,6 +126,9 @@ object FileMediaProvider : MediaProvider {
 
 	fun rootLocation(name: String): String = roots[name] ?: error("No root folder $name")
 
+	/** True if the media [id] is on a remote file system. */
+	fun isRemote(id: String): Boolean = roots[idSegments(id).firstOrNull()]?.isRemote() == true
+
 	fun addRoot(location: String) {
 		val loc = location.normalized()
 		if (loc in roots.values) return

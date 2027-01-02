@@ -23,7 +23,7 @@ import kotlin.math.min
 import kotlin.math.sin
 import kotlinx.serialization.Serializable
 import me.aap.fermata.core.platform.setSystemBarStyle
-import me.aap.fermata.ui.component.LocalCarKeyboard
+import me.aap.fermata.ui.component.isCar
 
 @Serializable
 data class ThemeSpec(
@@ -207,12 +207,11 @@ fun Theme(
 			onDispose {}
 		}
 	}
-	val car = LocalCarKeyboard.current != null
 	CompositionLocalProvider(LocalThemeSpec provides spec) {
 		MaterialTheme(
 			colorScheme = remember(spec, dark) { spec.colorScheme(dark) },
 			shapes = remember(spec.corner) { shapes(spec.corner) },
-			typography = if (car) CarTypography else FermataTypography,
+			typography = if (isCar) CarTypography else FermataTypography,
 			content = content
 		)
 	}

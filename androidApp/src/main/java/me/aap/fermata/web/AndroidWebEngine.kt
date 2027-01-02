@@ -69,9 +69,9 @@ import me.aap.fermata.AndroidApp
 import me.aap.fermata.core.util.Log
 import me.aap.fermata.service.CarInput
 import me.aap.fermata.services.requestPermissions
-import me.aap.fermata.ui.component.LocalCarKeyboard
 import me.aap.fermata.ui.component.WebDialogHost
 import me.aap.fermata.ui.component.WebElsewhere
+import me.aap.fermata.ui.component.isCar
 import me.aap.fermata.web.adblock.adBlockScript
 
 private val main = Handler(Looper.getMainLooper())
@@ -635,7 +635,7 @@ class AndroidWebEngine(private val context: Context) : WebEngine {
 
 		@Composable
 		override fun Content(modifier: Modifier) = Box(modifier) {
-			val car = LocalCarKeyboard.current != null
+			val car = isCar
 			val holder = remember { Holder(car) }
 			DisposableEffect(holder) {
 				// The phone, e.g. unlocked or recreated, must not take the view from the car.

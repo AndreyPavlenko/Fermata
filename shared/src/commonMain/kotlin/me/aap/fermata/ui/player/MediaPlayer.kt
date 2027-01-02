@@ -129,7 +129,7 @@ import me.aap.fermata.player.VideoScale
 import me.aap.fermata.player.VideoSurface
 import me.aap.fermata.ui.LocalKeyboardMode
 import me.aap.fermata.ui.component.LocalBack
-import me.aap.fermata.ui.component.LocalCarKeyboard
+import me.aap.fermata.ui.component.isCar
 import me.aap.fermata.ui.controls.ActionPill
 import me.aap.fermata.ui.controls.CastingLabel
 import me.aap.fermata.ui.controls.LocalCaster
@@ -342,7 +342,7 @@ private fun TopStrip(media: Playable, controls: PlayerControls, overlay: Boolean
 				maxLines = 1,
 				overflow = TextOverflow.Ellipsis
 			)
-			if (LocalCarKeyboard.current == null) {
+			if (!isCar) {
 				val stream by controls.select { it.videoTracks.getOrNull(it.videoTrack) }
 				stream?.let { Tag(it, colors.surfaceContainerHighest, colors.onSurfaceVariant) }
 			}

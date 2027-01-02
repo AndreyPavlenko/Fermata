@@ -477,10 +477,9 @@ fun MediaList(
 											Modifier.focusProperties { canFocus = false }.clearAndSetSemantics {}
 										)
 									} else {
-										val car = LocalCarKeyboard.current != null
 										trailing(m)
 										if (onMove == null && openMenu != null) {
-											IconButton(openMenu, if (car) Modifier.size(56.dp) else Modifier) {
+											IconButton(openMenu, if (isCar) Modifier.size(56.dp) else Modifier) {
 												Icon(Icons.Filled.MoreVert, menuLabel, tint = MaterialTheme.colorScheme.onSurfaceVariant)
 											}
 										}
@@ -489,7 +488,7 @@ fun MediaList(
 											val next = items.getOrNull(i + 1)
 											Box(
 												Modifier
-													.size(if (car) 56.dp else 48.dp)
+													.size(if (isCar) 56.dp else 48.dp)
 													.semantics {
 														contentDescription = reorderLabel
 														listOfNotNull(
@@ -581,7 +580,7 @@ fun MediaList(
 						}
 					}
 				}
-				if (LocalCarKeyboard.current == null && !getPlatform().isTv) {
+				if (!isCar && !getPlatform().isTv) {
 					LazyListScrollbar(state, items.size, Modifier.align(Alignment.CenterEnd))
 				}
 			}
@@ -705,7 +704,7 @@ fun MediaRow(
 	onLongClick: (() -> Unit)? = null,
 	selected: Boolean? = null
 ) {
-	val glanceable = LocalCarKeyboard.current != null || getPlatform().isTv
+	val glanceable = isCar || getPlatform().isTv
 	val artSize = if (glanceable) 56.dp else ART
 	val meta = rememberMeta(m)
 	val cover = rememberCover(m.id, meta?.cover, artSize)
@@ -956,7 +955,7 @@ private fun epochMs() = Clock.System.now().toEpochMilliseconds()
 @Composable
 private fun EqualizerIcon() {
 	val color = MaterialTheme.colorScheme.primary
-	val animate = LocalNowPlaying.current?.playing?.value == true && LocalCarKeyboard.current == null
+	val animate = LocalNowPlaying.current?.playing?.value == true && !isCar
 	val phase by produceState(Float.NaN, animate) {
 		val motionScale = coroutineContext[MotionDurationScale]
 		var p = 0f

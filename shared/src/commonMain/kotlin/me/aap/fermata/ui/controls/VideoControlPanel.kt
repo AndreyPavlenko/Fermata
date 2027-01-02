@@ -48,7 +48,7 @@ import me.aap.fermata.addon.PlayerControls
 import me.aap.fermata.core.platform.getPlatform
 import me.aap.fermata.media.MediaKind
 import me.aap.fermata.media.Playable
-import me.aap.fermata.ui.component.LocalCarKeyboard
+import me.aap.fermata.ui.component.isCar
 import me.aap.fermata.ui.player.VideoMenu
 import me.aap.fermata.ui.player.VideoUiState
 import me.aap.fermata.ui.player.VideoViewModel
@@ -119,7 +119,6 @@ class VideoControlPanel(private val vm: VideoViewModel) : ControlPanel {
 		val wide = width >= 600.dp
 		val compact = height < 420.dp
 		val compactActions = compact && width >= 480.dp
-		val car = LocalCarKeyboard.current != null
 		val gap = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
 		Column(
 			Modifier
@@ -156,8 +155,8 @@ class VideoControlPanel(private val vm: VideoViewModel) : ControlPanel {
 			)
 			// The desktop volume takes the last quarter, the transport stays centered in the middle half.
 			val volume = !getPlatform().isAndroid && !compactActions && width >= 720.dp
-			val btn = if (car) 56 else 48
-			val play = if (car) DpSize(64.dp, 56.dp) else DpSize(56.dp, 56.dp)
+			val btn = if (isCar) 56 else 48
+			val play = if (isCar) DpSize(64.dp, 56.dp) else DpSize(56.dp, 56.dp)
 			val transportGap = if (compactActions) 8.dp else 12.dp
 			val seekRoom = play.width + (btn * 4).dp + transportGap * 4
 			val stopRoom = seekRoom + 56.dp + transportGap

@@ -47,10 +47,10 @@ import me.aap.fermata.R
 import me.aap.fermata.core.platform.AppUpdater
 import me.aap.fermata.core.prefs.FilePrefStore
 import me.aap.fermata.ui.component.LinkPreferenceRow
-import me.aap.fermata.ui.component.LocalCarKeyboard
 import me.aap.fermata.ui.component.PreferenceRow
 import me.aap.fermata.ui.component.PreferenceScreen
 import me.aap.fermata.ui.component.SwitchPreferenceRow
+import me.aap.fermata.ui.component.isCar
 
 /**
  * The file of [AutoInstallAddon], which must use this store instead of its `ctx.prefs`: two stores of one file
@@ -125,7 +125,7 @@ object Updater : AppUpdater {
 				summary = remember { installedVersion(AndroidApp.get()) }
 			)
 			// The car shares the back stack, so may show this screen too.
-			if (LocalCarKeyboard.current == null) Updates()
+			if (!isCar) Updates()
 		}
 
 	@Composable

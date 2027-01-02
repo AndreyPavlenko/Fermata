@@ -120,13 +120,13 @@ import me.aap.fermata.ui.LocalKeyHost
 import me.aap.fermata.ui.component.AlertDialog
 import me.aap.fermata.ui.component.DonateDialog
 import me.aap.fermata.ui.component.LocalBack
-import me.aap.fermata.ui.component.LocalCarKeyboard
 import me.aap.fermata.ui.component.LocalNativeSurfaceGuard
 import me.aap.fermata.ui.component.NativeSurfaceGuard
 import me.aap.fermata.ui.component.NavFocus
 import me.aap.fermata.ui.component.NavLayout
 import me.aap.fermata.ui.component.NavigationShell
 import me.aap.fermata.ui.component.PlayUrlDialog
+import me.aap.fermata.ui.component.isCar
 import me.aap.fermata.ui.controls.AudioControlPanel
 import me.aap.fermata.ui.controls.LocalCaster
 import me.aap.fermata.ui.controls.LocalNowPlaying
@@ -570,7 +570,7 @@ fun FermataApp(config: AppConfig) {
 							Alignment.BottomCenter
 						) {
 							Column(horizontalAlignment = Alignment.CenterHorizontally) {
-								if (LocalCarKeyboard.current == null) {
+								if (!isCar) {
 									getPlatform().updater?.Overlay {
 										control.push(SettingsRoute)
 										control.push(UpdatesRoute)

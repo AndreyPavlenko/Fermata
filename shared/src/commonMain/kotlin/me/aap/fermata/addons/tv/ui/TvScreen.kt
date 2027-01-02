@@ -182,7 +182,6 @@ import me.aap.fermata.ui.component.AddToPlaylistBar
 import me.aap.fermata.ui.component.BlockNativeSurfaces
 import me.aap.fermata.ui.component.ConfirmRemoveDialog
 import me.aap.fermata.ui.component.FermataTopBar
-import me.aap.fermata.ui.component.LocalCarKeyboard
 import me.aap.fermata.ui.component.MediaList
 import me.aap.fermata.ui.component.MediaSelection
 import me.aap.fermata.ui.component.PreferenceRow
@@ -190,6 +189,7 @@ import me.aap.fermata.ui.component.PrimaryAction
 import me.aap.fermata.ui.component.SecondaryAction
 import me.aap.fermata.ui.component.SortMenu
 import me.aap.fermata.ui.component.errorMessage
+import me.aap.fermata.ui.component.isCar
 import me.aap.fermata.ui.component.mediaCount
 import me.aap.fermata.ui.component.rememberChildren
 import me.aap.fermata.ui.component.rememberFilterState
@@ -572,7 +572,7 @@ private fun M3uForm(source: TvSource.M3u?, onCancel: () -> Unit, onDone: () -> U
 			ArchiveState(source?.catchup ?: CatchupConfig(), true)
 		}
 	val pick =
-		if (LocalCarKeyboard.current == null && !getPlatform().isTv) {
+		if (!isCar && !getPlatform().isTv) {
 			getPlatform().filePicker { p -> p?.let { url = it.toString() } }
 		} else {
 			null

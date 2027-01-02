@@ -113,7 +113,7 @@ fun FermataTopBar(
 	val wide = maxWidth >= 840.dp
 	val showCrumbs = maxWidth >= 600.dp
 	val showShuffle = maxWidth >= SHUFFLE_ACTION_MIN_WIDTH
-	val simplifyCrumbs = LocalCarKeyboard.current != null || getPlatform().isTv
+	val simplifyCrumbs = isCar || getPlatform().isTv
 	val (head, hidden, tail) =
 		remember(trail, wide, showCrumbs, simplifyCrumbs) {
 			val crumbs = if (showCrumbs) trail else emptyList()

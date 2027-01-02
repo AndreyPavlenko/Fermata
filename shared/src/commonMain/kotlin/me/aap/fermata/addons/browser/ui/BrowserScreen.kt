@@ -130,7 +130,7 @@ import me.aap.fermata.ui.component.Action
 import me.aap.fermata.ui.component.BlockNativeSurfaces
 import me.aap.fermata.ui.component.DropdownMenu
 import me.aap.fermata.ui.component.LoadError
-import me.aap.fermata.ui.component.LocalCarKeyboard
+import me.aap.fermata.ui.component.isCar
 import me.aap.fermata.ui.excludeKeyBindingsOnFocus
 import me.aap.fermata.ui.focusRing
 import me.aap.fermata.web.WebSession
@@ -214,7 +214,7 @@ internal fun BrowserScreen(browser: BrowserTabs, onHome: () -> Unit) {
 			}
 		}
 	}
-	val root = if (LocalCarKeyboard.current == null) Modifier.fillMaxSize().imePadding() else Modifier.fillMaxSize()
+	val root = if (!isCar) Modifier.fillMaxSize().imePadding() else Modifier.fillMaxSize()
 	BoxWithConstraints(root) {
 		val strip = maxWidth >= tabStripWidth
 		val showForward = maxWidth >= forwardWidth
@@ -414,9 +414,7 @@ internal fun BrowserScreen(browser: BrowserTabs, onHome: () -> Unit) {
 						}
 					}
 				}
-				if (editing &&
-					LocalCarKeyboard.current != null
-				) {
+				if (editing && isCar) {
 					Box(
 						Modifier
 							.matchParentSize()

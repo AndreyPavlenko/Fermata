@@ -178,7 +178,6 @@ fun NavigationShell(
 	}
 	val bar = layout == NavLayout.Bar
 	val rail = layout.width > 0.dp
-	val car = LocalCarKeyboard.current != null
 	// One tree for all layouts: the content keeps its state when the layout changes.
 	BoxWithConstraints(modifier.fillMaxSize()) {
 		val short = maxHeight < 480.dp
@@ -206,7 +205,7 @@ fun NavigationShell(
 									stringResource(Res.string.nav_menu),
 									Modifier
 										.padding(vertical = if (short) 2.dp else 8.dp)
-										.size(if (car) 56.dp else 48.dp)
+										.size(if (isCar) 56.dp else 48.dp)
 										.focusRing(shape)
 										.clip(shape)
 										.clickable(role = Role.Button) { onMenu(true) }
@@ -217,7 +216,7 @@ fun NavigationShell(
 						windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)
 					) {
 						val showLabel = layout == NavLayout.Rail && !short
-						val itemSize = if (car) Modifier.sizeIn(minWidth = 56.dp, minHeight = 56.dp) else Modifier
+						val itemSize = if (isCar) Modifier.sizeIn(minWidth = 56.dp, minHeight = 56.dp) else Modifier
 						val item = @Composable { d: Dest ->
 							NavigationRailItem(
 								selected(d),

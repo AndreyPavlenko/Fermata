@@ -38,11 +38,11 @@ import me.aap.fermata.nav.Route
 import me.aap.fermata.nav.SettingsRoute
 import me.aap.fermata.ui.component.AlertDialog
 import me.aap.fermata.ui.component.LinkPreferenceRow
-import me.aap.fermata.ui.component.LocalCarKeyboard
 import me.aap.fermata.ui.component.PreferenceHeader
 import me.aap.fermata.ui.component.PreferenceNote
 import me.aap.fermata.ui.component.PreferenceRow
 import me.aap.fermata.ui.component.PreferenceScreen
+import me.aap.fermata.ui.component.isCar
 
 @Serializable
 data object AutoInstallRoute : Route
@@ -70,7 +70,7 @@ object AutoInstallAddon : Addon {
 			}
 		}
 		ctx.overlay(OverlaySlot.Free) {
-			if (LocalCarKeyboard.current == null && !AndroidPlatform.isTv) {
+			if (!isCar && !AndroidPlatform.isTv) {
 				LaunchedEffect(Unit) {
 					val s = Updater.settled.await()
 					if (prompted) return@LaunchedEffect

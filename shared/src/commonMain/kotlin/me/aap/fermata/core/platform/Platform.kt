@@ -49,6 +49,15 @@ interface Platform {
 	@Composable
 	fun filePicker(onResult: (Path?) -> Unit): () -> Unit
 
+	/** True if the access to the local network is missing and not asked for yet. */
+	val localNetworkMissing: Boolean get() = false
+
+	/**
+	 * Asks for the access to the local network if it is missing; connections to it time out without. Once per process, as
+	 * a public server works without it, unless the user does [retry].
+	 */
+	suspend fun requestLocalNetwork(retry: Boolean = false) {}
+
 	fun exitApp()
 
 	fun setFullscreen(fullscreen: Boolean)

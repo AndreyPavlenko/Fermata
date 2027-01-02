@@ -1,5 +1,6 @@
 package me.aap.fermata
 
+import android.Manifest.permission.ACCESS_LOCAL_NETWORK
 import android.Manifest.permission.RECORD_AUDIO
 import android.app.Application
 import android.app.LocaleManager
@@ -400,6 +401,20 @@ object AndroidPlatform : Platform {
 				if (got) SharedFocus.abandon()
 			}
 		}
+	}
+
+	@Volatile
+	private var localNetworkAsked = false
+	override val localNetworkMissing: Boolean
+		get() =
+			Build.VERSION.SDK_INT >= 37 && !localNetworkAsked &&
+				AndroidApp.get().checkSelfPermission(ACCESS_LOCAL_NETWORK) != PackageManager.PERMISSION_GRANTED
+
+	// The result is ignored: a remote server may be outside the local network.
+	override suspend fun requestLocalNetwork(retry: Boolean) {
+		if (Build.VERSION.SDK_INT < 37 || (localNetworkAsked && !retry)) return
+		localNetworkAsked = true
+		AndroidApp.get().requestPermissions(ACCESS_LOCAL_NETWORK)
 	}
 
 	override fun exitApp() = exitProcess(0)

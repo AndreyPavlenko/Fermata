@@ -91,10 +91,10 @@ import me.aap.fermata.ui.KeyGesture
 import me.aap.fermata.ui.component.DonateDialog
 import me.aap.fermata.ui.component.DropdownPreferenceRow
 import me.aap.fermata.ui.component.LinkPreferenceRow
-import me.aap.fermata.ui.component.LocalCarKeyboard
 import me.aap.fermata.ui.component.PreferenceGroup
 import me.aap.fermata.ui.component.PreferenceRow
 import me.aap.fermata.ui.component.PreferenceScreen
+import me.aap.fermata.ui.component.isCar
 import me.aap.fermata.ui.theme.ThemeSpec
 import me.aap.fermata.ui.theme.colorScheme
 import org.jetbrains.compose.resources.stringResource
@@ -165,7 +165,7 @@ fun SettingsScreen(
 			}
 		}
 		PreferenceGroup(stringResource(Res.string.settings_group_about)) {
-			if (LocalCarKeyboard.current == null) getPlatform().updater?.SettingsRow { onOpen(UpdatesRoute) }
+			if (!isCar) getPlatform().updater?.SettingsRow { onOpen(UpdatesRoute) }
 			LinkPreferenceRow(Icons.AutoMirrored.Filled.Subject, stringResource(Res.string.settings_log)) { onOpen(LogRoute) }
 			LinkPreferenceRow(Icons.Filled.Gavel, stringResource(Res.string.settings_licenses)) { onOpen(LicensesRoute) }
 			if (BuildConfig.DONATE) {

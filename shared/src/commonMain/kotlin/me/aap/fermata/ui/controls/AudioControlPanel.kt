@@ -85,7 +85,7 @@ import me.aap.fermata.media.MediaKind
 import me.aap.fermata.media.Playable
 import me.aap.fermata.media.mediaKind
 import me.aap.fermata.player.Player.State.Status
-import me.aap.fermata.ui.component.LocalCarKeyboard
+import me.aap.fermata.ui.component.isCar
 import me.aap.fermata.ui.theme.tnum
 import org.jetbrains.compose.resources.stringResource
 
@@ -102,7 +102,7 @@ class AudioControlPanel(private val actions: State<List<ControlAction>>) : Contr
 	@Composable
 	override fun Content(controls: PlayerControls, media: Playable, dock: DockState?, modifier: Modifier) =
 		BoxWithConstraints(modifier) {
-			val car = LocalCarKeyboard.current != null
+			val car = isCar
 			val side = dock?.side?.takeIf { dock.expandable }
 			val m = remember(maxWidth, maxHeight, side, car) { audioMetrics(maxWidth, maxHeight, side, car) }
 			val error by controls.select { s -> s.error.takeIf { s.status == Status.Error } }

@@ -73,8 +73,8 @@ import me.aap.fermata.nav.HandleBack
 import me.aap.fermata.ui.component.Action
 import me.aap.fermata.ui.component.AlertDialog
 import me.aap.fermata.ui.component.LoadError
-import me.aap.fermata.ui.component.LocalCarKeyboard
 import me.aap.fermata.ui.component.errorMessage
+import me.aap.fermata.ui.component.isCar
 import me.aap.fermata.ui.focusRing
 import me.aap.fermata.web.WebSession
 import org.jetbrains.compose.resources.stringResource
@@ -86,7 +86,7 @@ internal fun WebAddonScreen(
 	onBack: () -> Unit,
 	onHome: () -> Unit
 ) {
-	val car = LocalCarKeyboard.current != null
+	val car = isCar
 	val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
 	// Before session(): the initial document-start script bakes the current env.
 	LaunchedEffect(car, dark) { host.env(car, dark) }

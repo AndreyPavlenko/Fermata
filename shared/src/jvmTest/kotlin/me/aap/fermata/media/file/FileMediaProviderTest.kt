@@ -10,6 +10,7 @@ import androidx.compose.ui.test.waitUntilExactlyOneExists
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
@@ -58,6 +59,32 @@ class FileMediaProviderTest {
 		runBlocking { browse() }
 		failedFolderOffersRetry(null)
 		failedFolderOffersRetry("sub")
+		remoteFolderAsksForLocalNetwork()
+	}
+
+	@OptIn(ExperimentalTestApi::class)
+	private fun remoteFolderAsksForLocalNetwork() = runComposeUiTest {
+		val platform = getPlatform()
+		val asked = mutableListOf<Boolean>()
+		installPlatform(
+			object : Platform by platform {
+				override suspend fun requestLocalNetwork(retry: Boolean) {
+					asked += retry
+				}
+			}
+		)
+		FileMediaProvider.addRoot("sftp://127.0.0.1:1/")
+		val root = FileMediaProvider.children().single() as Folder
+		assertTrue(FileMediaProvider.isRemote(Folder("sub", root).id))
+		assertFalse(FileMediaProvider.isRemote(FileMediaProvider.id))
+		setContent { FoldersScreen(root.id, {}, {}, {}) }
+		waitUntilExactlyOneExists(hasText("Retry"))
+		assertEquals(listOf(false), asked)
+		onNodeWithText("Retry").performClick()
+		waitUntil { asked.size == 3 }
+		assertEquals(listOf(false, true, false), asked)
+		FileMediaProvider.removeRoot(root)
+		installPlatform(platform)
 	}
 
 	@OptIn(ExperimentalTestApi::class)

@@ -49,8 +49,8 @@ import me.aap.fermata.core.util.utcOffsetMs
 import me.aap.fermata.ui.PopupKeys
 import me.aap.fermata.ui.component.AlertDialog
 import me.aap.fermata.ui.component.DropdownMenu
-import me.aap.fermata.ui.component.LocalCarKeyboard
 import me.aap.fermata.ui.component.SearchField
+import me.aap.fermata.ui.component.isCar
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -141,7 +141,7 @@ private fun DateTimePicker(value: Long?, onPick: (Long) -> Unit, onDismiss: () -
 	}
 	// The Material dialog fits the picker width, but cannot open in the car.
 	if (!pickTime) {
-		if (LocalCarKeyboard.current == null) {
+		if (!isCar) {
 			DatePickerDialog(onDismiss, next, dismissButton = cancel) {
 				PopupKeys(onDismiss)
 				DatePicker(date)
